@@ -33,7 +33,7 @@ table.eq{border-collapse:collapse;margin:4px 0 8px}table.eq td{padding:1px 4px;v
 <canvas id="bench" width="760" height="210" style="margin-top:10px"></canvas></div>
 
 <div id="p2" class="panel"><div class="row"><div class="ctl">
-<p><small>Dosage de NaCl dans une solution commerciale (ex. sérum physiologique) : étalons en bleu, solution diluée mesurée en rouge.</small></p>
+<p><small>Dosage de NaCl dans une solution commerciale (ex. sérum physiologique) : étalons en bleu, solution diluée mesurée en rouge. On lit σ sur l'axe vertical, on rejoint la droite d'étalonnage, puis on descend sur l'axe horizontal pour lire c.</small></p>
 <div class="sp"><b>D'où vient 12,6 ?</b> D'après Kohlrausch, σ = λ(Na⁺)·[Na⁺] + λ(Cl⁻)·[Cl⁻], avec [Na⁺] = [Cl⁻] = c :
 <table class="eq"><tr><td class="l">σ</td><td class="e">=</td><td class="r">(λ(Na⁺) + λ(Cl⁻)) × c</td></tr><tr><td class="l"></td><td class="e">=</td><td class="r">(5,01 + 7,63)×10⁻³ × c  <small>(c en mol/m³)</small></td></tr><tr><td class="l"></td><td class="e">=</td><td class="r"><b>12,6 × c</b>  <small>(c en mol/L, car 1 mol/L = 1000 mol/m³)</small></td></tr></table>
 12,6 est donc la <b>pente de la droite d'étalonnage</b> (en TP, on la mesure avec les étalons).</div>
@@ -127,7 +127,12 @@ function d2(){const s=+$('s2').value,F=+$('f2').value;$('s2v').textContent=fr(s,
  const pts=[[0.5,0.0063],[1,0.0128],[2,0.0249],[3,0.0381],[5,0.0626],[8,0.1015]];
  g.fillStyle='#1F5FA8';pts.forEach(([c,y])=>{g.beginPath();g.arc(45+c/10*360,225-y/0.126*215,4,0,7);g.fill()});
  g.strokeStyle='#1F5FA8';g.beginPath();g.moveTo(45,225);g.lineTo(405,10);g.stroke();
- g.fillStyle='#C0192B';g.beginPath();g.arc(45+Math.min(cm0,10)/10*360,225-Math.min(s,0.126)/0.126*215,6,0,7);g.fill();}
+ const px=45+Math.min(cm0,10)/10*360,py=225-Math.min(s,0.126)/0.126*215;
+ g.save();g.strokeStyle='#C0192B';g.fillStyle='#C0192B';g.lineWidth=1.5;g.setLineDash([5,4]);
+ g.beginPath();g.moveTo(45,py);g.lineTo(px,py);g.stroke();g.beginPath();g.moveTo(px,py);g.lineTo(px,225);g.stroke();g.setLineDash([]);
+ g.beginPath();g.moveTo(px,222);g.lineTo(px-4,213);g.lineTo(px+4,213);g.fill();
+ g.font='bold 11px Arial';g.fillText('σ = '+fr(s,4)+' S/m',50,py-5);g.fillText('c = '+fr(cm0,2)+' mmol/L',px>250?px-96:px+8,218);g.restore();
+ g.fillStyle='#C0192B';g.beginPath();g.arc(px,py,6,0,7);g.fill();}
 function d3(){const [n1,n2,name]=$('sel').value.split(';');const c=+$('c3').value;$('c3v').textContent=fr(c,1);
  const cat=n1*1,an=n2*1,t=$('sel').selectedOptions[0].text;
  const lcat={'NaCl':5.01,'CaCl₂':11.9,'MgCl₂':10.6}[t],ion={'NaCl':['Na⁺','NaCl(s) → Na⁺(aq) + Cl⁻(aq)'],'CaCl₂':['Ca²⁺','CaCl₂(s) → Ca²⁺(aq) + 2 Cl⁻(aq)'],'MgCl₂':['Mg²⁺','MgCl₂(s) → Mg²⁺(aq) + 2 Cl⁻(aq)']}[t];
