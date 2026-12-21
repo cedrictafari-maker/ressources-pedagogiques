@@ -16,7 +16,7 @@ h1{font-size:18px;color:#1F3864;margin:0 0 8px}
 canvas{border:1px solid #bbb;background:#fff;max-width:100%}
 .cuv{display:inline-block;width:60px;height:80px;border:2px solid #555;border-top:none;vertical-align:middle;border-radius:0 0 6px 6px}
 small{color:#555}
-table.eq{border-collapse:collapse;margin:4px 0 8px}table.eq td{padding:1px 4px;vertical-align:baseline}table.eq td.l{text-align:right;white-space:nowrap}table.eq td.e{text-align:center;color:#1F3864;font-weight:bold}table.eq td.r{text-align:left}.cat{color:#1F5FA8}.ani{color:#1b7f3b}.sp{font-size:13px;background:#F6F8FB;border-radius:6px;padding:6px 10px;margin:6px 0}select{font-size:13px;padding:3px}
+table.eq{border-collapse:collapse;margin:4px 0 8px}table.eq td{padding:1px 4px;vertical-align:baseline}table.eq td.l{text-align:right;white-space:nowrap}table.eq td.e{text-align:center;color:#1F3864;font-weight:bold}table.eq td.r{text-align:left}.cat{color:#1F5FA8}.ani{color:#1b7f3b}.ve{color:#7B3FA0}.vl{color:#C46A00}.vc{color:#0E7C86}.vs{color:#C0192B}.vF{color:#C46A00}.vM{color:#7B3FA0}.sp{font-size:13px;background:#F6F8FB;border-radius:6px;padding:6px 10px;margin:6px 0}select{font-size:13px;padding:3px}
 </style></head><body>
 <h1>C02 · Simulateur : absorbance, étalonnage et conductivité</h1>
 <div class="tabs"><button id="t1" class="on" onclick="show(1)">Spectre et Beer-Lambert</button><button id="t2" onclick="show(2)">Étalonnage</button><button id="t3" onclick="show(3)">Loi de Kohlrausch</button></div>
@@ -34,8 +34,8 @@ table.eq{border-collapse:collapse;margin:4px 0 8px}table.eq td{padding:1px 4px;v
 
 <div id="p2" class="panel"><div class="row"><div class="ctl">
 <p><small>Dosage de NaCl dans une solution commerciale (ex. sérum physiologique) : étalons en bleu, solution diluée mesurée en rouge. On lit σ sur l'axe vertical, on rejoint la droite d'étalonnage, puis on descend sur l'axe horizontal pour lire c.</small></p>
-<div class="sp"><b>D'où vient 12,6 ?</b> D'après Kohlrausch, σ = λ(Na⁺)·[Na⁺] + λ(Cl⁻)·[Cl⁻], avec [Na⁺] = [Cl⁻] = c :
-<table class="eq"><tr><td class="l">σ</td><td class="e">=</td><td class="r">(λ(Na⁺) + λ(Cl⁻)) × c</td></tr><tr><td class="l"></td><td class="e">=</td><td class="r">(5,01 + 7,63)×10⁻³ × c  <small>(c en mol/m³)</small></td></tr><tr><td class="l"></td><td class="e">=</td><td class="r"><b>12,6 × c</b>  <small>(c en mol/L, car 1 mol/L = 1000 mol/m³)</small></td></tr></table>
+<div class="sp"><b>D'où vient 12,6 ?</b> D'après Kohlrausch, σ = <span class="cat">λ(Na⁺)·[Na⁺]</span> + <span class="ani">λ(Cl⁻)·[Cl⁻]</span>, avec [Na⁺] = [Cl⁻] = c :
+<table class="eq"><tr><td class="l">σ</td><td class="e">=</td><td class="r">(<span class="cat">λ(Na⁺)</span> + <span class="ani">λ(Cl⁻)</span>) × c</td></tr><tr><td class="l"></td><td class="e">=</td><td class="r">(<span class="cat">5,01</span> + <span class="ani">7,63</span>)×10⁻³ × c  <small>(c en mol/m³)</small></td></tr><tr><td class="l"></td><td class="e">=</td><td class="r"><b>12,6 × c</b>  <small>(c en mol/L, car 1 mol/L = 1000 mol/m³)</small></td></tr></table>
 12,6 est donc la <b>pente de la droite d'étalonnage</b> (en TP, on la mesure avec les étalons).</div>
 <div class="sp"><b>Pourquoi diluer ?</b> La solution commerciale (ex. 0,154 mol/L) est trop concentrée : sa conductivité dépasserait la gamme d'étalons (0,5 à 8 mmol/L), où σ = 12,6 × c reste valable. On dilue F fois (F = V<sub>fille</sub> / V<sub>mère</sub>), on mesure, puis c<sub>commerciale</sub> = F × c<sub>diluée</sub>.</div>
 <label>Conductivité mesurée de la solution diluée σ : <b id="s2v"></b> S/m</label><input type="range" id="s2" min="0.01" max="0.12" step="0.0005" value="0.0485">
@@ -114,14 +114,14 @@ function sci(x){const e=Math.floor(Math.log10(Math.abs(x)));const m=(x/Math.pow(
 function d1(){const c=+$('c1').value,l=+$('l1').value,w=+$('w1').value;
  $('c1v').textContent=fr(c,3);$('l1v').textContent=fr(l,1);$('w1v').textContent=w;
  const A=eps(w)*l*c/1000,Am=EPS*l*c/1000;
- $('o1').innerHTML='A = ε(λ) × l × c<br>A = '+fr(eps(w),0)+' × '+fr(l,1)+' × '+fr(c/1000,6)+' = <b>'+fr(A,3)+'</b><br><small>à '+w+' nm, ε = '+fr(eps(w),0)+' L·mol⁻¹·cm⁻¹ (c en mol/L)'+(A>1.5?' · A &gt; 1,5 : mesure peu fiable, diluer la solution':'')+'</small>';
+ $('o1').innerHTML='A = <span class="ve">ε(λ)</span> × <span class="vl">l</span> × <span class="vc">c</span><br>A = <span class="ve">'+fr(eps(w),0)+'</span> × <span class="vl">'+fr(l,1)+'</span> × <span class="vc">'+fr(c/1000,6)+'</span> = <b>'+fr(A,3)+'</b><br><small>à '+w+' nm, ε = '+fr(eps(w),0)+' L·mol⁻¹·cm⁻¹ (c en mol/L)'+(A>1.5?' · A &gt; 1,5 : mesure peu fiable, diluer la solution':'')+'</small>';
  bench(c,l,w,A);
  const ymax=Math.max(0.5,Am*1.2),g=axes($('cv1'),'λ (nm)','A',750,ymax,400);
  g.strokeStyle='#1F5FA8';g.beginPath();for(let x=400;x<=750;x+=5){const a=eps(x)*l*c/1000,X=45+(x-400)/350*360,Y=225-a/ymax*215;x==400?g.moveTo(X,Y):g.lineTo(X,Y)}g.stroke();
  g.fillStyle='#C0192B';const X=45+(w-400)/350*360,Y=225-A/ymax*215;g.beginPath();g.arc(X,Y,5,0,7);g.fill();}
 function d2(){const s=+$('s2').value,F=+$('f2').value;$('s2v').textContent=fr(s,4);$('f2v').textContent=F;
  const cp=s/12.6,cs=cp*F,cm0=cp*1000,ok=cm0>=0.5&&cm0<=8;
- $('o2').innerHTML=tbl([['<b>Solution diluée</b>'],['c<sub>diluée</sub>','σ / 12,6'],['',fr(s,4)+' / 12,6'],['',sci(cp)+' mol/L = '+fr(cm0,2)+' mmol/L'],['<b>Solution commerciale</b>'],['c<sub>commerciale</sub>','F × c<sub>diluée</sub>'],['',F+' × '+sci(cp)],['','<b>'+fr(cs,3)+' mol/L</b>'],['<b>Titre massique</b>'],['t<sub>massique</sub>','c × M'],['',fr(cs,3)+' × 58,4'],['','<b>'+fr(cs*58.4,1)+' g/L</b>']])
+ $('o2').innerHTML=tbl([['<b>Solution diluée</b>'],['<span class="vc">c<sub>diluée</sub></span>','<span class="vs">σ</span> / 12,6'],['','<span class="vs">'+fr(s,4)+'</span> / 12,6'],['','<span class="vc">'+sci(cp)+' mol/L = '+fr(cm0,2)+' mmol/L</span>'],['<b>Solution commerciale</b>'],['c<sub>commerciale</sub>','<span class="vF">F</span> × <span class="vc">c<sub>diluée</sub></span>'],['','<span class="vF">'+F+'</span> × <span class="vc">'+sci(cp)+'</span>'],['','<b>'+fr(cs,3)+' mol/L</b>'],['<b>Titre massique</b>'],['t<sub>massique</sub>','c × <span class="vM">M</span>'],['',fr(cs,3)+' × <span class="vM">58,4</span>'],['','<b>'+fr(cs*58.4,1)+' g/L</b>']])
  +'<span style="color:'+(ok?'#1b7f3b':'#C0192B')+'">'+(ok?'Le point rouge est dans la gamme des étalons : mesure exploitable.':'Hors de la gamme des étalons (0,5 à 8 mmol/L) : modifier F et refaire la mesure.')+'</span>';
  const g=axes($('cv2'),'c (mmol/L)','σ (S/m)',10,0.126);
  const pts=[[0.5,0.0063],[1,0.0128],[2,0.0249],[3,0.0381],[5,0.0626],[8,0.1015]];
