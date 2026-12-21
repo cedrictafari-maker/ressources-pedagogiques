@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C04 Simulateur de cinétique</title>
+<style>
+:root{--ink:#1c2733;--mut:#5b6b7b;--acc:#1f5fa8;--line:#d5dce4;--red:#b3401f;--grn:#1a7f4b}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);padding:10px;background:#f5f7fa}
+.wrap{max-width:860px;margin:0 auto}h1{font-size:19px;margin:0 0 4px}.sub{color:var(--mut);font-size:13px;margin-bottom:10px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
+label{font-size:13px;display:block}input[type=range]{width:100%}b{color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:10px}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}
+canvas{width:100%;height:auto;display:block}
+.res{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px;font-size:15px;line-height:1.6}
+.res span{display:inline-block;margin-right:16px}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+</style></head><body><div class="wrap">
+<h1>C04 Simulateur de cinétique : réaction d'ordre 1</h1>
+<div class="sub">Un réactif A disparaît selon une loi de vitesse d'ordre 1 : v(A) = k·[A]. Modifie k, [A]₀ et la date t pour observer la tangente, la vitesse et le temps de demi-réaction.</div>
+<div class="ctl">
+<label>Constante de vitesse k = <b id="kv"></b> s⁻¹<input id="k" type="range" min="0.005" max="0.1" step="0.005" value="0.03"></label>
+<label>Concentration initiale [A]₀ = <b id="cv"></b> mmol·L⁻¹<input id="c0" type="range" min="20" max="100" step="5" value="80"></label>
+<label>Date t = <b id="tv"></b> s<input id="t" type="range" min="0" max="150" step="1" value="30"></label>
+</div>
+<div class="grid">
+<div class="box"><canvas id="c1" width="520" height="360"></canvas></div>
+<div class="box"><canvas id="c2" width="520" height="360"></canvas></div>
+</div>
+<div class="res" id="res"></div>
+<div class="note">Gauche : concentration [A] en fonction du temps, tangente à la date t (rouge) et repérage de t½ (vert). Droite : v(A) en fonction de [A] ; pour une loi d'ordre 1, on obtient une droite passant par l'origine, de coefficient directeur k. Données simulées, aucune donnée personnelle.</div>
+</div><script>
+const $=id=>document.getElementById(id);
+function axes(g,W,H,xl,yl,xmax,ymax,xt,yt){g.clearRect(0,0,W,H);g.fillStyle='#fff';g.fillRect(0,0,W,H);
+ const L=62,R=14,T=14,B=46;g.strokeStyle='#e3e9f0';g.fillStyle='#5b6b7b';g.font='12px Arial';g.lineWidth=1;
+ for(let i=0;i<=xt;i++){const x=L+(W-L-R)*i/xt;g.beginPath();g.moveTo(x,T);g.lineTo(x,H-B);g.stroke();g.textAlign='center';g.fillText((xmax*i/xt).toPrecision(3).replace(/\.?0+$/,''),x,H-B+16)}
+ for(let i=0;i<=yt;i++){const y=H-B-(H-B-T)*i/yt;g.beginPath();g.moveTo(L,y);g.lineTo(W-R,y);g.stroke();g.textAlign='right';g.fillText((ymax*i/yt).toPrecision(3).replace(/\.?0+$/,''),L-6,y+4)}
+ g.strokeStyle='#1c2733';g.lineWidth=1.5;g.beginPath();g.moveTo(L,T);g.lineTo(L,H-B);g.lineTo(W-R,H-B);g.stroke();
+ g.fillStyle='#1c2733';g.font='13px Arial';g.textAlign='center';g.fillText(xl,(L+W-R)/2,H-8);g.save();g.translate(14,(T+H-B)/2);g.rotate(-Math.PI/2);g.fillText(yl,0,0);g.restore();
+ return {X:x=>L+(W-L-R)*x/xmax,Y:y=>H-B-(H-B-T)*y/ymax}}
+function draw(){const k=+$('k').value,c0=+$('c0').value,t=+$('t').value;$('kv').textContent=k.toFixed(3);$('cv').textContent=c0;$('tv').textContent=t;
+ const c=s=>c0*Math.exp(-k*s),T=150;
+ let g=$('c1').getContext('2d');let A=axes(g,520,360,'t (s)','[A] (mmol·L⁻¹)',T,100,5,5);
+ g.strokeStyle='#1f5fa8';g.lineWidth=2.5;g.beginPath();for(let s=0;s<=T;s+=1){const x=A.X(s),y=A.Y(c(s));s?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+ const th=Math.log(2)/k;
+ if(th<=T){g.setLineDash([5,4]);g.strokeStyle='#1a7f4b';g.lineWidth=1.5;g.beginPath();g.moveTo(A.X(0),A.Y(c0/2));g.lineTo(A.X(th),A.Y(c0/2));g.lineTo(A.X(th),A.Y(0));g.stroke();g.setLineDash([]);g.fillStyle='#1a7f4b';g.font='bold 12px Arial';g.textAlign='left';g.fillText('t½',A.X(th)+4,A.Y(0)-6)}
+ const ct=c(t),sl=-k*ct;g.strokeStyle='#b3401f';g.lineWidth=2;g.beginPath();
+ const xa=Math.max(0,t-45),xb=Math.min(T,t+45);g.moveTo(A.X(xa),A.Y(ct+sl*(xa-t)));g.lineTo(A.X(xb),A.Y(ct+sl*(xb-t)));g.stroke();
+ g.fillStyle='#b3401f';g.beginPath();g.arc(A.X(t),A.Y(ct),5,0,7);g.fill();
+ g=$('c2').getContext('2d');let B=axes(g,520,360,'[A] (mmol·L⁻¹)','v(A) (mmol·L⁻¹·s⁻¹)',100,10,5,5);
+ g.strokeStyle='#1f5fa8';g.lineWidth=2;g.beginPath();g.moveTo(B.X(0),B.Y(0));g.lineTo(B.X(100),B.Y(k*100));g.stroke();
+ g.fillStyle='#b3401f';g.beginPath();g.arc(B.X(ct),B.Y(k*ct),5,0,7);g.fill();
+ const v=k*ct;
+ $('res').innerHTML='<span>[A](t) = <b>'+ct.toFixed(1)+'</b> mmol·L⁻¹</span><span>v(A) = −d[A]/dt = <b>'+v.toFixed(2)+'</b> mmol·L⁻¹·s⁻¹ = <b>'+(v*1e-3).toExponential(2)+'</b> mol·L⁻¹·s⁻¹</span><br><span>v/[A] = <b>'+(v/ct).toFixed(3)+'</b> s⁻¹ (constant : c\'est k)</span><span>t½ = ln 2 / k = <b>'+th.toFixed(1)+'</b> s (ne dépend pas de [A]₀)</span>';}
+['k','c0','t'].forEach(i=>$(i).addEventListener('input',draw));draw();
+</script></body></html>
