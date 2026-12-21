@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C05 Simulateur de chronophotographie</title>
+<style>
+:root{--ink:#1c2733;--mut:#5b6b7b;--acc:#1f5fa8;--line:#d5dce4;--red:#b3401f;--grn:#1a7f4b}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);padding:10px;background:#f5f7fa}
+.wrap{max-width:860px;margin:0 auto}h1{font-size:19px;margin:0 0 4px}.sub{color:var(--mut);font-size:13px;margin-bottom:10px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
+label{font-size:13px;display:block}select,input[type=range]{width:100%}select{padding:5px;font-size:14px}b{color:var(--acc)}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}
+canvas{width:100%;height:auto;display:block}
+.res{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px;font-size:15px;line-height:1.7}
+.res span{display:inline-block;margin-right:16px}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+.leg span{display:inline-block;margin-right:14px;font-size:13px}
+.leg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+</style></head><body><div class="wrap">
+<h1>C05 Simulateur de chronophotographie</h1>
+<div class="sub">Choisis un mouvement, puis un point Mᵢ. Le simulateur construit le vecteur vitesse par la méthode centrée, la variation Δv et le vecteur accélération.</div>
+<div class="ctl">
+<label>Mouvement
+<select id="mv">
+<option value="mru">Rectiligne uniforme</option>
+<option value="mrua">Rectiligne accéléré</option>
+<option value="ral">Rectiligne ralenti</option>
+<option value="mcu" selected>Circulaire uniforme</option>
+<option value="par">Parabolique (projectile)</option>
+</select></label>
+<label>Point étudié i = <b id="iv"></b><input id="i" type="range" min="1" max="10" step="1" value="5"></label>
+<label>Durée Δt = <b id="dv"></b> s<input id="dt" type="range" min="0.05" max="0.5" step="0.05" value="0.2"></label>
+<label><input id="fr" type="checkbox" checked> Afficher le repère de Frenet</label>
+</div>
+<div class="box"><canvas id="c" width="820" height="440"></canvas></div>
+<div class="leg"><span><i style="background:#1f5fa8"></i>vecteur vitesse vᵢ</span><span><i style="background:#b3401f"></i>vecteur accélération aᵢ</span><span><i style="background:#1a7f4b"></i>Δvᵢ = vᵢ₊₁ − vᵢ₋₁ (déplacé en Mᵢ)</span><span><i style="background:#888"></i>repère de Frenet (u_t, u_n)</span></div>
+<div class="res" id="res"></div>
+<div class="note">Échelles : 1 cm représente 1 m pour les positions, 1 cm représente 2 m·s⁻¹ pour les vitesses et 1 cm représente 5 m·s⁻² pour l'accélération (1 cm = 41 pixels sur l'écran). Données simulées, aucune donnée personnelle.</div>
+</div><script>
+const $=id=>document.getElementById(id);
+const PX=41; // pixels par cm
+function pos(type,t){ // positions en m
+ switch(type){
+  case 'mru': return [2.0*t, 0.5];
+  case 'mrua': return [0.5*1.5*t*t, 0.5];
+  case 'ral': return [4.0*t-0.5*1.0*t*t, 0.5];
+  case 'mcu': {const R=4,w=1.0; return [R*Math.cos(w*t), R*Math.sin(w*t)];}
+  case 'par': return [6.0*t, 1.0+8.0*t-0.5*9.8*t*t];
+ }}
+function draw(){
+ const type=$('mv').value,dt=+$('dt').value;let i=+$('i').value;
+ $('dv').textContent=dt.toFixed(2);$('iv').textContent=i;
+ // le simulateur trace 11 positions M0..M10 à intervalles dt ; pour garder la même géométrie, le temps réel est t = k*dt*T0
+ const N=11;const T0=(type==='mcu')?1:1;
+ const P=[];for(let k=0;k<N;k++)P.push(pos(type,k*dt*(type==='mcu'?3:(type==='par'?1.0:3))));
+ const sc=(type==='par')?1:1; // échelle : 1 cm pour 1 m
+ const cv=$('c'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);g.fillStyle='#fff';g.fillRect(0,0,W,H);
+ // cadrage
+ let minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;P.forEach(p=>{minx=Math.min(minx,p[0]);maxx=Math.max(maxx,p[0]);miny=Math.min(miny,p[1]);maxy=Math.max(maxy,p[1])});
+ const ox=60-minx*PX, oy=(type==='par'||type==='mcu')?H-50+miny*PX:H/2;
+ const X=x=>ox+x*PX*sc, Y=y=>oy-y*PX*sc;
+ // grille 1 cm
+ g.strokeStyle='#edf1f5';g.lineWidth=1;for(let x=0;x<W;x+=PX){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let y=0;y<H;y+=PX){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+ // trajectoire théorique
+ g.strokeStyle='#c8d2dd';g.setLineDash([4,4]);g.beginPath();
+ const K=200,tmax=(N-1)*dt*(type==='mcu'?3:(type==='par'?1.0:3));
+ for(let k=0;k<=K;k++){const p=pos(type,tmax*k/K);k?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1]))}g.stroke();g.setLineDash([]);
+ // positions
+ g.font='12px Arial';P.forEach((p,k)=>{g.fillStyle=(k===i)?'#1c2733':'#5b6b7b';g.beginPath();g.arc(X(p[0]),Y(p[1]),k===i?6:4,0,7);g.fill();g.fillStyle='#5b6b7b';g.textAlign='left';g.fillText('M'+k,X(p[0])+7,Y(p[1])-7)});
+ // vitesses (méthode centrée) aux points 1..9
+ const Dt=dt*(type==='mcu'?3:(type==='par'?1.0:3)); // durée réelle entre deux positions
+ const V=[];for(let k=1;k<N-1;k++)V[k]=[(P[k+1][0]-P[k-1][0])/(2*Dt),(P[k+1][1]-P[k-1][1])/(2*Dt)];
+ function arrow(x0,y0,dx,dy,col,w){const L=Math.hypot(dx,dy);if(L<1)return;g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w||2.5;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0+dx,y0+dy);g.stroke();
+  const a=Math.atan2(dy,dx);g.beginPath();g.moveTo(x0+dx,y0+dy);g.lineTo(x0+dx-9*Math.cos(a-0.4),y0+dy-9*Math.sin(a-0.4));g.lineTo(x0+dx-9*Math.cos(a+0.4),y0+dy-9*Math.sin(a+0.4));g.closePath();g.fill()}
+ if(i<1)i=1;if(i>9)i=9;
+ const vs=PX/2; // 1 cm pour 2 m/s
+ for(let k=1;k<N-1;k++){ if(k===i||k===i-1||k===i+1) arrow(X(P[k][0]),Y(P[k][1]),V[k][0]*vs,-V[k][1]*vs,'#1f5fa8',k===i?3:1.5)}
+ // variation de vitesse en Mi : vi+1 - vi-1 (si disponible)
+ let a=[0,0],dv=[0,0],txt='';
+ if(i>=2&&i<=8){dv=[V[i+1][0]-V[i-1][0],V[i+1][1]-V[i-1][1]];a=[dv[0]/(2*Dt),dv[1]/(2*Dt)];
+  arrow(X(P[i][0]),Y(P[i][1]),dv[0]*vs,-dv[1]*vs,'#1a7f4b',2);
+  const as=PX/5; // 1 cm pour 5 m/s²
+  arrow(X(P[i][0]),Y(P[i][1]),a[0]*as,-a[1]*as,'#b3401f',3);
+ }
+ // repère de Frenet en Mi (mouvement circulaire seulement)
+ const v=Math.hypot(V[i][0],V[i][1]);
+ if($('fr').checked&&type==='mcu'){
+  const ut=[V[i][0]/v,V[i][1]/v],un=[-P[i][0]/Math.hypot(P[i][0],P[i][1]),-P[i][1]/Math.hypot(P[i][0],P[i][1])];
+  arrow(X(P[i][0]),Y(P[i][1]),ut[0]*40,-ut[1]*40,'#888',1.5);arrow(X(P[i][0]),Y(P[i][1]),un[0]*40,-un[1]*40,'#888',1.5);
+  g.fillStyle='#555';g.font='bold 13px Arial';g.fillText('u_t',X(P[i][0])+ut[0]*40+4,Y(P[i][1])-ut[1]*40);g.fillText('u_n',X(P[i][0])+un[0]*40+4,Y(P[i][1])-un[1]*40)}
+ const an=Math.hypot(a[0],a[1]);
+ let s='<span>Position M'+i+' : x = <b>'+P[i][0].toFixed(2)+'</b> m ; y = <b>'+P[i][1].toFixed(2)+'</b> m</span><span>Δt = <b>'+Dt.toFixed(2)+'</b> s entre deux positions</span><br>'+
+  '<span>v'+i+' ≈ M'+(i-1)+'M'+(i+1)+' / (2Δt) = <b>'+v.toFixed(2)+'</b> m·s⁻¹ (<b>'+(v*3.6).toFixed(1)+'</b> km·h⁻¹)</span>';
+ if(i>=2&&i<=8){s+='<br><span>Δv'+i+' = v'+(i+1)+' − v'+(i-1)+' : valeur <b>'+Math.hypot(dv[0],dv[1]).toFixed(2)+'</b> m·s⁻¹</span><span>a'+i+' ≈ Δv'+i+' / (2Δt) = <b>'+an.toFixed(2)+'</b> m·s⁻²</span>';
+  if(type==='mcu')s+='<br><span>Mouvement circulaire uniforme : a = v²/R = <b>'+(v*v/Math.hypot(P[i][0],P[i][1])).toFixed(2)+'</b> m·s⁻², dirigé vers le centre.</span>';
+  if(type==='mru')s+='<br><span>Mouvement rectiligne uniforme : vecteur accélération nul.</span>';
+  if(type==='mrua')s+='<br><span>Mouvement rectiligne accéléré : a dans le sens du mouvement.</span>';
+  if(type==='ral')s+='<br><span>Mouvement rectiligne ralenti : a dans le sens opposé au mouvement.</span>';
+  if(type==='par')s+='<br><span>Projectile : le vecteur accélération est vertical, vers le bas, de valeur proche de g.</span>';
+ } else s+='<br><span>Choisis un point entre M2 et M8 pour obtenir Δv et a.</span>';
+ $('res').innerHTML=s;
+}
+['mv','i','dt','fr'].forEach(id=>$(id).addEventListener('input',draw));draw();
+</script></body></html>
