@@ -16,33 +16,35 @@ h1{font-size:18px;color:#1F3864;margin:0 0 8px}
 canvas{border:1px solid #bbb;background:#fff;max-width:100%}
 .cuv{display:inline-block;width:60px;height:80px;border:2px solid #555;border-top:none;vertical-align:middle;border-radius:0 0 6px 6px}
 small{color:#555}
+table.eq{border-collapse:collapse;margin:4px 0 8px}table.eq td{padding:1px 4px;vertical-align:baseline}table.eq td.l{text-align:right;white-space:nowrap}table.eq td.e{text-align:center;color:#1F3864;font-weight:bold}table.eq td.r{text-align:left}.cat{color:#1F5FA8}.ani{color:#1b7f3b}.sp{font-size:13px;background:#F6F8FB;border-radius:6px;padding:6px 10px;margin:6px 0}select{font-size:13px;padding:3px}
 </style></head><body>
 <h1>C02 · Simulateur : absorbance, étalonnage et conductivité</h1>
 <div class="tabs"><button id="t1" class="on" onclick="show(1)">Spectre et Beer-Lambert</button><button id="t2" onclick="show(2)">Étalonnage</button><button id="t3" onclick="show(3)">Loi de Kohlrausch</button></div>
 
 <div id="p1" class="panel on"><div class="row"><div class="ctl">
-<p><small>Espèce colorée fictive : λmax = 525 nm, ε = 1,5×10³ L·mol⁻¹·cm⁻¹ à 525 nm. Plages choisies pour rester dans le domaine d'un spectrophotomètre (A ≤ 2) et de validité de la loi (c &lt; 10⁻² mol/L).</small></p>
+<label>Espèce colorée (fictive)</label><select id="esp"></select>
+<div class="sp" id="espinfo"></div>
 <label>Concentration c : <b id="c1v"></b> mmol/L</label><input type="range" id="c1" min="0" max="0.25" step="0.005" value="0.1">
 <label>Largeur de cuve l : <b id="l1v"></b> cm</label><input type="range" id="l1" min="0.5" max="5" step="0.5" value="1">
 <label>Longueur d'onde réglée λ : <b id="w1v"></b> nm</label><input type="range" id="w1" min="400" max="750" step="5" value="525">
-<div class="out" id="o1"></div><p><small>Schéma : le laser (couleur = λ réglée) traverse la cuve ; la largeur du faisceau transmis diminue proportionnellement à l'absorbance A.</small></p></div>
+<div class="out" id="o1"></div>
+<p><small>Schéma : le laser (couleur = λ réglée) traverse la cuve ; la largeur du faisceau transmis diminue proportionnellement à l'absorbance A. Plages choisies pour rester dans le domaine d'un spectrophotomètre (A ≤ 2) et de validité de la loi (c &lt; 10⁻² mol/L).</small></p></div>
 <canvas id="cv1" width="420" height="260"></canvas></div>
 <canvas id="bench" width="760" height="210" style="margin-top:10px"></canvas></div>
 
 <div id="p2" class="panel"><div class="row"><div class="ctl">
-<p><small>Dosage de NaCl dans une solution commerciale par conductimétrie : points étalons en bleu, solution diluée mesurée en rouge.</small></p>
-<details open style="font-size:13px;background:#F6F8FB;border-radius:6px;padding:6px 10px;margin-bottom:6px"><summary><b>D'où vient le coefficient 12,6 ?</b></summary>
-<p style="margin:6px 0">Les étalons sont des solutions de NaCl de concentrations connues. Pour une solution diluée (loi de Kohlrausch) : σ = λ(Na⁺)·[Na⁺] + λ(Cl⁻)·[Cl⁻] = (λ(Na⁺) + λ(Cl⁻))·c.</p>
-<p style="margin:6px 0">Avec λ(Na⁺) = 5,01×10⁻³ et λ(Cl⁻) = 7,63×10⁻³ S·m²·mol⁻¹ : σ = 12,64×10⁻³ × c, avec c en mol/m³.<br>Comme 1 mol/L = 1000 mol/m³, σ = 12,64 × c avec c en mol/L, soit σ ≈ 12,6 × c. Le coefficient 12,6 S·m⁻¹ par mol·L⁻¹ est la pente de la droite d'étalonnage : en TP, on la détermine par la mesure des étalons.</p></details>
-<details open style="font-size:13px;background:#F6F8FB;border-radius:6px;padding:6px 10px;margin-bottom:6px"><summary><b>Pourquoi dilue-t-on la solution commerciale ?</b></summary>
-<p style="margin:6px 0">La solution commerciale (ex. sérum physiologique : NaCl à 9 g/L, soit 0,154 mol/L) est trop concentrée : sa conductivité sortirait de la gamme d'étalons (0,5 à 8 mmol/L) et la relation σ = k·c cesse d'être linéaire au-delà d'environ 10 mmol/L. On la dilue donc F fois, on mesure σ de la solution <b>diluée</b>, on en déduit sa concentration c<sub>diluée</sub>, puis c<sub>commerciale</sub> = F × c<sub>diluée</sub>. F = V<sub>fille</sub> / V<sub>mère</sub> (ex. F = 40 : 5,0 mL de solution mère dans une fiole de 200 mL).</p></details>
-<label>Conductivité mesurée de la solution inconnue σ : <b id="s2v"></b> S/m</label><input type="range" id="s2" min="0.01" max="0.12" step="0.0005" value="0.0485">
-<label>Facteur de dilution de la solution commerciale F : <b id="f2v"></b></label><input type="range" id="f2" min="1" max="100" step="1" value="40">
+<p><small>Dosage de NaCl dans une solution commerciale (ex. sérum physiologique) : étalons en bleu, solution diluée mesurée en rouge.</small></p>
+<div class="sp"><b>D'où vient 12,6 ?</b> D'après Kohlrausch, σ = λ(Na⁺)·[Na⁺] + λ(Cl⁻)·[Cl⁻], avec [Na⁺] = [Cl⁻] = c :
+<table class="eq"><tr><td class="l">σ</td><td class="e">=</td><td class="r">(λ(Na⁺) + λ(Cl⁻)) × c</td></tr><tr><td class="l"></td><td class="e">=</td><td class="r">(5,01 + 7,63)×10⁻³ × c  <small>(c en mol/m³)</small></td></tr><tr><td class="l"></td><td class="e">=</td><td class="r"><b>12,6 × c</b>  <small>(c en mol/L, car 1 mol/L = 1000 mol/m³)</small></td></tr></table>
+12,6 est donc la <b>pente de la droite d'étalonnage</b> (en TP, on la mesure avec les étalons).</div>
+<div class="sp"><b>Pourquoi diluer ?</b> La solution commerciale (ex. 0,154 mol/L) est trop concentrée : sa conductivité dépasserait la gamme d'étalons (0,5 à 8 mmol/L), où σ = 12,6 × c reste valable. On dilue F fois (F = V<sub>fille</sub> / V<sub>mère</sub>), on mesure, puis c<sub>commerciale</sub> = F × c<sub>diluée</sub>.</div>
+<label>Conductivité mesurée de la solution diluée σ : <b id="s2v"></b> S/m</label><input type="range" id="s2" min="0.01" max="0.12" step="0.0005" value="0.0485">
+<label>Facteur de dilution F : <b id="f2v"></b></label><input type="range" id="f2" min="1" max="100" step="1" value="40">
 <div class="out" id="o2"></div></div>
 <canvas id="cv2" width="420" height="260"></canvas></div></div>
 
 <div id="p3" class="panel"><div class="row"><div class="ctl">
-<p><small>σ = λ(cation)·[cation] + λ(anion)·[anion]. Valeurs en 10⁻³ S·m²·mol⁻¹.</small></p>
+<p><small>Loi de Kohlrausch : σ = Σ λᵢ·[Xᵢ]. λ en 10⁻³ S·m²·mol⁻¹ ; concentrations en mol/m³ (1 mmol/L = 1 mol/m³).</small></p>
 <label>Sel</label><select id="sel"><option value="1;1;NaCl : Na⁺ 5,01 et Cl⁻ 7,63">NaCl</option><option value="1;2;CaCl₂ : Ca²⁺ 11,9 et Cl⁻ 7,63">CaCl₂</option><option value="1;2;MgCl₂ : Mg²⁺ 10,6 et Cl⁻ 7,63">MgCl₂</option></select>
 <label>Concentration en soluté apporté c : <b id="c3v"></b> mmol/L</label><input type="range" id="c3" min="0" max="20" step="0.5" value="20">
 <div class="out" id="o3"></div></div>
@@ -51,24 +53,25 @@ small{color:#555}
 <script>
 const $=id=>document.getElementById(id);
 function show(n){[1,2,3].forEach(i=>{$('p'+i).classList.toggle('on',i==n);$('t'+i).classList.toggle('on',i==n)});draw()}
-const EPS=1500,LMAX=525;
-function eps(w){return EPS*Math.exp(-Math.pow((w-LMAX)/45,2))}
-function rgbCompl(w){ // couleur complémentaire approximative du rayonnement absorbé
- const a=Math.exp(-Math.pow((w-LMAX)/45,2)); return a}
+const SP=[
+ {n:'Espèce A',sol:'rose-magenta',abs:'vert',lm:525,e:1500,wd:45},
+ {n:'Espèce B',sol:'bleue',abs:'orange',lm:600,e:2200,wd:40},
+ {n:'Espèce C',sol:'jaune',abs:'bleu',lm:450,e:3000,wd:35},
+ {n:'Espèce D',sol:'cyan (bleu-vert)',abs:'rouge',lm:670,e:900,wd:40},
+ {n:'Espèce E',sol:'violette',abs:'jaune-vert',lm:560,e:1200,wd:50}];
+let CUR=SP[0],EPS=1500,LMAX=525,WD=45;
+function fr(x,d){return x.toFixed(d).replace('.',',')}
+function eps(w){return EPS*Math.exp(-Math.pow((w-LMAX)/WD,2))}
+function tbl(rows){return '<table class="eq">'+rows.map(r=>r.length==1?'<tr><td colspan="3" style="padding-top:8px">'+r[0]+'</td></tr>':'<tr><td class="l">'+r[0]+'</td><td class="e">=</td><td class="r">'+r[1]+'</td></tr>').join('')+'</table>'}
+function setEsp(i){CUR=SP[i];EPS=CUR.e;LMAX=CUR.lm;WD=CUR.wd;
+ const cmax=Math.round(2000/(EPS*5)/0.005)*0.005,el=$('c1');el.max=cmax;el.step=(cmax/50).toPrecision(2);if(+el.value>cmax)el.value=cmax/2;
+ $('w1').value=LMAX;
+ $('espinfo').innerHTML='<b>'+CUR.n+'</b> : solution <b>'+CUR.sol+'</b> (absorbe le '+CUR.abs+')<br>λ<sub>max</sub> = <b>'+LMAX+' nm</b> · ε(λ<sub>max</sub>) = <b>'+EPS.toLocaleString('fr-FR')+' L·mol⁻¹·cm⁻¹</b>';
+ draw()}
 function axes(c,xl,yl,xmax,ymax,xmin=0){const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.strokeStyle='#555';g.fillStyle='#333';g.font='10px Arial';
  g.beginPath();g.moveTo(45,10);g.lineTo(45,225);g.lineTo(405,225);g.stroke();g.fillText(xl,300,250);g.save();g.translate(9,150);g.rotate(-Math.PI/2);g.fillText(yl,0,0);g.restore();
  for(let i=0;i<=4;i++){const x=45+i*90,y=225-i*50;g.fillText((xmin+(xmax-xmin)*i/4).toPrecision(3),x-12,238);g.fillText((ymax*i/4).toPrecision(2),15,y+4);g.strokeStyle='#eee';g.beginPath();g.moveTo(45,y);g.lineTo(405,y);g.stroke();}
  return g}
-function d1(){const c=+$('c1').value,l=+$('l1').value,w=+$('w1').value;
- $('c1v').textContent=c.toFixed(3);$('l1v').textContent=l.toFixed(1);$('w1v').textContent=w;
- const A=eps(w)*l*c/1000;
- $('o1').innerHTML='A = ε × l × c = '+A.toFixed(3)+'<br><small>à '+w+' nm, ε = '+eps(w).toFixed(0)+' L·mol⁻¹·cm⁻¹'+(A>1.5?' · A &gt; 1,5 : mesure peu fiable, diluer la solution':'')+'</small>';
- bench(c,l,w,A);
- const cv=$('cv1'),g=axes(cv,'λ (nm)','A',750,Math.max(0.5,eps(LMAX)*l*c/1000*1.2),400);
- const ymax=Math.max(0.5,eps(LMAX)*l*c/1000*1.2);
- g.strokeStyle='#1F5FA8';g.beginPath();for(let x=400;x<=750;x+=5){const a=eps(x)*l*c/1000,X=45+(x-400)/350*360,Y=225-a/ymax*215;x==400?g.moveTo(X,Y):g.lineTo(X,Y)}g.stroke();
- g.fillStyle='#C0192B';const X=45+(w-400)/350*360,Y=225-A/ymax*215;g.beginPath();g.arc(X,Y,5,0,7);g.fill();}
-
 function wl2rgb(w){let r=0,g=0,b=0;
  if(w<440){r=-(w-440)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=-(w-510)/20}else if(w<580){r=(w-510)/70;g=1}else if(w<645){r=1;g=-(w-645)/65}else{r=1}
  let f=1;if(w<420)f=0.3+0.7*(w-380)/40;else if(w>700)f=0.3+0.7*(780-w)/80;
@@ -89,8 +92,8 @@ function bench(c,l,w,A){const cv=$('bench'),g=cv.getContext('2d');g.clearRect(0,
  g.fillRect(134,cy-H0/2,cx0-134,H0);
  g.fillRect(cx1,cy-H1/2,610-cx1,H1);g.globalAlpha=1;
  // solution (couleur complémentaire, dépend de c)
- const k=Math.pow(Math.min(1,c/0.25),0.7),col=Math.round(255*(1-k));
- g.fillStyle='rgba(255,'+col+',255,0.45)';g.fillRect(cx0,cy-52,cw,104);
+ const k=Math.pow(Math.min(1,c/(Math.round(2000/(EPS*5)/0.005)*0.005)),0.7),ab=wl2rgb(LMAX);
+ g.fillStyle='rgba('+ab.map(v=>Math.round(255-k*v)).join(',')+',0.5)';g.fillRect(cx0,cy-52,cw,104);
  // faisceau redessiné par-dessus la solution
  g.globalAlpha=alpha;g.fillStyle=beam;g.beginPath();g.moveTo(cx0,cy-H0/2);g.lineTo(cx1,cy-H1/2);g.lineTo(cx1,cy+H1/2);g.lineTo(cx0,cy+H0/2);g.closePath();g.fill();g.globalAlpha=1;
  // cuve
@@ -98,35 +101,50 @@ function bench(c,l,w,A){const cv=$('bench'),g=cv.getContext('2d');g.clearRect(0,
  // cote l
  g.strokeStyle='#1F3864';g.fillStyle='#1F3864';g.beginPath();g.moveTo(cx0,cy+78);g.lineTo(cx1,cy+78);g.stroke();
  g.beginPath();g.moveTo(cx0,cy+78);g.lineTo(cx0+6,cy+74);g.lineTo(cx0+6,cy+82);g.fill();g.beginPath();g.moveTo(cx1,cy+78);g.lineTo(cx1-6,cy+74);g.lineTo(cx1-6,cy+82);g.fill();
- g.font='12px Arial';g.fillText('l = '+l.toFixed(1)+' cm',(cx0+cx1)/2-26,cy+96);
- g.fillStyle='#374151';g.fillText('c = '+c.toFixed(3)+' mmol/L',cx0-6,cy-66);
+ g.font='12px Arial';g.fillText('l = '+fr(l,1)+' cm',(cx0+cx1)/2-26,cy+96);
+ g.fillStyle='#374151';g.fillText('c = '+fr(c,3)+' mmol/L',cx0-6,cy-66);
  // récepteur
  g.fillStyle='#374151';g.fillRect(610,cy-34,80,68);g.fillStyle='#111827';g.fillRect(602,cy-12,10,24);
- g.fillStyle='#9ca3af';g.fillRect(620,cy-26,60,24);g.fillStyle='#111827';g.font='bold 14px monospace';g.fillText(A.toFixed(3),626,cy-9);
- g.fillStyle='#fff';g.font='11px Arial';g.fillText('A',652,cy+12);g.fillText('%T = '+(100*T).toFixed(1),622,cy+27);
+ g.fillStyle='#9ca3af';g.fillRect(620,cy-26,60,24);g.fillStyle='#111827';g.font='bold 14px monospace';g.fillText(fr(A,3),626,cy-9);
+ g.fillStyle='#fff';g.font='11px Arial';g.fillText('A',652,cy+12);g.fillText('%T = '+fr(100*T,1),622,cy+27);
  g.fillStyle='#374151';g.font='12px Arial';g.fillText('Récepteur',622,cy-42);
  g.fillStyle='#6b7280';g.font='11px Arial';g.fillText('faisceau transmis : largeur schématique ∝ (1 − A/2) ; intensité réelle I = I₀·10^(−A)',250,cy+120+8);
 }
 function sci(x){const e=Math.floor(Math.log10(Math.abs(x)));const m=(x/Math.pow(10,e)).toFixed(2).replace('.',',');const sup=String(e).replace('-','⁻').replace(/[0-9]/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);return m+'×10'+sup}
-function d2(){const s=+$('s2').value,F=+$('f2').value;$('s2v').textContent=s.toFixed(4);$('f2v').textContent=F;
- const cp=s/12.6,cs=cp*F;
- const cm0=cp*1000,ok=cm0>=0.5&&cm0<=8;
- $('o2').innerHTML='<b>1.</b> Solution diluée : c<sub>diluée</sub> = σ / 12,6 = '+s.toFixed(4)+' / 12,6 = '+sci(cp)+' mol/L = '+cm0.toFixed(2)+' mmol/L<br><b>2.</b> Solution commerciale : c = F × c<sub>diluée</sub> = '+F+' × '+sci(cp)+' = '+cs.toFixed(3)+' mol/L<br><b>3.</b> Titre massique : c × M = '+cs.toFixed(3)+' × 58,4 = '+(cs*58.4).toFixed(1)+' g/L<br><small>M(NaCl) = 58,4 g/mol.</small><br><span style="color:'+(ok?'#1b7f3b':'#C0192B')+'">'+(ok?'Le point rouge est dans la gamme des étalons : mesure exploitable.':'Le point rouge est hors de la gamme des étalons (0,5 à 8 mmol/L) : changer le facteur de dilution et refaire la mesure.')+'</span>';
+function d1(){const c=+$('c1').value,l=+$('l1').value,w=+$('w1').value;
+ $('c1v').textContent=fr(c,3);$('l1v').textContent=fr(l,1);$('w1v').textContent=w;
+ const A=eps(w)*l*c/1000,Am=EPS*l*c/1000;
+ $('o1').innerHTML='A = ε(λ) × l × c<br>A = '+fr(eps(w),0)+' × '+fr(l,1)+' × '+fr(c/1000,6)+' = <b>'+fr(A,3)+'</b><br><small>à '+w+' nm, ε = '+fr(eps(w),0)+' L·mol⁻¹·cm⁻¹ (c en mol/L)'+(A>1.5?' · A &gt; 1,5 : mesure peu fiable, diluer la solution':'')+'</small>';
+ bench(c,l,w,A);
+ const ymax=Math.max(0.5,Am*1.2),g=axes($('cv1'),'λ (nm)','A',750,ymax,400);
+ g.strokeStyle='#1F5FA8';g.beginPath();for(let x=400;x<=750;x+=5){const a=eps(x)*l*c/1000,X=45+(x-400)/350*360,Y=225-a/ymax*215;x==400?g.moveTo(X,Y):g.lineTo(X,Y)}g.stroke();
+ g.fillStyle='#C0192B';const X=45+(w-400)/350*360,Y=225-A/ymax*215;g.beginPath();g.arc(X,Y,5,0,7);g.fill();}
+function d2(){const s=+$('s2').value,F=+$('f2').value;$('s2v').textContent=fr(s,4);$('f2v').textContent=F;
+ const cp=s/12.6,cs=cp*F,cm0=cp*1000,ok=cm0>=0.5&&cm0<=8;
+ $('o2').innerHTML=tbl([['<b>Solution diluée</b>'],['c<sub>diluée</sub>','σ / 12,6'],['',fr(s,4)+' / 12,6'],['',sci(cp)+' mol/L = '+fr(cm0,2)+' mmol/L'],['<b>Solution commerciale</b>'],['c<sub>commerciale</sub>','F × c<sub>diluée</sub>'],['',F+' × '+sci(cp)],['','<b>'+fr(cs,3)+' mol/L</b>'],['<b>Titre massique</b>'],['t<sub>massique</sub>','c × M'],['',fr(cs,3)+' × 58,4'],['','<b>'+fr(cs*58.4,1)+' g/L</b>']])
+ +'<span style="color:'+(ok?'#1b7f3b':'#C0192B')+'">'+(ok?'Le point rouge est dans la gamme des étalons : mesure exploitable.':'Hors de la gamme des étalons (0,5 à 8 mmol/L) : modifier F et refaire la mesure.')+'</span>';
  const g=axes($('cv2'),'c (mmol/L)','σ (S/m)',10,0.126);
  const pts=[[0.5,0.0063],[1,0.0128],[2,0.0249],[3,0.0381],[5,0.0626],[8,0.1015]];
  g.fillStyle='#1F5FA8';pts.forEach(([c,y])=>{g.beginPath();g.arc(45+c/10*360,225-y/0.126*215,4,0,7);g.fill()});
- g.strokeStyle='#1F5FA8';g.beginPath();g.moveTo(45,225);g.lineTo(405,225-0.126/0.126*215*1);g.stroke();
- const cm=cp*1000;g.fillStyle='#C0192B';g.beginPath();g.arc(45+Math.min(cm,10)/10*360,225-Math.min(s,0.126)/0.126*215,6,0,7);g.fill();}
-function d3(){const [n1,n2,name]=$('sel').value.split(';');const c=+$('c3').value;$('c3v').textContent=c.toFixed(1);
- const cat=n1*1,an=n2*1;
- const lcat={ 'NaCl':5.01,'CaCl₂':11.9,'MgCl₂':10.6}[$('sel').selectedOptions[0].text];
- const cm3=c; // mmol/L = mol/m³
- const sig=(lcat*1e-3*cm3*cat+7.63e-3*cm3*an);
- const t=$('sel').selectedOptions[0].text,ion={'NaCl':['Na⁺','NaCl(s) → Na⁺(aq) + Cl⁻(aq)'],'CaCl₂':['Ca²⁺','CaCl₂(s) → Ca²⁺(aq) + 2 Cl⁻(aq)'],'MgCl₂':['Mg²⁺','MgCl₂(s) → Mg²⁺(aq) + 2 Cl⁻(aq)']}[t];
- const ccat=cat*c,can=an*c,t1=lcat*ccat,t2=7.63*can;
- $('o3').innerHTML='<b>Dissolution :</b> '+ion[1]+'<br><b>Concentrations des ions</b> (1 mmol/L = 1 mol/m³) :<br>[ '+ion[0]+' ] = '+cat+' × c = '+cat+' × '+c.toFixed(1)+' = '+ccat.toFixed(1)+' mol/m³<br>[ Cl⁻ ] = '+an+' × c = '+an+' × '+c.toFixed(1)+' = '+can.toFixed(1)+' mol/m³<br><b>Loi de Kohlrausch :</b> σ = λ('+ion[0]+')·[ '+ion[0]+' ] + λ(Cl⁻)·[ Cl⁻ ]<br>σ = '+lcat+'×10⁻³ × '+ccat.toFixed(1)+' + 7,63×10⁻³ × '+can.toFixed(1)+'<br>σ = '+(t1/1000).toFixed(4)+' + '+(t2/1000).toFixed(4)+'<br><b>σ = '+sig.toFixed(4)+' S/m</b><br><small>λ en S·m²·mol⁻¹, concentrations en mol/m³, σ en S·m⁻¹ · '+name+'</small>';
+ g.strokeStyle='#1F5FA8';g.beginPath();g.moveTo(45,225);g.lineTo(405,10);g.stroke();
+ g.fillStyle='#C0192B';g.beginPath();g.arc(45+Math.min(cm0,10)/10*360,225-Math.min(s,0.126)/0.126*215,6,0,7);g.fill();}
+function d3(){const [n1,n2,name]=$('sel').value.split(';');const c=+$('c3').value;$('c3v').textContent=fr(c,1);
+ const cat=n1*1,an=n2*1,t=$('sel').selectedOptions[0].text;
+ const lcat={'NaCl':5.01,'CaCl₂':11.9,'MgCl₂':10.6}[t],ion={'NaCl':['Na⁺','NaCl(s) → Na⁺(aq) + Cl⁻(aq)'],'CaCl₂':['Ca²⁺','CaCl₂(s) → Ca²⁺(aq) + 2 Cl⁻(aq)'],'MgCl₂':['Mg²⁺','MgCl₂(s) → Mg²⁺(aq) + 2 Cl⁻(aq)']}[t];
+ const ccat=cat*c,can=an*c,t1=lcat*ccat/1000,t2=7.63*can/1000,sig=t1+t2,X=ion[0];
+ const C=x=>'<span class="cat">'+x+'</span>',N=x=>'<span class="ani">'+x+'</span>';
+ $('o3').innerHTML='<b>Dissolution :</b> '+ion[1]
+ +tbl([['<b>Concentrations des ions</b>'],[C('[ '+X+' ]'),cat+' × c = '+cat+' × '+fr(c,1)+' = '+C('<b>'+fr(ccat,1)+' mol/m³</b>')],[N('[ Cl⁻ ]'),an+' × c = '+an+' × '+fr(c,1)+' = '+N('<b>'+fr(can,1)+' mol/m³</b>')],
+       ['<b>Loi de Kohlrausch</b>'],
+       ['σ',C('λ('+X+')·[ '+X+' ]')+' + '+N('λ(Cl⁻)·[ Cl⁻ ]')],
+       ['',C(fr(lcat,2)+'×10⁻³ × '+fr(ccat,1))+' + '+N('7,63×10⁻³ × '+fr(can,1))],
+       ['',C(fr(t1,4))+' + '+N(fr(t2,4))],
+       ['','<b>'+fr(sig,4)+' S/m</b>']])
+ +'<small>λ en S·m²·mol⁻¹ · concentrations en mol/m³ · σ en S·m⁻¹</small>';
  const g=axes($('cv3'),'c (mmol/L)','σ (S/m)',20,0.6);g.strokeStyle='#1F5FA8';g.beginPath();g.moveTo(45,225);g.lineTo(405,225-(lcat*1e-3*cat+7.63e-3*an)*20/0.6*215);g.stroke();
  g.fillStyle='#C0192B';g.beginPath();g.arc(45+c/20*360,225-sig/0.6*215,5,0,7);g.fill();}
 function draw(){d1();d2();d3()}
-['c1','l1','w1','s2','f2','c3','sel'].forEach(i=>$(i).addEventListener('input',draw));draw();
+SP.forEach((x,i)=>{const o=document.createElement('option');o.value=i;o.textContent=x.n+' — solution '+x.sol+' (λmax = '+x.lm+' nm)';$('esp').appendChild(o)});
+$('esp').addEventListener('change',e=>setEsp(+e.target.value));
+['c1','l1','w1','s2','f2','c3','sel'].forEach(i=>$(i).addEventListener('input',draw));setEsp(0);
 </script></body></html>
