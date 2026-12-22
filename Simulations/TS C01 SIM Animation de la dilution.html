@@ -2,9 +2,13 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Animation de la dilution</title>
 <meta name="claude:search" content="Animation interactive en français d'une dilution : une pipette prélève une solution mère, la vide dans une fiole jaugée, puis de l'eau distillée est ajoutée jusqu'au trait de jauge. On règle la concentration de la solution mère et les volumes ; le facteur de dilution et la concentration de la solution fille se calculent en direct. Style schéma de tableau blanc, points bleus pour les particules.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
-:root{--bg:#f5f7fa;--card:#fff;--ink:#1c2733;--mut:#5b6b7b;--acc:#1f5fa8;--ok:#1a7f4b;--no:#b3401f;--line:#d5dce4;--dot:#14365f}
-@media (prefers-color-scheme:dark){:root{--bg:#141a21;--card:#1d252e;--ink:#e8eef4;--mut:#9fb0c1;--acc:#6fb0f2;--line:#33414f;--dot:#9cc8f5}}
+:root{--bg:#f5f7fa;--card:#fff;--ink:#1c2733;--mut:#5b6b7b;--acc:#1f5fa8;--liq:#1f5fa8;--ok:#1a7f4b;--no:#b3401f;--line:#d5dce4;--dot:#14365f;--gc:#0E7C86;--gf:#A84C00;--gh:#1F5FA8;--gp:#7B3FA0;--gv:#A8326E;--onacc:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--card:#1d252e;--ink:#e8eef4;--mut:#9fb0c1;--acc:#6fb0f2;--liq:#5aa0ea;--line:#33414f;--dot:#9cc8f5;--ok:#5fcf95;--no:#f0917a;--gc:#4FD1C5;--gf:#F5A855;--gh:#7DB8F5;--gp:#C9A0F0;--gv:#F08FBD;--onacc:#10202f}}
+.gc{color:var(--gc)}.gf{color:var(--gf)}.gh{color:var(--gh)}.gp{color:var(--gp)}.gv{color:var(--gv)}
+.katex{font-size:1.06em}
+
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);padding:12px}
 .wrap{max-width:900px;margin:0 auto}
@@ -13,68 +17,98 @@ h1{font-size:20px;margin:0 0 2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><div class="wrap">
 <h1>Dilution d'une solution</h1>
-<div class="sub">Règle les valeurs, puis lance la dilution : les particules prélevées dans la pipette se retrouvent toutes dans la fiole.</div>
+<div class="sub">Règle les valeurs, prévois la concentration de la solution fille, puis lance la dilution pour vérifier.</div>
 
 <style>
 .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
 .ctl label{display:block;font-size:13px;font-weight:bold;margin-bottom:4px}
 .ctl input[type=range]{width:100%}
 .ctl select{font:inherit;font-size:14px;padding:6px 8px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
-.val{font-weight:normal;color:var(--acc)}
+.val{font-weight:normal}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .btns button{font:inherit;font-size:15px;padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.btns button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btns button.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .btns button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7fb0ea;outline-offset:2px}
 .btns button:disabled{opacity:.5;cursor:default}
 </style>
 <div class="ctl">
- <div><label for="c">Concentration de la solution mère <span class="val" id="cOut"></span></label><input type="range" id="c" min="0.05" max="2" step="0.05" value="1"></div>
- <div><label for="vm">Volume prélevé à la pipette V<sub>mère</sub></label><select id="vm"></select></div>
- <div><label for="vf">Volume de la fiole jaugée V<sub>fille</sub></label><select id="vf"></select></div>
+ <div><label for="c">Concentration de la solution mère $@cm$ <span class="val gc" id="cOut"></span></label><input type="range" id="c" min="0.1" max="1" step="0.1" value="1"></div>
+ <div><label for="vm">Volume prélevé à la pipette $@Vm$</label><select id="vm"></select></div>
+ <div><label for="vf">Volume de la fiole jaugée $@Vf$</label><select id="vf"></select></div>
 </div>
-<div class="btns"><button class="pri" id="go">▶ Lancer la dilution</button><button id="reset">↺ Remettre à zéro</button></div>
+<style>
+.pred{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.pred h2{font-size:14px;margin:0 0 4px;color:var(--acc)}
+.pred p{margin:0 0 8px;font-size:15px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.opts button{font:inherit;font-size:15px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.opts button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);font-weight:bold}
+.opts button:focus-visible{outline:3px solid #7fb0ea;outline-offset:2px}
+.opts button:disabled{cursor:default;opacity:.6}
+.opts button.good{border-color:var(--ok);color:var(--ok);font-weight:bold;opacity:1}
+.opts button.bad{border-color:var(--no);color:var(--no)}
+.pred .btns{margin-bottom:8px}
+.fb{font-size:14px;line-height:1.45;min-height:2.9em;color:var(--mut)}
+.fb.ok,.fb.no{color:var(--ink)}.fb.ok b:first-child{color:var(--ok)}.fb.no b:first-child{color:var(--no)}
+.steps{display:flex;flex-wrap:wrap;gap:4px 16px;list-style:none;margin:4px 6px;padding:0;font-size:13px;color:var(--mut)}
+.steps [aria-current=step]{color:var(--acc);font-weight:bold}
+.steps .done{color:var(--ink)}
+[hidden]{display:none!important}
+</style>
+<section class="pred" aria-labelledby="predT">
+ <h2 id="predT">Ta prévision</h2>
+ <p id="qtxt"></p>
+ <div class="opts" id="opts" role="group" aria-labelledby="qtxt"></div>
+ <div class="btns"><button class="pri" id="go">▶ Lancer la dilution</button><button id="reset">↺ Remettre à zéro</button></div>
+ <div class="fb" id="fb" aria-live="polite"></div>
+</section>
 
 <style>
 .stage{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;margin-bottom:10px}
-svg{display:block;width:100%;height:auto}
+svg{display:block;width:100%;max-width:640px;margin:0 auto;height:auto}
 svg text{font-family:Arial,Helvetica,sans-serif;fill:var(--ink)}
 .glass{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
 .lab{font-size:15px}.labm{font-size:13px;fill:var(--mut)!important}
 </style>
 <div class="stage">
-<svg viewBox="0 -70 760 510" role="img" aria-label="Schéma d'une dilution : une pipette prélève la solution mère et la vide dans une fiole jaugée, puis on complète avec de l'eau distillée jusqu'au trait de jauge.">
+<ol class="steps"><li id="st1">1. Prélever</li><li id="st2">2. Verser</li><li id="st3">3. Compléter jusqu'au trait de jauge</li><li id="st4">4. Boucher et homogénéiser</li></ol>
+<svg viewBox="0 -70 760 510" role="img" aria-label="Schéma d'une dilution : une pipette prélève la solution mère et la vide dans une fiole jaugée, puis on complète avec de l'eau distillée jusqu'au trait de jauge, on bouche et on homogénéise.">
  <defs><clipPath id="fclip"><path d="M588,120 L588,250.9 A80,80 0 1 0 612,250.9 L612,120 Z"/></clipPath>
- <clipPath id="bclip"><rect x="62" y="330" width="166" height="78"/></clipPath></defs>
- <text x="380" y="-40" text-anchor="middle" class="lab" style="font-weight:bold;fill:#b3401f" id="titleArrow">DILUTION  ⟶</text>
+ <clipPath id="bclip"><rect x="62" y="330" width="166" height="78"/></clipPath>
+ <clipPath id="pclip"><rect id="pipClip" x="-16" y="0" width="32" height="0"/></clipPath></defs>
+ <text x="380" y="-40" text-anchor="middle" class="lab" style="font-weight:bold" id="titleArrow">DILUTION  ⟶</text>
  <!-- bécher -->
- <rect id="bliq" x="62" y="330" width="166" height="78" fill="#1f5fa8" opacity=".3"/>
+ <rect id="bliq" x="62" y="330" width="166" height="78" fill="var(--liq)" opacity=".3"/>
  <g id="bdots" clip-path="url(#bclip)"></g>
  <path class="glass" d="M60,285 L60,410 L230,410 L230,285"/>
  <text x="145" y="436" text-anchor="middle" class="lab">solution mère</text>
  <!-- fiole -->
- <g clip-path="url(#fclip)"><rect id="fliq" x="520" y="410" width="160" height="0" fill="#1f5fa8" opacity=".3"/></g>
- <path class="glass" d="M588,120 L588,250.9 A80,80 0 1 0 612,250.9 L612,120"/>
- <line class="glass" x1="582" y1="170" x2="618" y2="170" style="stroke-width:2"/>
- <text x="628" y="174" class="labm">jauge</text>
+ <g id="flask">
+  <g clip-path="url(#fclip)"><rect id="fliq" x="520" y="410" width="160" height="0" fill="var(--liq)" opacity=".3"/></g>
+  <path class="glass" d="M588,120 L588,250.9 A80,80 0 1 0 612,250.9 L612,120"/>
+  <line class="glass" x1="582" y1="170" x2="618" y2="170" style="stroke-width:2"/>
+  <g id="fdots"></g>
+  <path id="plug" d="M590,128 L586,106 L614,106 L610,128 Z" fill="var(--mut)" style="opacity:0"/>
+ </g>
+ <g id="flLab"><text x="628" y="174" class="labm">trait de jauge</text>
+ <text x="690" y="330" class="labm">fiole</text><text x="690" y="346" class="labm">jaugée</text><text x="690" y="363" class="lab" id="flVol" style="fill:var(--gv)"></text></g>
  <text x="600" y="436" text-anchor="middle" class="lab">solution fille</text>
- <text x="690" y="330" class="labm">fiole</text><text x="690" y="346" class="labm">jaugée</text>
- <g id="fdots"></g>
  <!-- eau + pissette -->
- <rect id="stream" x="597.5" y="75" width="5" height="0" fill="#1f5fa8" opacity=".4"/>
+ <rect id="stream" x="597.5" y="75" width="5" height="0" fill="var(--liq)" opacity=".4"/>
  <text x="350" y="436" text-anchor="middle" class="lab" id="washLab">pissette d'eau distillée</text>
  <g id="wash" transform="translate(350,330)">
   <rect x="30" y="-20" width="60" height="100" rx="14" fill="var(--card)" class="glass"/>
-  <rect x="33" y="14" width="54" height="63" rx="11" fill="#1f5fa8" opacity=".25"/>
+  <rect x="33" y="14" width="54" height="63" rx="11" fill="var(--liq)" opacity=".25"/>
   <rect x="52" y="-34" width="16" height="14" rx="3" fill="var(--card)" class="glass"/>
   <path class="glass" d="M60,-34 C60,-52 0,-52 0,-10 L0,0"/>
  </g>
  <!-- pipette -->
  <g id="pip" transform="translate(145,385)">
-  <path id="pipLiq" d="M-3,0 L-3,-40 L-15,-48 L-15,-92 L-3,-100 L3,-100 L15,-92 L15,-48 L3,-40 L3,0 Z" fill="#1f5fa8" opacity=".3"/>
+  <g clip-path="url(#pclip)"><path id="pipLiq" d="M-3,0 L-3,-40 L-15,-48 L-15,-92 L-3,-100 L-3,-135 L3,-135 L3,-100 L15,-92 L15,-48 L3,-40 L3,0 Z" fill="var(--liq)" opacity=".3"/></g>
   <g id="pdots"></g>
   <path class="glass" d="M-3,0 L-3,-40 L-15,-48 L-15,-92 L-3,-100 L-3,-160 M3,0 L3,-40 L15,-48 L15,-92 L3,-100 L3,-160"/>
   <line class="glass" x1="-6" y1="-135" x2="6" y2="-135" style="stroke-width:1.6"/>
-  <text x="26" y="-90" class="lab" id="pipLab">pipette jaugée</text>
+  <text x="14" y="-122" class="lab" id="pipLab">pipette jaugée<tspan x="17" dy="16" id="pipVol" fill="var(--gv)"></tspan></text>
  </g>
 </svg>
 </div>
@@ -84,7 +118,7 @@ svg text{font-family:Arial,Helvetica,sans-serif;fill:var(--ink)}
 @media(max-width:640px){.res{grid-template-columns:1fr}}
 .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px;line-height:1.7}
 .box h2{font-size:14px;margin:0 0 4px;color:var(--acc)}
-.box .big{font-size:26px;font-weight:bold;color:var(--ink)}
+.box .big{font-size:26px;font-weight:bold}
 .box .eq{font-size:14px;color:var(--mut);line-height:1.5}
 .note{font-size:12px;color:var(--mut);margin-top:6px}
 .fbox{text-align:center;border:2px solid var(--acc)}
@@ -93,23 +127,65 @@ svg text{font-family:Arial,Helvetica,sans-serif;fill:var(--ink)}
 .fr>span:first-child{border-bottom:2px solid var(--ink);padding:0 6px 2px}
 .fr>span:last-child{padding:2px 6px 0}
 </style>
-<div class="res" aria-live="polite">
- <div class="box"><h2>Solution mère</h2>c<sub>mère</sub> = <b id="rc"></b><br>V<sub>mère</sub> = <b id="rvm"></b><br>n = c<sub>mère</sub> × V<sub>mère</sub> = <b id="rn"></b></div>
- <div class="box fbox"><h2>Facteur de dilution</h2><div class="big" id="rF"></div><div class="eqf" id="rFeq"></div><div class="eq" id="rEau"></div></div>
- <div class="box"><h2>Solution fille</h2>c<sub>fille</sub> = <b id="rcf"></b><br>V<sub>fille</sub> = <b id="rvf"></b><br>n = c<sub>fille</sub> × V<sub>fille</sub> = <b id="rnf"></b></div>
+<div class="res">
+ <div class="box"><h2>Solution mère</h2>$@cm$ = <b class="gc" id="rc"></b><br>$@Vm$ = <b class="gv" id="rvm"></b> (volume prélevé)<br>$@nm = @cm × @Vm$ = <b id="rn"></b></div>
+ <div class="box fbox"><h2>Facteur de dilution</h2><div class="big gf" id="rF"></div><div class="eqf" id="rFeq"></div><div class="eq" id="rEau"></div></div>
+ <div class="box"><h2>Solution fille</h2>$@cf$ <span id="rcs">=</span> <b class="gc" id="rcf"></b><br>$@Vf$ = <b class="gv" id="rvf"></b><br>$@nf = @cf × @Vf$ = <b id="rnf"></b></div>
 </div>
 <p class="note" id="legend"></p>
-<p class="note">Chaque point représente une même quantité de matière (échelle indicative). Pendant la dilution, la quantité de matière de soluté se conserve : n<sub>mère</sub> = n<sub>fille</sub>, donc c<sub>mère</sub> × V<sub>mère</sub> = c<sub>fille</sub> × V<sub>fille</sub>. Le facteur de dilution F n'a pas d'unité (même unité de volume au numérateur et au dénominateur).</p>
+<p class="note">Chaque point représente toujours la même quantité de matière, 0,5 mmol, dans le bécher, la pipette et la fiole. Unités : des mol·L⁻¹ multipliées par des mL donnent directement des mmol, car 1 mol·L⁻¹ = 1 mmol·mL⁻¹.</p>
+<p class="note" id="concl" hidden>Pendant la dilution, la quantité de matière de soluté se conserve : $@nm = @nf$, donc $@cm × @Vm = @cf × @Vf$. Le facteur de dilution $@F$ n'a pas d'unité (même unité de volume au numérateur et au dénominateur).</p>
 
 <script>
 const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
-const VMS=[1,2,5,10,20,25,50], VFS=[50,100,200,250,500,1000];
+const VMS=[5,10,20], VFS=[50,100,200,250,500];
+const PT=0.5, VBECHER=50; // 1 point = 0,5 mmol partout ; volume initial du bécher en mL
 const fmt=(x,d=3)=>Number(x.toPrecision(d)).toLocaleString('fr-FR',{maximumSignificantDigits:d});
+// 2 chiffres significatifs, zéros conservés : 1,0 ; 0,10 ; 0,0025 ; 1,0×10²
+const r2=x=>Number((x*(1+1e-9)).toPrecision(2));
+const fmt2=x=>{x=r2(x);if(x>=100){const e=Math.floor(Math.log10(x)+1e-9);return (x/10**e).toFixed(1).replace('.',',')+'×10'+[...String(e)].map(k=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[k]).join('')}return x.toPrecision(2).replace('.',',')};
+const exact=x=>Math.abs(r2(x)-x)<1e-9*x;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const REDUCED=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const TOTAL=7400;
-let P={}, dotsP=[], dotsB=[], t0=null, tNow=0, raf=0, tint=0;
+// chronologie (ms) : 1 prélever, 2 verser, 3 compléter, 4 boucher et homogénéiser
+const T={lift:1500,move:2300,pour:3300,poured:4900,back:6100,washIn:5000,water:5600,full:7600,washOut:8300,plug:8800,mix:11600};
+const TOTAL=11800;
+// ---------- Formules : $...$ rendu par KaTeX, avec un affichage de secours en HTML s'il ne se charge pas ----------
+// @pH, @HO, @cm... = grandeurs colorées ; @vc{..}, @vf{..}, @vh{..}, @vp{..}, @vv{..} = valeurs de la même couleur
+const MAC={pH:'\\htmlClass{gp}{\\mathrm{pH}}',pHf:'\\htmlClass{gp}{\\mathrm{pH}_{\\text{fille}}}',pHm:'\\htmlClass{gp}{\\mathrm{pH}_{\\text{mère}}}',
+ HO:'\\htmlClass{gh}{[\\mathrm{H_3O^+}]}',cs:'c^{\\circ}',c:'\\htmlClass{gc}{c}',cz:'\\htmlClass{gc}{c_0}',cm:'\\htmlClass{gc}{c_{\\text{mère}}}',cf:'\\htmlClass{gc}{c_{\\text{fille}}}',
+ F:'\\htmlClass{gf}{F}',Vm:'\\htmlClass{gv}{V_{\\text{mère}}}',Vf:'\\htmlClass{gv}{V_{\\text{fille}}}',nm:'n_{\\text{mère}}',nf:'n_{\\text{fille}}',log:'\\log ',frac:'\\dfrac',lp:'\\left(',rp:'\\right)'};
+const expandTex=t=>t.replace(/(\d),(\d)/g,'$1{,}$2').replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>'^{'+[...m].map(k=>k==='⁻'?'-':'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(k)).join('')+'}')
+ .replace(/@v([cfhpv])\{/g,'\\htmlClass{g$1}{').replace(/@([A-Za-z]+)/g,(m,k)=>MAC[k]);
+function plainTex(t){
+ let i=0; const SYM={log:'log ',circ:'°'};
+ const group=()=>{if(t[i]!=='{')return atom();i++;let o='';while(i<t.length&&t[i]!=='}')o+=atom();i++;return o};
+ function atom(){
+  const ch=t[i];
+  if(ch==='{')return group();
+  if(ch==='_'){i++;return '<sub>'+group()+'</sub>'}
+  if(ch==='^'){i++;return '<sup>'+group()+'</sup>'}
+  if(ch==='\\'){
+   const k=/^[A-Za-z]+/.exec(t.slice(i+1))[0];i+=k.length+1;
+   if(k==='htmlClass'){const c=group();return '<span class="'+c+'">'+group()+'</span>'}
+   if(k==='dfrac'){const a=group();return '<span class="fr"><span>'+a+'</span><span>'+group()+'</span></span>'}
+   if(k==='mathrm'||k==='text')return group();
+   while(t[i]===' ')i++;
+   return k==='left'||k==='right'?'':SYM[k]||k;
+  }
+  i++;return ch==='-'?'−':ch;
+ }
+ let o='';while(i<t.length)o+=atom();return o;
+}
+const renderTex=t=>window.katex?katex.renderToString(t,{throwOnError:false,strict:false,trust:x=>x.command==='\\htmlClass'}):plainTex(t);
+const R=s=>s.replace(/\$([^$]+)\$/g,(m,t)=>{const x=expandTex(t);return '<span class="m" data-t="'+x+'">'+renderTex(x)+'</span>'});
+{const k=document.createElement('script');k.src='https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js';
+ k.onload=()=>document.querySelectorAll('.m').forEach(e=>{e.innerHTML=renderTex(e.dataset.t)});document.head.append(k)}
+document.querySelectorAll('.ctl label,.res,.note').forEach(e=>{e.innerHTML=R(e.innerHTML)});
+let P={}, dotsP=[], dotsB=[], t0=null, raf=0;
+let choice=null, tried=new Set(), seen=false, solved=false, running=false, options=[];
 
 function fillSel(el,arr,unit,cur){el.innerHTML='';arr.forEach(v=>{const o=new Option(v+' '+unit,v);el.append(o)});if(cur!=null)el.value=cur}
 function syncSelects(){
@@ -120,102 +196,174 @@ function syncSelects(){
 }
 function params(){return {c:+$('c').value,vm:+$('vm').value,vf:+$('vf').value}}
 function mk(parent,x,y){const e=document.createElementNS(NS,'circle');e.setAttribute('r','2.6');e.setAttribute('fill','var(--dot)');e.setAttribute('cx',x);e.setAttribute('cy',y);parent.append(e);return e}
-function inFlask(x,y){const d=Math.hypot(x-600,y-330);return (d<73&&y>176)||(Math.abs(x-600)<8&&y>176&&y<256)}
-function randFlask(bottomOnly){for(;;){const x=lerp(526,674,Math.random()),y=bottomOnly?lerp(372,400,Math.random()):lerp(178,404,Math.random());if(inFlask(x,y)&&(!bottomOnly||Math.hypot(x-600,y-330)<72))return [x,y]}}
+// fiole : ballon de rayon 80 (bas à y=410), col de rayon 12 jusqu'au trait de jauge (hauteur 240)
+const volAt=h=>h<159.1?Math.PI*h*h*(240-h)/3:Math.PI*159.1*159.1*80.9/3+Math.PI*144*(h-159.1);
+function levelFor(f){let a=0,b=240;if(f<=0)return 0;if(f>=1)return 240;for(let i=0;i<24;i++){const m=(a+b)/2;if(volAt(m)<f*volAt(240))a=m;else b=m}return (a+b)/2}
+function inFlask(x,y){return Math.hypot(x-600,y-330)<76||(Math.abs(x-600)<8&&y>176&&y<256)}
+function randFlask(top){for(;;){const x=lerp(524,676,Math.random()),y=lerp(top,406,Math.random());if(inFlask(x,y))return [x,y]}}
+const tint=cc=>0.08+0.5*Math.min(cc,2)/2;
 
+// ---------- prévision ----------
+function newQuestion(){
+  const {c,vm,vf}=params(), F=vf/vm;
+  choice=null;tried=new Set();seen=false;solved=false;running=false;
+  const seenLab=new Set();options=[];
+  // la bonne réponse d'abord : une réponse fausse identique après arrondi est retirée
+  [['ok',c/F],['same',c],['inv',c*F],['eau',c/(F-1)]].forEach(([k,v])=>{const lab=fmt2(v);if(!seenLab.has(lab)){seenLab.add(lab);options.push({k,lab})}});
+  for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]]}
+  $('qtxt').innerHTML=R('On prélève <b class="gv">'+vm+' mL</b> d\'une solution à <b class="gc">'+fmt2(c)+' mol·L⁻¹</b> et on complète à <b class="gv">'+vf+' mL</b>. Quelle sera la concentration $@cf$ ?');
+  $('opts').innerHTML='';
+  options.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.lab+' mol·L⁻¹';b.onclick=()=>choose(o.k);o.b=b;$('opts').append(b)});
+  $('fb').className='fb';$('fb').textContent='Choisis ta prévision, puis lance la dilution.';
+  $('go').textContent='▶ Lancer la dilution';
+  refresh();showResults();
+}
+function refresh(){
+  options.forEach(o=>{
+    const bad=tried.has(o.k);
+    o.b.disabled=running||solved||bad;
+    o.b.setAttribute('aria-pressed',String(choice===o.k));
+    o.b.className=bad?'bad':(solved&&o.k==='ok'?'good':'');
+    o.b.textContent=(bad?'✗ ':solved&&o.k==='ok'?'✓ ':'')+o.lab+' mol·L⁻¹';
+  });
+  $('go').disabled=running||(!seen&&choice===null);
+}
+function choose(k){
+  choice=k;
+  if(seen)evaluate();
+  else{$('fb').className='fb';$('fb').textContent='Prévision enregistrée. Lance la dilution pour la vérifier.';refresh()}
+}
+const HINT={
+  same:'Observe les points : leur nombre a-t-il changé entre la pipette et la fiole ? Et le volume qu\'ils occupent ?',
+  eau:'As-tu utilisé le volume d\'eau ajouté ? Quel est le volume total de solution dans la fiole ?',
+  inv:'Après ajout d\'eau, la solution est-elle plus ou moins concentrée ?'
+};
+function evaluate(){
+  if(solved||choice===null)return;
+  if(choice==='ok'){
+    solved=true;$('fb').className='fb ok';
+    $('fb').innerHTML=R('<b>Exact.</b> Tous les points prélevés ('+P.Np+') sont dans la fiole : $@nm = @nf$ = <b>'+fmt2(P.n)+' mmol</b>. Le volume est multiplié par $@F = @vf{'+fmt(P.F)+'}$, donc la concentration est divisée par $@F$ : $@cf = @frac{@cm}{@F} = @frac{@vc{'+fmt2(P.c)+'}}{@vf{'+fmt(P.F)+'}} '+(exact(P.cf)?'=':'≈')+' @vc{'+fmt2(P.cf)+'}$ mol·L⁻¹.');
+  }else{
+    tried.add(choice);$('fb').className='fb no';
+    $('fb').innerHTML='<b>Pas encore.</b> '+HINT[choice]+' Choisis une autre réponse ou rejoue la dilution.';
+    choice=null;
+  }
+  refresh();showResults();
+}
+function showResults(){
+  const {c,vm,vf}=params(), F=vf/vm, cf=c/F, n=c*vm, s=solved;
+  $('cOut').textContent='= '+fmt2(c)+' mol·L⁻¹';
+  $('rc').textContent=fmt2(c)+' mol·L⁻¹';$('rvm').textContent=vm+' mL';$('rn').textContent=fmt2(n)+' mmol';
+  $('rcs').textContent=s&&!exact(cf)?'≈':'=';$('rcf').textContent=s?fmt2(cf)+' mol·L⁻¹':'?';$('rvf').textContent=vf+' mL';$('rnf').textContent=s?fmt2(n)+' mmol':'?';
+  $('rF').textContent=s?'F = '+fmt(F):'F = ?';
+  $('rFeq').innerHTML=s?R('$@F = @frac{@cm}{@cf} '+(exact(cf)?'=':'≈')+' @frac{@vc{'+fmt2(c)+'}}{@vc{'+fmt2(cf)+'}}$ <span>et</span> $@F = @frac{@Vf}{@Vm} = @frac{@vv{'+vf+'}}{@vv{'+vm+'}}$'):'';
+  $('rEau').textContent=s?'Eau distillée ajoutée ≈ '+fmt(vf-vm)+' mL (la solution est diluée '+fmt(F)+' fois)':'Le résultat s\'affichera quand ta prévision sera juste.';
+  $('concl').hidden=!s;
+  $('pipVol').textContent=vm+' mL';$('flVol').textContent=vf+' mL';
+}
+
+// ---------- schéma ----------
 function setup(){
-  cancelAnimationFrame(raf);t0=null;tNow=0;
+  cancelAnimationFrame(raf);t0=null;
   P=params();
-  const n=P.c*P.vm, F=P.vf/P.vm, cf=P.c/F;
-  P.n=n;P.F=F;P.cf=cf;
-  const Np=Math.max(1,Math.min(40,Math.round(n)));
-  P.Np=Np;P.per=n/Np;
-  tint=cc=>0.08+0.5*Math.min(cc,2)/2;
+  P.n=P.c*P.vm;P.F=P.vf/P.vm;P.cf=P.c/P.F;
+  P.Np=Math.round(P.n/PT);
+  const Np=P.Np, Nb=Math.round(P.c*VBECHER/PT);
   $('bliq').setAttribute('opacity',tint(P.c));
   $('pipLiq').setAttribute('opacity',tint(P.c));
-  $('fliq').setAttribute('opacity',tint(cf)); $('fliq').setAttribute('height',0);$('fliq').setAttribute('y',410);
-  // points bécher (densité ∝ c)
+  // bécher : 50 mL avant le prélèvement ; les Np premiers points partent dans la pipette
   $('bdots').innerHTML='';dotsB=[];
-  const Nb=Math.max(2,Math.round(P.c*30));
-  for(let i=0;i<Nb;i++){const x=lerp(70,220,Math.random()),y=lerp(338,402,Math.random());dotsB.push({e:mk($('bdots'),x,y),x,y,ph:Math.random()*6.28})}
-  // points pipette
-  $('pdots').innerHTML='';dotsP=[];
+  for(let i=0;i<Nb;i++)dotsB.push({e:mk($('bdots'),0,0),x:lerp(70,220,Math.random()),r:Math.random(),ph:Math.random()*6.28});
+  $('pdots').innerHTML='';$('fdots').innerHTML='';dotsP=[];
+  const h0=levelFor(1/P.F);
   for(let i=0;i<Np;i++){
-    const lx=lerp(-10,10,Math.random()),ly=lerp(-88,-52,Math.random());
-    const b=randFlask(true), f=randFlask(false);
-    dotsP.push({e:mk($('pdots'),lx,ly),lx,ly,rel:1800+(i/Np)*1100+Math.random()*80,bx:b[0],by:b[1],fx:f[0],fy:f[1],ph:Math.random()*6.28,sx:0,sy:0,s:false});
+    const b=randFlask(Math.min(413-h0,404)), m=randFlask(300), f=randFlask(178);
+    dotsP.push({e:mk($('pdots'),0,0),f:mk($('fdots'),0,0),lx:lerp(-10,10,Math.random()),ly:lerp(-88,-52,Math.random()),
+      up:i/Np*800,rel:T.pour+(i/Np)*1000+Math.random()*50,b,m,u:f,ph:Math.random()*6.28});
   }
-  $('fdots').innerHTML='';
-  dotsP.forEach(d=>{d.f=mk($('fdots'),0,0);d.f.style.display='none'});
-  $('stream').setAttribute('height',0);
-  // résultats
-  $('cOut').textContent='= '+fmt(P.c)+' mol·L⁻¹';
-  $('rc').textContent=fmt(P.c)+' mol·L⁻¹';$('rvm').textContent=P.vm+' mL';$('rn').textContent=fmt(n)+' mmol';
-  $('rcf').textContent=fmt(cf)+' mol·L⁻¹';$('rvf').textContent=P.vf+' mL';$('rnf').textContent=fmt(cf*P.vf)+' mmol';
-  const fr=(a,b)=>'<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>';
-  $('rF').textContent='F = '+fmt(F);
-  $('rFeq').innerHTML='<span>F =</span>'+fr('c<sub>mère</sub>','c<sub>fille</sub>')+'<span>=</span>'+fr(fmt(P.c),fmt(cf))+'<span>=</span>'+fr('V<sub>fille</sub>','V<sub>mère</sub>')+'<span>=</span>'+fr(P.vf,P.vm)+'';
-  $('rEau').textContent='Eau distillée ajoutée ≈ '+fmt(P.vf-P.vm)+' mL (la solution est diluée '+fmt(F)+' fois)';
-  $('legend').textContent='● = '+fmt(P.per,2)+' mmol de soluté · '+Np+' point'+(Np>1?'s':'')+' prélevé'+(Np>1?'s':'')+' dans la pipette.';
-  $('go').disabled=false;
+  $('legend').textContent='● = '+fmt(PT)+' mmol de soluté · bécher : '+VBECHER+' mL au départ, soit '+Nb+' points · pipette : '+Np+' point'+(Np>1?'s':'')+' prélevé'+(Np>1?'s':'')+'.';
   draw(0);
 }
 function pipPos(t){
-  if(t<800){return [145,385-280*ease(t/800)]}
-  if(t<1800){return [145+455*ease((t-800)/1000),105]}
-  if(t<3400)return [600,105];
-  if(t<4600){const u=(t-3400)/1200;return u<.5?[600-455*ease(u*2),105]:[145,105+280*ease((u-.5)*2)]}
+  if(t<T.lift)return [145,385];
+  if(t<T.move)return [145,385-280*ease((t-T.lift)/(T.move-T.lift))];
+  if(t<T.pour)return [145+455*ease((t-T.move)/(T.pour-T.move)),105];
+  if(t<T.poured)return [600,105];
+  if(t<T.back){const u=(t-T.poured)/(T.back-T.poured);return u<.5?[600-455*ease(u*2),105]:[145,105+280*ease((u-.5)*2)]}
   return [145,385];
 }
 function draw(t){
   const [px,py]=pipPos(t);
   $('pip').setAttribute('transform','translate('+px+','+py+')');
   const jit=(d,a=1.2)=>[Math.sin(t*.004+d.ph)*a,Math.cos(t*.0035+d.ph*1.3)*a];
-  dotsB.forEach(d=>{const j=jit(d,2);d.e.setAttribute('cx',d.x+j[0]);d.e.setAttribute('cy',d.y+j[1])});
-  const fillP=ease((t-4500)/2000);
-  let released=0;
-  dotsP.forEach(d=>{
-    if(t<d.rel){const j=jit(d,.8);d.e.style.display='';d.e.setAttribute('cx',d.lx+j[0]);d.e.setAttribute('cy',d.ly+j[1]);d.f.style.display='none';return}
-    released++;
-    d.e.style.display='none';d.f.style.display='';
-    if(!d.s){d.s=true;d.sx=600+d.lx*.5;d.sy=105+d.ly}
-    const s=Math.min(1,(t-d.rel)/550);
-    let x,y;
-    if(s<1){x=lerp(d.sx,d.bx,s*s*s);y=lerp(d.sy,d.by,s*s)}
-    else{x=lerp(d.bx,d.fx,fillP);y=lerp(d.by,d.fy,fillP);const j=jit(d,1.6);x+=j[0];y+=j[1]}
-    d.f.setAttribute('cx',x);d.f.setAttribute('cy',y);
+  const set=(e,x,y)=>{e.setAttribute('cx',x);e.setAttribute('cy',y)};
+  // 1. prélever : le bécher baisse, la pipette se remplit jusqu'à son trait
+  const taken=ease(t/1000), poured=ease((t-T.pour)/1150);
+  const hb=78*(VBECHER-P.vm*taken)/VBECHER, yb=408-hb;
+  $('bliq').setAttribute('y',yb);$('bliq').setAttribute('height',hb);
+  dotsB.forEach((d,i)=>{
+    const j=jit(d,2);let x=d.x+j[0],y=lerp(yb+8,402,d.r)+j[1],vis=true;
+    if(i<P.Np){const s=(t-dotsP[i].up)/300;if(s>=1)vis=false;else if(s>0){x=lerp(x,145,s);y=lerp(y,385,s)}}
+    d.e.style.display=vis?'':'none';set(d.e,x,y);
   });
-  $('pipLiq').setAttribute('opacity',tint(P.c)*(1-released/dotsP.length));
-  // eau
-  const lvl=240*fillP;
+  const hp=135*(taken-poured);
+  $('pipClip').setAttribute('y',-hp);$('pipClip').setAttribute('height',Math.max(0,hp));
+  // 2 et 3. verser puis compléter ; 4. homogénéiser
+  const water=ease((t-T.water)/(T.full-T.water)), mixed=ease((t-T.plug)/(T.mix-T.plug));
+  const f=lerp(poured/P.F,1,water), lvl=levelFor(f);
   $('fliq').setAttribute('y',410-lvl);$('fliq').setAttribute('height',lvl);
-  const streaming=t>4500&&t<6500;
-  $('stream').setAttribute('height',streaming?Math.max(0,(410-lvl)-75):0);
-  let wx,wy,wr;
-  if(t<3900||t>=7200){wx=350;wy=330;wr=0}
-  else if(t<4500){const u=ease((t-3900)/600);wx=lerp(350,600,u);wy=lerp(330,75,u);wr=-35*u}
-  else if(t<6500){wx=600;wy=75;wr=-35}
-  else{const u=ease((t-6500)/700);wx=lerp(600,350,u);wy=lerp(75,330,u);wr=-35*(1-u)}
+  $('fliq').setAttribute('opacity',tint(f>0?P.c*Math.max(poured,1e-6)/P.F/f:P.c));
+  dotsP.forEach(d=>{
+    const j=jit(d,.8), s0=(t-d.up-300)/300;
+    if(t<d.rel){
+      d.f.style.display='none';d.e.style.display=s0>0?'':'none';
+      const s=clamp(s0,0,1), y=Math.max(lerp(-4,d.ly,s)+j[1],-hp+4);
+      const x=(d.lx+j[0])*(y>-48?clamp((-y-40)/8,.08,1):1);
+      set(d.e,x,Math.min(y,-2));d.lastY=y;return;
+    }
+    d.e.style.display='none';d.f.style.display='';
+    const s=Math.min(1,(t-d.rel)/500);
+    if(s<1){const y=lerp(105,d.b[1],s*s);set(d.f,lerp(600,d.b[0],clamp((y-262)/(d.b[1]-262),0,1)),y);return} // reste dans le col
+    const k=jit(d,1.4*water), x=lerp(lerp(d.b[0],d.m[0],water),d.u[0],mixed), y=lerp(lerp(d.b[1],d.m[1],water),d.u[1],mixed);
+    set(d.f,x+k[0],y+k[1]);
+  });
+  const streaming=t>T.water&&t<T.full;
+  $('stream').setAttribute('height',streaming?Math.max(0,410-lvl-75):0);
+  let wx=350,wy=330,wr=0;
+  if(t>=T.washIn&&t<T.water){const u=ease((t-T.washIn)/(T.water-T.washIn));wx=lerp(350,600,u);wy=lerp(330,75,u);wr=-35*u}
+  else if(t>=T.water&&t<T.full){wx=600;wy=75;wr=-35}
+  else if(t>=T.full&&t<T.washOut){const u=ease((t-T.full)/(T.washOut-T.full));wx=lerp(600,350,u);wy=lerp(75,330,u);wr=-35*(1-u)}
   $('wash').setAttribute('transform','translate('+wx+','+wy+') rotate('+wr+')');
-  $('washLab').style.opacity=(t<3900||t>=7200)?1:0;
+  $('washLab').style.opacity=(t<T.washIn||t>=T.washOut)?1:0;
+  // bouchon puis deux retournements de la fiole
+  const plug=ease((t-T.washOut)/(T.plug-T.washOut));
+  $('plug').style.opacity=plug;$('plug').setAttribute('transform','translate(0,'+(-40*(1-plug))+')');
+  const m=clamp((t-T.plug)/(T.mix-T.plug),0,1), rot=170*Math.sin(m*2*Math.PI)**2;
+  $('flask').setAttribute('transform','rotate('+rot+' 600 265)');
+  $('flLab').style.opacity=rot>1?0:1;
+  const step=t<=0?0:t<T.move?1:t<T.washIn?2:t<T.washOut?3:t<TOTAL?4:5;
+  [1,2,3,4].forEach(i=>{const e=$('st'+i);e.className=i<step?'done':'';if(i===step)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current')});
 }
+function finish(){draw(TOTAL);running=false;seen=true;$('go').textContent='▶ Rejouer';evaluate();refresh()}
 function loop(ts){
   if(t0==null)t0=ts;
-  tNow=ts-t0;
-  if(tNow>=TOTAL){tNow=TOTAL;draw(tNow);$('go').disabled=false;$('go').textContent='▶ Rejouer';return}
-  draw(tNow);raf=requestAnimationFrame(loop);
+  const t=ts-t0;
+  if(t>=TOTAL){finish();return}
+  draw(t);raf=requestAnimationFrame(loop);
 }
 $('go').onclick=()=>{
-  if(tNow>=TOTAL||t0!=null){setup()}
-  $('go').disabled=true;$('go').textContent='▶ Lancer la dilution';
-  if(REDUCED){tNow=TOTAL;draw(TOTAL);$('go').disabled=false;$('go').textContent='▶ Rejouer';t0=0;return}
-  t0=null;raf=requestAnimationFrame(loop);
+  setup();running=true;refresh();
+  // garde la prévision et le schéma visibles ensemble dans le cadre du cours
+  window.scrollTo({top:document.querySelector('.pred').getBoundingClientRect().top+window.scrollY-6,behavior:REDUCED?'auto':'smooth'});
+  if(REDUCED){finish();return}
+  raf=requestAnimationFrame(loop);
 };
-$('reset').onclick=()=>{$('go').textContent='▶ Lancer la dilution';setup()};
-$('c').oninput=()=>{$('go').textContent='▶ Lancer la dilution';setup()};
-$('vm').onchange=()=>{syncSelects();$('go').textContent='▶ Lancer la dilution';setup()};
-$('vf').onchange=()=>{$('go').textContent='▶ Lancer la dilution';setup()};
+const restart=()=>{setup();newQuestion()};
+$('reset').onclick=restart;
+$('c').oninput=restart;
+$('vm').onchange=()=>{syncSelects();restart()};
+$('vf').onchange=restart;
 fillSel($('vm'),VMS,'mL',10);fillSel($('vf'),VFS,'mL',100);syncSelects();$('vf').value=100;
-setup();
+restart();
 </script>
 </div></body></html>

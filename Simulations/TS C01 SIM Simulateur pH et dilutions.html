@@ -1,8 +1,15 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>C01 Réactions acide-base – Simulateur pH et dilutions</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
-:root{--bg:#f5f7fa;--card:#fff;--ink:#1c2733;--mut:#5b6b7b;--acc:#1f5fa8;--ok:#1a7f4b;--no:#b3401f;--line:#d5dce4;--warn:#8a5a00}
+:root{--bg:#f5f7fa;--card:#fff;--ink:#1c2733;--mut:#5b6b7b;--acc:#1f5fa8;--ok:#1a7f4b;--no:#b3401f;--line:#d5dce4;--warn:#8a5a00;--warnbg:#fff6e0;--warnbd:#f0d9a0;--th:#eaf0f7;--grid:#e1e7ee;--gc:#0E7C86;--gf:#A84C00;--gh:#1F5FA8;--gp:#7B3FA0;--gv:#A8326E;--onacc:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--card:#1d252e;--ink:#e8eef4;--mut:#9fb0c1;--acc:#6fb0f2;--ok:#5fcf95;--no:#f0917a;--line:#33414f;--warn:#f3cf87;--warnbg:#33290f;--warnbd:#6b5520;--th:#273341;--grid:#33414f;--gc:#4FD1C5;--gf:#F5A855;--gh:#7DB8F5;--gp:#C9A0F0;--gv:#F08FBD;--onacc:#10202f}}
+.gc{color:var(--gc)}.gf{color:var(--gf)}.gh{color:var(--gh)}.gp{color:var(--gp)}.gv{color:var(--gv)}
+.katex{font-size:1.06em}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;text-align:center}
+.fr>span:first-child{border-bottom:1.5px solid var(--ink);padding:0 5px 1px}
+th.gc,th.gp,td.gc,td.gp{font-weight:700}
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);padding:12px;line-height:1.45}
 .wrap{max-width:820px;margin:0 auto}
@@ -11,13 +18,13 @@ h2{font-size:16px;margin:0 0 8px}
 .sub{color:var(--mut);font-size:13px;margin-bottom:10px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 button,select,input{font:inherit;font-size:15px}
-.tabs button{padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
-.tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tabs button{padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7fb0ea;outline-offset:2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
 label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
 input[type=range]{width:100%}
-input[type=number],input[type=text],select{padding:7px 9px;border:1px solid var(--line);border-radius:7px;width:100%;max-width:230px;background:#fff}
+input[type=number],input[type=text],select{padding:7px 9px;border:1px solid var(--line);border-radius:7px;width:100%;max-width:230px;background:var(--card);color:var(--ink)}
 .row{display:flex;flex-wrap:wrap;gap:14px}
 .row>div{flex:1 1 200px}
 .big{font-size:26px;font-weight:700}
@@ -25,25 +32,32 @@ input[type=number],input[type=text],select{padding:7px 9px;border:1px solid var(
 .badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:13px;font-weight:700;color:#fff}
 .acide{background:#c0392b}.neutre{background:#5b6b7b}.basique{background:#1f5fa8}
 .scale{position:relative;height:26px;border-radius:6px;margin:10px 0 4px;background:linear-gradient(90deg,#d6402d 0%,#f0a030 25%,#7bbf4a 50%,#3aa5a0 65%,#2a5fb8 100%)}
-.scale i{position:absolute;top:-5px;width:4px;height:36px;background:#111;border-radius:2px;transform:translateX(-2px)}
-.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
+.scale i{position:absolute;top:-5px;width:4px;height:36px;background:#111;border-radius:2px;transform:translateX(-2px);box-shadow:0 0 0 1px #fff}
+.ticks{position:relative;height:16px;font-size:11px;color:var(--mut)}
+.ticks span{position:absolute;transform:translateX(-50%)}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{border:1px solid var(--line);padding:5px 7px;text-align:center}
-th{background:#eaf0f7}
+th{background:var(--card)}
 .note{font-size:13px;color:var(--mut);margin-top:8px}
-.warn{font-size:13px;color:var(--warn);background:#fff6e0;border:1px solid #f0d9a0;border-radius:8px;padding:7px 10px;margin-top:8px}
-.btn{padding:8px 13px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
-.btn.sec{background:#fff;color:var(--acc)}
+.warn{font-size:13px;color:var(--warn);background:var(--warnbg);border:1px solid var(--warnbd);border-radius:8px;padding:7px 10px;margin-top:8px}
+.btn{padding:8px 13px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:var(--onacc);cursor:pointer}
+.btn.sec{background:var(--card);color:var(--acc)}
 .fb{margin-top:8px;font-size:14px;min-height:20px}
 .ok{color:var(--ok);font-weight:700}.no{color:var(--no);font-weight:700}
 svg{width:100%;height:auto;display:block}
+.cond{font-size:14px;margin:0 0 6px;padding:7px 10px;border-radius:8px;border:1px solid var(--line)}
+.q{font-size:15px;color:var(--ink);margin:12px 0 6px}
+.line{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.line input{flex:0 1 180px;width:auto;min-width:0}
+button:disabled,input:disabled{opacity:.55;cursor:default}
+details summary{cursor:pointer}
 [hidden]{display:none!important}
 </style></head><body><div class="wrap">
 <h1>C01 · Simulateur pH et dilutions</h1>
-<div class="sub">Outil d’exploration pour les capacités C01.4 (pH et concentration en ions H₃O⁺) et C01.5 (mesure du pH, dilutions). Solutions aqueuses à 25 °C.</div>
+<div class="sub">Outil de prévision et d’entraînement : relation entre pH et $@HO$ (C01.4), effet d’une dilution sur le pH d’un acide fort (pour préparer les mesures de C01.5). Solutions aqueuses à 25 °C.</div>
 
 <div class="tabs" role="tablist" aria-label="Choix de l’outil">
- <button role="tab" id="t1" aria-selected="true" aria-controls="p1">pH ↔ [H₃O⁺]</button>
+ <button role="tab" id="t1" aria-selected="true" aria-controls="p1">$\mathrm{pH}$ ↔ $[\mathrm{H_3O^+}]$</button>
  <button role="tab" id="t2" aria-selected="false" aria-controls="p2">Dilutions successives</button>
  <button role="tab" id="t3" aria-selected="false" aria-controls="p3">Entraînement</button>
 </div>
@@ -51,24 +65,24 @@ svg{width:100%;height:auto;display:block}
 <!-- Onglet 1 -->
 <section id="p1" role="tabpanel" aria-labelledby="t1">
  <div class="card">
-  <h2>Relation pH = −log([H₃O⁺]/c°) avec c° = 1 mol·L⁻¹</h2>
+  <h2>Relation $@pH = −@log @lp @frac{@HO}{@cs} @rp$ avec $@cs = 1$ mol·L⁻¹</h2>
   <label for="ph">pH (glisse le curseur ou tape une valeur)</label>
   <input type="range" id="phr" min="0" max="14" step="0.01" value="3.00" aria-label="Curseur de pH">
   <input type="number" id="ph" min="0" max="14" step="0.01" value="3.00">
   <div class="scale" aria-hidden="true"><i id="mark"></i></div>
-  <div class="ticks" aria-hidden="true"><span>0</span><span>2</span><span>4</span><span>6</span><span>7</span><span>8</span><span>10</span><span>12</span><span>14</span></div>
+  <div class="ticks" aria-hidden="true"><span style="left:calc(100%*0/14)">0</span><span style="left:calc(100%*2/14)">2</span><span style="left:calc(100%*4/14)">4</span><span style="left:calc(100%*6/14)">6</span><span style="left:calc(100%*7/14)">7</span><span style="left:calc(100%*8/14)">8</span><span style="left:calc(100%*10/14)">10</span><span style="left:calc(100%*12/14)">12</span><span style="left:calc(100%*14/14)">14</span></div>
   <div class="row" style="margin-top:12px">
-   <div><div class="sub" style="margin:0">Concentration en ions oxonium</div><div class="big"><span id="h3o">1,0·10⁻³</span> <span class="unit">mol·L⁻¹</span></div></div>
+   <div><div class="sub" style="margin:0">Concentration en ions oxonium $@HO$</div><div class="big"><span id="h3o" class="gh">1,0×10⁻³</span> <span class="unit">mol·L⁻¹</span></div></div>
    <div><div class="sub" style="margin:0">Caractère de la solution</div><span id="car" class="badge acide">acide</span></div>
   </div>
   <p class="note" id="n1"></p>
-  <div class="warn">À retenir : quand le pH augmente de 1 unité, [H₃O⁺] est divisée par 10. Un pH donné avec deux décimales permet de donner [H₃O⁺] avec deux chiffres significatifs.</div>
+  <div class="warn">À retenir : quand le pH augmente de 1 unité, $[\mathrm{H_3O^+}]$ est divisée par 10. Le nombre de décimales du pH est égal au nombre de chiffres significatifs de $[\mathrm{H_3O^+}]$.</div>
  </div>
  <div class="card">
-  <h2>Sens inverse : de [H₃O⁺] au pH</h2>
-  <label for="cc">Concentration [H₃O⁺] en mol·L⁻¹ (ex. : 2,5e-4)</label>
-  <input type="text" id="cc" value="2,5e-4" inputmode="decimal">
-  <div class="big" style="margin-top:8px">pH = <span id="phc">3,60</span></div>
+  <h2>Sens inverse : de $@HO$ au $@pH$</h2>
+  <label for="cc">Concentration $@HO$ en mol·L⁻¹ (ex. : 2,5e-4 ou 2,5×10^-4)</label>
+  <input type="text" id="cc" value="2,5e-4" inputmode="text">
+  <div class="big" style="margin-top:8px">$@pH$ = <span id="phc" class="gp">3,60</span></div>
   <div class="fb" id="fbc"></div>
  </div>
 </section>
@@ -77,54 +91,111 @@ svg{width:100%;height:auto;display:block}
 <section id="p2" role="tabpanel" aria-labelledby="t2" hidden>
  <div class="card">
   <h2>Dilutions successives d’une solution d’acide fort (par exemple HCl)</h2>
+  <p class="cond"><b>Acide fort uniquement :</b> $@HO = @c$, la concentration de la solution. Valeurs calculées avec la relation du cours ; pour la tester, il faut des mesures : c’est l’objet du TP.</p>
   <div class="row">
-   <div><label for="c0">Concentration de départ (mol·L⁻¹)</label>
-    <select id="c0"><option value="1e-1">1,0·10⁻¹</option><option value="1e-2" selected>1,0·10⁻²</option><option value="1e-3">1,0·10⁻³</option><option value="5e-2">5,0·10⁻²</option><option value="2e-2">2,0·10⁻²</option></select></div>
-   <div><label for="fd">Facteur de dilution F à chaque étape</label>
+   <div><label for="c0">Concentration de départ $@cz$ (mol·L⁻¹)</label>
+    <select id="c0"><option value="1e-1">1,0×10⁻¹</option><option value="1e-2" selected>1,0×10⁻²</option><option value="1e-3">1,0×10⁻³</option><option value="5e-2">5,0×10⁻²</option><option value="2e-2">2,0×10⁻²</option></select></div>
+   <div><label for="fd">Facteur de dilution $@F$ à chaque étape</label>
     <select id="fd"><option value="10" selected>F = 10 (10 mL → 100 mL)</option><option value="5">F = 5 (20 mL → 100 mL)</option><option value="2">F = 2 (50 mL → 100 mL)</option><option value="20">F = 20 (5 mL → 100 mL)</option><option value="100">F = 100 (1 mL → 100 mL)</option></select></div>
-   <div><label for="ns">Nombre d’étapes : <b id="nsv">4</b></label>
-    <input type="range" id="ns" min="1" max="8" step="1" value="4"></div>
   </div>
-  <div style="overflow-x:auto;margin-top:12px"><table id="tab"><thead><tr><th>Étape</th><th>c (mol·L⁻¹)</th><th>pH calculé</th><th>Variation du pH</th></tr></thead><tbody></tbody></table></div>
-  <svg id="chart" viewBox="0 0 400 180" role="img" aria-label="Courbe du pH en fonction du numéro de dilution"></svg>
-  <div id="w2" class="warn" hidden></div>
-  <p class="note">Rappel : c<sub>fille</sub> = c<sub>mère</sub> / F avec F = V<sub>fille</sub> / V<sub>mère</sub>. Pour un acide fort, [H₃O⁺] = c, donc pH = −log c.</p>
+  <div id="pv">
+   <label for="pvi" class="q" id="pvq"></label>
+   <div class="line"><input type="text" id="pvi" inputmode="text" autocomplete="off" placeholder="ex. 3,60"><button class="btn" id="pvb">Vérifier ma prévision</button></div>
+  </div>
+  <div class="fb" id="pvf" aria-live="polite"></div>
+  <button class="btn sec" id="pvr" hidden>↺ Recommencer la série</button>
+  <div style="overflow-x:auto;margin-top:12px"><table id="tab"><thead><tr><th>Étape</th><th class="gc">c (mol·L⁻¹)</th><th class="gp">pH calculé</th><th>Variation du pH</th></tr></thead><tbody></tbody></table></div>
+  <svg id="chart" viewBox="0 0 400 195" role="img" aria-label="pH calculé en fonction du numéro de la dilution"></svg>
+ </div>
+ <div class="card">
+  <h2>Et si on dilue énormément ?</h2>
+  <label for="exi" class="q">On dilue de l’acide chlorhydrique (acide fort) jusqu’à c = 1,0×10⁻⁸ mol·L⁻¹. Quel pH prévois-tu ?</label>
+  <div class="line"><input type="text" id="exi" inputmode="text" autocomplete="off" placeholder="un nombre"><button class="btn" id="exb">Vérifier ma prévision</button></div>
+  <div class="fb" id="exf" aria-live="polite"></div>
+  <div id="exr" hidden>
+   <svg id="exg" viewBox="0 0 400 225" role="img" aria-label="pH en fonction de la concentration : la formule dépasse 7, le pH réel s’en rapproche sans le dépasser"></svg>
+   <table><thead><tr><th>c (mol·L⁻¹)</th><th>Formule du cours</th><th>pH réel à 25 °C</th></tr></thead><tbody id="ext"></tbody></table>
+   <p class="note">L’eau apporte elle aussi des ions H₃O⁺. Quand l’acide est très dilué, on ne peut plus les négliger. La relation $@HO = @c$, et donc $@pHf = @log @F + @pHm$, s’utilise pour un acide fort avec $@c$ ≥ 10⁻⁶ mol·L⁻¹.</p>
+  </div>
  </div>
  <div class="card">
   <h2>Prélèvement et volume de la fiole</h2>
   <div class="row">
-   <div><label for="vm">Volume prélevé de solution mère (mL)</label><input type="number" id="vm" value="10" min="0.5" step="0.5"></div>
-   <div><label for="vf">Volume de la fiole jaugée (mL)</label><select id="vf"><option>50</option><option selected>100</option><option>200</option><option>250</option></select></div>
+   <div><label for="vm">Volume prélevé à la pipette jaugée $@Vm$ (mL)</label><select id="vm"><option>5</option><option selected>10</option><option>20</option><option>25</option><option>50</option></select></div>
+   <div><label for="vf">Volume de la fiole jaugée $@Vf$ (mL)</label><select id="vf"><option>50</option><option selected>100</option><option>200</option><option>250</option></select></div>
   </div>
   <p class="note" id="n2"></p>
+  <details class="note" id="n2d"><summary>Voir l’effet sur le pH (acide fort)</summary><p id="n2p"></p></details>
  </div>
 </section>
 
 <!-- Onglet 3 -->
 <section id="p3" role="tabpanel" aria-labelledby="t3" hidden>
  <div class="card">
-  <h2>Entraînement : calculer sans calculatrice… puis vérifier</h2>
-  <p id="qtxt" class="note" style="font-size:15px;color:var(--ink)"></p>
-  <label for="ans">Ta réponse</label>
-  <input type="text" id="ans" inputmode="decimal" placeholder="">
+  <h2>Entraînement (calculatrice autorisée)</h2>
+  <p class="note">Tu as deux essais : après une première erreur, tu reçois une piste ; après la seconde, la solution. Les questions à répondre par oui ou non n’ont qu’un seul essai.</p>
+  <p id="qtxt" class="q"></p>
+  <div id="num"><label for="ans">Ta réponse</label>
+  <input type="text" id="ans" inputmode="text" autocomplete="off"></div>
+  <div id="yn" class="line" hidden><button class="btn sec" id="yes">Oui</button><button class="btn sec" id="no">Non</button></div>
   <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="chk">Vérifier</button><button class="btn sec" id="nxt">Nouvelle question</button></div>
   <div class="fb" id="fb3" aria-live="polite"></div>
-  <p class="note">Score de cette session : <b id="sc">0 / 0</b> (la page ne mémorise rien).</p>
+  <p class="note">Réussies au premier essai : <b id="sc">0 / 0</b> (la page ne mémorise rien).</p>
  </div>
 </section>
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
-const fr=(x,d)=>x.toFixed(d).replace('.',',');
-function sci(x){ // notation 1,0·10⁻³ avec 2 chiffres significatifs
-  if(x===0) return '0';
-  let e=Math.floor(Math.log10(x)); let m=x/Math.pow(10,e);
-  m=Math.round(m*10)/10; if(m>=10){m=1;e++;}
-  const sup={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
-  return fr(m,1)+'·10'+String(e).split('').map(c=>sup[c]).join('');
+// ---------- Formules : $...$ rendu par KaTeX, avec un affichage de secours en HTML s'il ne se charge pas ----------
+// @pH, @HO, @cm... = grandeurs colorées ; @vc{..}, @vf{..}, @vh{..}, @vp{..}, @vv{..} = valeurs de la même couleur
+const MAC={pH:'\\htmlClass{gp}{\\mathrm{pH}}',pHf:'\\htmlClass{gp}{\\mathrm{pH}_{\\text{fille}}}',pHm:'\\htmlClass{gp}{\\mathrm{pH}_{\\text{mère}}}',
+ HO:'\\htmlClass{gh}{[\\mathrm{H_3O^+}]}',cs:'c^{\\circ}',c:'\\htmlClass{gc}{c}',cz:'\\htmlClass{gc}{c_0}',cm:'\\htmlClass{gc}{c_{\\text{mère}}}',cf:'\\htmlClass{gc}{c_{\\text{fille}}}',
+ F:'\\htmlClass{gf}{F}',Vm:'\\htmlClass{gv}{V_{\\text{mère}}}',Vf:'\\htmlClass{gv}{V_{\\text{fille}}}',nm:'n_{\\text{mère}}',nf:'n_{\\text{fille}}',log:'\\log ',frac:'\\dfrac',lp:'\\left(',rp:'\\right)'};
+const expandTex=t=>t.replace(/(\d),(\d)/g,'$1{,}$2').replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>'^{'+[...m].map(k=>k==='⁻'?'-':'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(k)).join('')+'}')
+ .replace(/@v([cfhpv])\{/g,'\\htmlClass{g$1}{').replace(/@([A-Za-z]+)/g,(m,k)=>MAC[k]);
+function plainTex(t){
+ let i=0; const SYM={log:'log ',circ:'°'};
+ const group=()=>{if(t[i]!=='{')return atom();i++;let o='';while(i<t.length&&t[i]!=='}')o+=atom();i++;return o};
+ function atom(){
+  const ch=t[i];
+  if(ch==='{')return group();
+  if(ch==='_'){i++;return '<sub>'+group()+'</sub>'}
+  if(ch==='^'){i++;return '<sup>'+group()+'</sup>'}
+  if(ch==='\\'){
+   const k=/^[A-Za-z]+/.exec(t.slice(i+1))[0];i+=k.length+1;
+   if(k==='htmlClass'){const c=group();return '<span class="'+c+'">'+group()+'</span>'}
+   if(k==='dfrac'){const a=group();return '<span class="fr"><span>'+a+'</span><span>'+group()+'</span></span>'}
+   if(k==='mathrm'||k==='text')return group();
+   while(t[i]===' ')i++;
+   return k==='left'||k==='right'?'':SYM[k]||k;
+  }
+  i++;return ch==='-'?'−':ch;
+ }
+ let o='';while(i<t.length)o+=atom();return o;
 }
-function parse(s){return parseFloat(String(s).trim().replace(/\s/g,'').replace(',','.').replace(/·?10\^?/,'e').replace('×','').replace('x',''));}
+const renderTex=t=>window.katex?katex.renderToString(t,{throwOnError:false,strict:false,trust:x=>x.command==='\\htmlClass'}):plainTex(t);
+const R=s=>s.replace(/\$([^$]+)\$/g,(m,t)=>{const x=expandTex(t);return '<span class="m" data-t="'+x+'">'+renderTex(x)+'</span>'});
+{const k=document.createElement('script');k.src='https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js';
+ k.onload=()=>document.querySelectorAll('.m').forEach(e=>{e.innerHTML=renderTex(e.dataset.t)});document.head.append(k)}
+document.querySelector('.wrap').innerHTML=R(document.querySelector('.wrap').innerHTML);
+const put=(id,s)=>{$(id).innerHTML=R(s)};
+const fr=(x,d)=>x.toFixed(d).replace('.',',');
+function sci(x,n=2){ // notation 1,0×10⁻³ avec n chiffres significatifs
+  if(x===0) return '0';
+  const [m,k]=(x*(1+1e-12)).toExponential(n-1).split('e');
+  const sup={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+  return m.replace('.',',')+'×10'+String(+k).split('').map(c=>sup[c]).join('');
+}
+function lire(s){ // renvoie {v: valeur, cs: chiffres significatifs} ou null ; accepte 0,10 ; 2,5e-4 ; 2,5×10^-4 ; 2,5×10⁻⁴ ; 2,5.10-4 ; 10^-3
+  const sup='⁰¹²³⁴⁵⁶⁷⁸⁹';
+  const t=String(s).replace(/\s/g,'').replace(/[⁻⁺⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>'^'+[...m].map(c=>c==='⁻'?'-':c==='⁺'?'+':sup.indexOf(c)).join('')).replace(/[−–]/g,'-').replace(',','.');
+  let m=t.match(/^10(?:\^([+-]?\d+)|([+-]\d+))$/);
+  if(m) return {v:parseFloat('1e'+(m[1]||m[2])),cs:1};
+  m=t.match(/^([+-]?(?:\d+\.?\d*|\.\d+))(?:e([+-]?\d+)|[·×x*.]?10(?:\^([+-]?\d+)|([+-]\d+)))?$/i);
+  return m?{v:parseFloat(m[1]+'e'+(m[2]||m[3]||m[4]||'0')),cs:Math.min(6,Math.max(1,m[1].replace(/\D/g,'').replace(/^0+/,'').length))}:null;
+}
+const parse=s=>{const x=lire(s);return x?x.v:NaN};
 // Tabs
 ['t1','t2','t3'].forEach((id,i)=>$(id).addEventListener('click',()=>{
  ['t1','t2','t3'].forEach((t,j)=>{$(t).setAttribute('aria-selected',i===j);$('p'+(j+1)).hidden=i!==j;});
@@ -133,70 +204,167 @@ function parse(s){return parseFloat(String(s).trim().replace(/\s/g,'').replace('
 function upd1(src){
  let v=parseFloat(src==='r'?$('phr').value:$('ph').value); if(isNaN(v)) return; v=Math.min(14,Math.max(0,v));
  if(src==='r') $('ph').value=v.toFixed(2); else $('phr').value=v;
- const h=Math.pow(10,-v); $('h3o').textContent=sci(h);
+ const h=Math.pow(10,-v),raw=$('ph').value,d=Math.min(4,(raw.split('.')[1]||'').length); // décimales du pH = chiffres significatifs de [H₃O⁺]
+ const hs=d?sci(h,d):'10'+sci(Math.pow(10,-Math.round(v)),1).slice(4); $('h3o').textContent=(d?'':'≈ ')+hs;
  const c=$('car'); if(v<6.995){c.textContent='acide';c.className='badge acide'}else if(v>7.005){c.textContent='basique';c.className='badge basique'}else{c.textContent='neutre';c.className='badge neutre'}
  $('mark').style.left=(v/14*100)+'%';
- $('n1').textContent='Avec pH = '+fr(v,2)+' : [H₃O⁺] = 10^(−'+fr(v,2)+') ≈ '+sci(h)+' mol·L⁻¹ (2 chiffres significatifs).';
+ const ps=fr(v,d),pl=n=>n>1?'s':'';
+ put('n1','$@HO = @cs × 10^{-@pH} = 1 × 10^{-@vp{'+ps+'}} ≈ @vh{'+hs+'}$ mol·L⁻¹. '+(d?'Le pH a '+d+' décimale'+pl(d)+', donc on garde '+d+' chiffre'+pl(d)+' significatif'+pl(d)+'.':'Un pH sans décimale ne donne que l’ordre de grandeur.'));
 }
 $('phr').addEventListener('input',()=>upd1('r'));$('ph').addEventListener('input',()=>upd1('n'));
 function upd1b(){
- const c=parse($('cc').value);
- if(!(c>0)){$('phc').textContent='—';$('fbc').textContent='Entre un nombre positif, par exemple 2,5e-4.';return}
- const p=-Math.log10(c); $('phc').textContent=fr(p,2);
- $('fbc').textContent='pH = −log('+sci(c)+') = '+fr(p,2)+' ; on garde autant de décimales que de chiffres significatifs dans [H₃O⁺].';
+ const x=lire($('cc').value),c=x?x.v:NaN;
+ if(!(c>0)){$('phc').textContent='—';$('fbc').textContent='Écriture non reconnue : entre un nombre positif, par exemple 2,5e-4 ou 2,5×10^-4.';return}
+ const n=x.cs,p=fr(-Math.log10(c),n); $('phc').textContent=p;
+ put('fbc','$@pH = −@log @lp @frac{@HO}{@cs} @rp = −@log(@vh{'+sci(c,n)+'}) ≈ @vp{'+p+'}$. La concentration a '+n+' chiffre'+(n>1?'s':'')+' significatif'+(n>1?'s':'')+', donc le pH a '+n+' décimale'+(n>1?'s':'')+'.');
 }
 $('cc').addEventListener('input',upd1b);
-// Onglet 2
-function upd2(){
- const c0=parseFloat($('c0').value),F=parseFloat($('fd').value),n=parseInt($('ns').value);
- $('nsv').textContent=n;
- const tb=$('tab').querySelector('tbody'); tb.innerHTML='';
- const pts=[]; let warn=false,prev=null;
- for(let k=0;k<=n;k++){
-  const c=c0/Math.pow(F,k), p=-Math.log10(c), bad=c<0.99e-6;
-  if(bad) warn=true; else pts.push(p);
-  const tr=document.createElement('tr');
-  tr.innerHTML='<td>'+(k===0?'départ':k)+'</td><td>'+sci(c)+'</td><td>'+(bad?'hors domaine ⚠':fr(p,2))+'</td><td>'+(bad||prev===null?'—':'+'+fr(p-prev,2))+'</td>';
-  tb.appendChild(tr); if(!bad) prev=p;
- }
- // graphe
- const W=400,H=180,L=34,B=24,T=10,R=10; const maxy=Math.max(8,Math.ceil(Math.max(...pts))+1);
- const x=k=>L+(W-L-R)*k/Math.max(n,1), y=p=>T+(H-T-B)*(1-p/maxy);
- let s='<rect x="0" y="0" width="400" height="180" fill="#fff"/>';
- for(let g=0;g<=maxy;g+=2){s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(g)+'" y2="'+y(g)+'" stroke="#e1e7ee"/><text x="'+(L-5)+'" y="'+(y(g)+4)+'" font-size="10" text-anchor="end" fill="#5b6b7b">'+g+'</text>'}
- s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(7)+'" y2="'+y(7)+'" stroke="#888" stroke-dasharray="4 3"/><text x="'+(W-R)+'" y="'+(y(7)-3)+'" font-size="10" text-anchor="end" fill="#555">pH = 7 (eau pure)</text>';
- s+='<polyline fill="none" stroke="#1f5fa8" stroke-width="2" points="'+pts.map((p,k)=>x(k)+','+y(p)).join(' ')+'"/>';
- pts.forEach((p,k)=>{s+='<circle cx="'+x(k)+'" cy="'+y(p)+'" r="3.5" fill="#1f5fa8"/><text x="'+x(k)+'" y="'+(H-8)+'" font-size="10" text-anchor="middle" fill="#5b6b7b">'+k+'</text>'});
- s+='<text x="8" y="12" font-size="10" fill="#5b6b7b">pH</text>';
+// ---------- Outils communs aux prévisions et à l'entraînement ----------
+const near=(v,w,t=0.06)=>Math.abs(v-w)<=t;
+const rel=(v,w,t=0.06)=>w!==0&&Math.abs(v-w)/Math.abs(w)<=t;
+const okPH=(v,a)=>near(v,a,0.051);
+const deuxDec=s=>/[.,]\d{2}$/.test(String(s).trim());
+const remarque=(raw,a)=>deuxDec(raw)?'':' Écris le pH avec 2 décimales, car $@HO$ a 2 chiffres significatifs : '+fr(a,2)+'.';
+const remarqueH=(raw,a)=>lire(raw).cs===2?'':' Écris le résultat avec 2 chiffres significatifs : '+sci(a)+' mol·L⁻¹.';
+const OUI='<span class="ok">Exact.</span> ',NON='<span class="no">Pas encore.</span> ',SOL='<span class="no">Voici la solution.</span> ';
+const ILLISIBLE='<span class="no">Écriture non reconnue.</span> Écris par exemple 3,60 ou 2,5e-4 ou 2,5×10^-4.';
+// piste pour un pH après dilution : p0 = pH de départ, F = facteur de dilution
+function pistePH(v,p0,F){
+ const a=p0+Math.log10(F);
+ if(near(v,-a)) return 'Vérifie le signe dans la relation du pH.';
+ if(near(v,p0-Math.log10(F))) return 'Après dilution, la solution est-elle plus ou moins acide ?';
+ if(near(v,p0/F,0.02)||near(v,p0*F)) return 'Qu’est-ce qui est divisé par '+F+' : le pH ou $@HO$ ?';
+ if(near(v,p0+F)) return 'De combien varie le pH quand $@HO$ est divisée par 10 ?'+(F===10?'':' Et par '+F+' ?');
+ if(near(v,p0)) return 'La solution a été diluée : $@HO$ est-elle restée la même ?';
+ if(v<p0) return 'Après dilution, la solution est-elle plus ou moins acide ?';
+ return 'Commence par calculer $@HO$ après dilution, puis le pH.';
+}
+const solPH=(p0,F)=>'Acide fort : $@HO$ est divisée par $@F = @vf{'+F+'}$, donc $@pHf = @log @F + @pHm = @log(@vf{'+F+'}) + @vp{'+fr(p0,2)+'} ≈ @vp{'+fr(p0+Math.log10(F),2)+'}$.';
+
+// ---------- Onglet 2 : prévoir le pH étape par étape ----------
+const CMIN=0.99e-6; // en dessous, la relation [H₃O⁺] = c n'est plus valable
+let serie=[],essais=0;
+const F2=()=>parseFloat($('fd').value);
+function startSerie(){serie=[parseFloat($('c0').value)];$('pvf').textContent='';askNext()}
+function askNext(){
+ const next=serie[0]/Math.pow(F2(),serie.length),fin=next<CMIN; essais=0;
+ $('pv').hidden=fin;$('pvr').hidden=serie.length<2;$('pvi').value='';
+ if(fin) $('pvf').innerHTML+=R('<div class="warn">La dilution suivante donnerait c = '+sci(next)+' mol·L⁻¹, sous 10⁻⁶ mol·L⁻¹ : la relation $@HO = @c$ ne s’applique plus. Pour comprendre pourquoi, réponds à la question « Et si on dilue énormément ? ».</div>');
+ else $('pvq').innerHTML=R('Dilution n° '+serie.length+' : on dilue la dernière solution (pH = '+fr(-Math.log10(serie[serie.length-1]),2)+') avec $@F = @vf{'+F2()+'}$. Quel sera le nouveau pH ?');
+ drawSerie();
+}
+function checkSerie(){
+ const raw=$('pvi').value,v=parse(raw); if(isNaN(v)){put('pvf',ILLISIBLE);return}
+ const F=F2(),prev=serie[serie.length-1],p0=-Math.log10(prev),a=p0+Math.log10(F),ok=okPH(v,a);
+ if(!ok&&++essais<2){put('pvf',NON+pistePH(v,p0,F)+' Essaie encore.');return}
+ put('pvf',(ok?OUI:SOL)+solPH(p0,F)+(ok?remarque(raw,a):''));
+ serie.push(serie[0]/Math.pow(F,serie.length)); askNext();
+}
+function drawSerie(){
+ const tb=$('tab').querySelector('tbody'),pts=serie.map(c=>-Math.log10(c));
+ tb.innerHTML=serie.map((c,k)=>'<tr><td>'+(k===0?'départ':k)+'</td><td class="gc">'+sci(c)+'</td><td class="gp">'+fr(pts[k],2)+'</td><td>'+(k===0?'—':'+'+fr(pts[k]-pts[k-1],2))+'</td></tr>').join('');
+ const W=400,H=195,L=34,B=38,T=14,R=10,n=Math.max(4,pts.length-1);
+ const x=k=>L+8+(W-L-R-16)*k/n,y=p=>T+(H-T-B)*(1-p/8);
+ let s='<rect width="400" height="195" fill="var(--card)"/>';
+ for(let g=0;g<=8;g+=2) s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(g)+'" y2="'+y(g)+'" stroke="var(--grid)"/><text x="'+(L-5)+'" y="'+(y(g)+4)+'" font-size="10" text-anchor="end" fill="var(--mut)">'+g+'</text>';
+ for(let k=0;k<=n;k++) s+='<text x="'+x(k)+'" y="'+(H-B+14)+'" font-size="10" text-anchor="middle" fill="var(--mut)">'+k+'</text>';
+ pts.forEach((p,k)=>{s+='<circle cx="'+x(k)+'" cy="'+y(p)+'" r="4" fill="var(--gp)"/>'});
+ s+='<text x="6" y="10" font-size="10" fill="var(--mut)">pH</text><text x="'+(W-R)+'" y="'+(H-6)+'" font-size="10" text-anchor="end" fill="var(--mut)">Numéro de la dilution</text>';
  $('chart').innerHTML=s;
- const w=$('w2'); if(warn){w.hidden=false;w.textContent='⚠ En dessous de 10⁻⁶ mol·L⁻¹, l’autoprotolyse de l’eau n’est plus négligeable : la relation pH = −log c ne s’applique plus (le pH d’une solution d’acide reste inférieur à 7). Ces étapes ne sont pas calculées.'}else w.hidden=true;
 }
-['c0','fd'].forEach(i=>$(i).addEventListener('change',upd2));$('ns').addEventListener('input',upd2);
+$('pvb').addEventListener('click',checkSerie);
+$('pvi').addEventListener('keydown',e=>{if(e.key==='Enter')checkSerie()});
+$('pvr').addEventListener('click',startSerie);
+['c0','fd'].forEach(i=>$(i).addEventListener('change',startSerie));
+
+// ---------- Limite de la formule ----------
+const pHreel=c=>-Math.log10((c+Math.sqrt(c*c+4e-14))/2); // avec les ions H₃O⁺ de l'eau, à 25 °C
+let exEssais=0;
+function checkEx(){
+ const v=parse($('exi').value); if(isNaN(v)){put('exf',ILLISIBLE);return}
+ const ok=v>=6.5&&v<=7;
+ if(!ok&&++exEssais<2){
+  put('exf',NON+(v>7?'Une solution d’acide peut-elle devenir basique quand on y ajoute de l’eau ?':v<0?'Vérifie le signe dans la relation du pH.':'La solution contient presque uniquement de l’eau : de quel pH se rapproche-t-elle ?')+' Essaie encore.');return}
+ put('exf',(ok?'<span class="ok">Bonne prévision.</span> ':SOL)+'Le pH se rapproche de 7 sans le dépasser : il vaut environ '+fr(pHreel(1e-8),2)+'. La formule, elle, donnerait 8,00 : une solution basique, ce qui est impossible ici.');
+ $('exi').disabled=$('exb').disabled=true;$('exr').hidden=false;
+}
+function drawEx(){
+ $('ext').innerHTML=[1e-6,1e-7,1e-8].map(c=>'<tr><td>'+sci(c)+'</td><td>'+fr(-Math.log10(c),2)+'</td><td>'+fr(pHreel(c),2)+'</td></tr>').join('');
+ const L=34,R=12,T=16,B=42,W=400,H=225,x=q=>L+8+(W-L-R-16)*(q-2)/6,y=p=>T+(H-T-B)*(1-p/9);
+ let s='<rect width="400" height="225" fill="var(--card)"/>';
+ for(let g=0;g<=8;g+=2) s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(g)+'" y2="'+y(g)+'" stroke="var(--grid)"/><text x="'+(L-5)+'" y="'+(y(g)+4)+'" font-size="10" text-anchor="end" fill="var(--mut)">'+g+'</text>';
+ for(let q=2;q<=8;q++) s+='<text x="'+x(q)+'" y="'+(H-B+15)+'" font-size="10" text-anchor="middle" fill="var(--mut)">'+sci(Math.pow(10,-q)).replace('1,0×','')+'</text>';
+ s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(7)+'" y2="'+y(7)+'" stroke="var(--mut)"/><text x="'+(L+4)+'" y="'+(y(7)-4)+'" font-size="10" fill="var(--ink)">pH = 7 (eau pure à 25 °C)</text>';
+ s+='<line x1="'+x(2)+'" y1="'+y(2)+'" x2="'+x(8)+'" y2="'+y(8)+'" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 4"/>';
+ let d='';for(let q=2;q<=8.001;q+=.05) d+=(d?' ':'')+x(q).toFixed(1)+','+y(pHreel(Math.pow(10,-q))).toFixed(1);
+ s+='<polyline fill="none" stroke="var(--gp)" stroke-width="2.5" points="'+d+'"/>';
+ s+='<text x="'+(x(8)-4)+'" y="'+(y(8)-7)+'" font-size="11" text-anchor="end" fill="var(--ink)">formule (pointillés)</text><text x="'+x(8)+'" y="'+y(5.4)+'" font-size="11" text-anchor="end" fill="var(--gp)">pH réel (trait plein)</text>';
+ s+='<text x="6" y="10" font-size="10" fill="var(--mut)">pH</text><text x="'+(W-R)+'" y="'+(H-6)+'" font-size="10" text-anchor="end" fill="var(--mut)">c (mol·L⁻¹), de plus en plus dilué →</text>';
+ $('exg').innerHTML=s;
+}
+$('exb').addEventListener('click',checkEx);
+$('exi').addEventListener('keydown',e=>{if(e.key==='Enter')checkEx()});
+
 function upd3b(){
- const vm=parseFloat($('vm').value),vf=parseFloat($('vf').value);
- if(!(vm>0)||vm>vf){$('n2').textContent='Le volume prélevé doit être positif et inférieur au volume de la fiole.';return}
- const F=vf/vm; $('n2').textContent='F = '+fr(vf,0)+' / '+fr(vm,1)+' = '+fr(F,1)+' : la concentration est divisée par '+fr(F,1)+' et le pH augmente de log('+fr(F,1)+') = '+fr(Math.log10(F),2)+' pour un acide fort.';
+ const vm=+$('vm').value,vf=+$('vf').value,bad=vm>=vf;
+ $('n2d').hidden=bad;
+ if(bad){$('n2').textContent='Le volume prélevé doit être inférieur au volume de la fiole : choisis une fiole plus grande ou une pipette plus petite.';return}
+ const F=vf/vm,Fs=fr(F,Number.isInteger(F)?0:1);
+ put('n2','$@F = @frac{@Vf}{@Vm} = @frac{@vv{'+vf+'}}{@vv{'+vm+'}} = @vf{'+Fs+'}$ : la concentration est divisée par '+Fs+'.');
+ put('n2p','Pour un acide fort, le pH augmente de $@log @F = @log(@vf{'+Fs+'}) ≈ '+fr(Math.log10(F),2)+'$.');
 }
-$('vm').addEventListener('input',upd3b);$('vf').addEventListener('change',upd3b);
-// Onglet 3 : entraînement
-let cur=null,tot=0,good=0;
-function newQ(){
- const t=Math.floor(Math.random()*4); $('fb3').textContent='';$('ans').value='';
- if(t===0){const p=Math.round((1+Math.random()*6)*100)/100; cur={a:Math.pow(10,-p),tol:0.06,kind:'h',txt:'Une solution a un pH égal à '+fr(p,2)+'. Calcule [H₃O⁺] en mol·L⁻¹ (écriture du type 2,5e-4).'};$('ans').placeholder='ex. 2,5e-4'}
- else if(t===1){const m=1+Math.floor(Math.random()*9),e=-(1+Math.floor(Math.random()*5)); const c=m*Math.pow(10,e); cur={a:-Math.log10(c),tol:0.015,kind:'p',txt:'[H₃O⁺] = '+sci(c)+' mol·L⁻¹. Calcule le pH (2 décimales).'};$('ans').placeholder='ex. 3,60'}
- else if(t===2){const F=[10,20,50,100][Math.floor(Math.random()*4)]; const p=1+Math.floor(Math.random()*3); cur={a:p+Math.log10(F),tol:0.015,kind:'p',txt:'Une solution d’acide fort a un pH égal à '+p+'. On la dilue avec un facteur F = '+F+'. Quel est le pH de la solution diluée (2 décimales) ?'};$('ans').placeholder='ex. 3,30'}
- else {const m=[1,2,5][Math.floor(Math.random()*3)],e=-(1+Math.floor(Math.random()*2)),F=[10,100,1000][Math.floor(Math.random()*3)]; const c0=m*Math.pow(10,e); cur={a:c0/F,tol:0.06,kind:'h',txt:'On dilue une solution d’acide fort de concentration '+sci(c0)+' mol·L⁻¹ avec un facteur de dilution F = '+F+'. Quelle est la concentration [H₃O⁺] de la solution diluée (mol·L⁻¹) ?'};$('ans').placeholder='ex. 2e-4'}
- $('qtxt').textContent=cur.txt;
+$('vm').addEventListener('change',upd3b);$('vf').addEventListener('change',upd3b);
+
+// ---------- Onglet 3 : entraînement en deux essais ----------
+let cur=null,tot=0,good=0,tries=0;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const FORM='$@pHf = @log @F + @pHm$';
+const COND=[
+ {t:'On dilue 10 fois de l’acide chlorhydrique (acide fort) de concentration 1,0×10⁻² mol·L⁻¹. Peut-on utiliser '+FORM+' ?',a:true,s:'L’acide est fort et la solution obtenue (1,0×10⁻³ mol·L⁻¹) reste au-dessus de 10⁻⁶ mol·L⁻¹.'},
+ {t:'On dilue 10 fois une solution d’acide éthanoïque (acide faible). Peut-on utiliser '+FORM+' ?',a:false,s:'Cette relation suppose $@HO = @c$, ce qui n’est vrai que pour un acide fort. Ici, seule une partie des molécules d’acide éthanoïque cède un ion H⁺ à l’eau.'},
+ {t:'Une solution d’acide éthanoïque (acide faible) a une concentration c = 1,0×10⁻² mol·L⁻¹. Peut-on écrire $@HO = @c$ ?',a:false,s:'Seule une partie des molécules d’un acide faible cède un ion H⁺ à l’eau, donc $@HO$ &lt; $@c$.'},
+ {t:'Une solution d’acide nitrique (acide fort) a une concentration c = 2,0×10⁻³ mol·L⁻¹. Peut-on écrire $@HO = @c$ ?',a:true,s:'Un acide fort cède tous ses ions H⁺ à l’eau, et la solution n’est pas trop diluée.'},
+ {t:'On dilue 100 fois de l’acide chlorhydrique (acide fort) de concentration 1,0×10⁻⁶ mol·L⁻¹. Peut-on utiliser '+FORM+' ?',a:false,s:'La solution obtenue est trop diluée (1,0×10⁻⁸ mol·L⁻¹) : la formule donnerait un pH de 8, alors qu’une solution d’acide ne devient pas basique.'}
+];
+function makeQ(t){
+ if(t===0){const p=Math.round((1+Math.random()*6)*100)/100,a=Math.pow(10,-p);
+  return {a,kind:'h',ph:'ex. 2,5e-4',txt:'Une solution a un pH égal à '+fr(p,2)+'. Calcule $@HO$ en mol·L⁻¹ (écriture du type 2,5e-4).',
+   sol:'$@HO = @cs × 10^{-@pH} = 1 × 10^{-@vp{'+fr(p,2)+'}} ≈ @vh{'+sci(a)+'}$ mol·L⁻¹.',
+   hint:v=>rel(v,Math.pow(10,p))||v<0?'Vérifie le signe de l’exposant : $@HO$ doit être une petite valeur positive.':rel(v,Math.exp(-p))?'As-tu utilisé la touche eˣ au lieu de 10ˣ ?':puiss(v,a)?'Les chiffres sont bons, mais vérifie la puissance de 10.':'Quelle relation permet de passer du pH à $@HO$ ? Le logarithme décimal et 10ˣ sont inverses l’un de l’autre.'}}
+ if(t===1){const m=1+Math.floor(Math.random()*9),e=-(1+Math.floor(Math.random()*5)),c=m*Math.pow(10,e),a=-Math.log10(c);
+  return {a,kind:'p',ph:'ex. 3,60',txt:'$@HO = @vh{'+sci(c)+'}$ mol·L⁻¹. Calcule le pH (2 décimales).',
+   sol:'$@pH = −@log @lp @frac{@HO}{@cs} @rp = −@log(@vh{'+sci(c)+'}) ≈ @vp{'+fr(a,2)+'}$.',
+   hint:v=>near(v,-a)?'Vérifie le signe dans la relation du pH.':near(v,-Math.log(c))||near(v,Math.log(c))?'As-tu utilisé la touche ln au lieu de log ?':m>1&&near(v,-e,0.001)?'Tu as utilisé la puissance de 10, mais pas le nombre '+m+' placé devant.':'Quelle relation permet de passer de $@HO$ au pH ? Vérifie aussi la saisie de la puissance de 10.'}}
+ if(t===2){const F=pick([10,20,50,100]),p=1+Math.floor(Math.random()*3);
+  return {a:p+Math.log10(F),kind:'p',ph:'ex. 3,60',txt:'Une solution d’acide fort a un pH égal à '+fr(p,2)+'. On la dilue avec un facteur $@F = @vf{'+F+'}$. Quel est le pH de la solution diluée (2 décimales) ?',
+   sol:solPH(p,F),hint:v=>pistePH(v,p,F)}}
+ if(t===3){const m=pick([1,2,5]),e=-(1+Math.floor(Math.random()*2)),F=pick([10,100,1000]),c0=m*Math.pow(10,e),a=c0/F;
+  return {a,kind:'h',ph:'ex. 2,5e-4',txt:'On dilue une solution d’acide fort de concentration '+sci(c0)+' mol·L⁻¹ avec un facteur de dilution $@F = @vf{'+F+'}$. Quelle est la concentration $@HO$ de la solution diluée (mol·L⁻¹) ?',
+   sol:'Acide fort : $@HO = @cf = @frac{@cm}{@F} = @frac{@vc{'+sci(c0)+'}}{@vf{'+F+'}} = @vh{'+sci(a)+'}$ mol·L⁻¹.',
+   hint:v=>rel(v,c0*F)||v>c0*1.06?'Après dilution, la solution est-elle plus ou moins concentrée ?':rel(v,c0)?'La solution a été diluée : sa concentration est-elle restée la même ?':near(v,-Math.log10(a))||v<0?'On demande une concentration en mol·L⁻¹, pas un pH.':puiss(v,a)?'Les chiffres sont bons, mais vérifie la puissance de 10.':'Comment $@F$ relie-t-il $@cm$ et $@cf$ ?'}}
+ const q=pick(COND); return {a:q.a,kind:'c',txt:q.t,sol:(q.a?'Oui. ':'Non. ')+q.s};
+}
+function puiss(v,a){if(!(v>0))return false;const k=Math.log10(v/a);return Math.abs(k)>0.5&&Math.abs(k-Math.round(k))<0.026}
+function setQ(q){
+ cur=q;tries=0;$('fb3').textContent='';$('ans').value='';$('ans').placeholder=q.ph||'';put('qtxt',q.txt);
+ const c=q.kind==='c';$('num').hidden=c;$('chk').hidden=c;$('yn').hidden=!c;lock(false);
+}
+function lock(b){['ans','chk','yes','no'].forEach(i=>$(i).disabled=b);cur.done=b}
+function newQ(){setQ(makeQ(Math.floor(Math.random()*5)))}
+function grade(ok,raw,hint){
+ if(cur.done) return;
+ tries++; if(tries===1){tot++;if(ok)good++;$('sc').textContent=good+' / '+tot}
+ if(!ok&&tries<2&&hint){put('fb3',NON+hint+' Il te reste un essai.');return}
+ put('fb3',(ok?OUI:SOL)+cur.sol+(!ok||cur.kind==='c'?'':cur.kind==='p'?remarque(raw,cur.a):remarqueH(raw,cur.a)));lock(true);
 }
 $('chk').addEventListener('click',()=>{
- const v=parse($('ans').value); if(isNaN(v)){$('fb3').innerHTML='<span class="no">Entre un nombre.</span>';return}
- tot++; let ok;
- if(cur.kind==='h') ok=Math.abs(v-cur.a)/cur.a<=cur.tol; else ok=Math.abs(v-cur.a)<=cur.tol+1e-9;
- if(ok) good++;
- $('fb3').innerHTML=(ok?'<span class="ok">Correct.</span> ':'<span class="no">Pas tout à fait.</span> ')+'Valeur attendue : '+(cur.kind==='h'?sci(cur.a)+' mol·L⁻¹':fr(cur.a,2))+'.';
- $('sc').textContent=good+' / '+tot;
+ const raw=$('ans').value,v=parse(raw); if(isNaN(v)){put('fb3',ILLISIBLE);return}
+ const ok=cur.kind==='h'?rel(v,cur.a):okPH(v,cur.a);
+ grade(ok,raw,ok?'':cur.hint(v));
 });
+$('yes').addEventListener('click',()=>grade(cur.a===true));
+$('no').addEventListener('click',()=>grade(cur.a===false));
 $('nxt').addEventListener('click',newQ);
-$('ans').addEventListener('keydown',e=>{if(e.key==='Enter')$('chk').click()});
-upd1('n');upd1b();upd2();upd3b();newQ();
+$('ans').addEventListener('keydown',e=>{if(e.key==='Enter'&&!cur.done)$('chk').click()});
+upd1('n');upd1b();startSerie();drawEx();upd3b();newQ();
 </script></body></html>
