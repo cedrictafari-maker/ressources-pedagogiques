@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ammoniaque • PC 61 — Atelier ECE</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163244;background:#f4f6f7;font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--ink:#112f42;--teal:#007468;--line:#d6e0e3;--dim:#516977}
+header{background:#102e41;color:white}header>div,main{max-width:1280px;margin:auto;padding:0 3%}header>div,.row,.spread,nav,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.spread,header>div{justify-content:space-between}header>div{padding-block:14px}.brand{font-size:19px;font-weight:700;letter-spacing:-.4px}.brand small{font-weight:500;color:#bbd1da;border-left:1px solid #547181;padding-left:14px;letter-spacing:.3px}button,input,textarea,select{font:inherit;color:inherit;border:1px solid #bacbd1;background:white;border-radius:9px;padding:9px 12px;min-width:0;max-width:100%}button,select,summary{cursor:pointer}.compact{display:none}@media(max-width:900px){.compact{display:block}.stage svg{max-height:350px}}button{font-weight:600;transition:background .16s}button:hover{background:#e8f4f4;border-color:#50958f}button:disabled{opacity:.45;cursor:default}button.main{background:var(--teal);color:white;border-color:transparent}button.main:hover{background:#005e55}button.ink{background:var(--ink);color:white}button.small,.small,small{font-size:13px}button.small{padding:6px 10px}button.link{border:0;background:none;color:#006e66;padding:6px}header button,header select{background:#1b4055;color:white;border:1px solid #486579;font-size:14px;padding:8px 11px}header button:hover{background:#2c5368}header option{background:white;color:var(--ink)}
+:focus-visible{outline:3px solid #dc8d1a;outline-offset:3px}
+main{padding-bottom:32px}.hero{padding:23px 0 18px}.tag, .eyebrow{font-size:11px;letter-spacing:1.55px;font-weight:750;text-transform:uppercase;color:var(--teal)}.tag{display:inline-block;background:#d9f1eb;border-radius:5px;padding:5px 9px}.dot{display:inline-block;width:7px;height:7px;border-radius:10px;background:#48d6b7}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,3vw,36px);line-height:1.24;letter-spacing:-1.1px}h2{font-size:22px;letter-spacing:-.55px;line-height:1.25}h3{font-size:16px}p+p{margin-top:8px}.dim,small{color:var(--dim)}.sub{font-size:14px;color:var(--dim);margin-top:4px}nav{background:#e6ecef;border-radius:13px;padding:5px;flex-wrap:nowrap;gap:4px;margin-bottom:19px}nav button{flex:1;background:none;border:none;padding:10px 0;border-radius:9px;color:#516572;display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px}nav b{border-radius:50%;background:#d7e1e6;display:grid;place-items:center;width:25px;height:25px;font-size:13px}nav [aria-current]{background:white;color:var(--teal);box-shadow:0 1px 5px #172e4215}nav [aria-current] b{background:var(--teal);color:white}nav .done b{color:#00685b;background:#c4e7df}
+.grid{display:grid;grid-template-columns:1.23fr 1fr;gap:20px;align-items:start}.grid>*{min-width:0}.card,dialog{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 6px #16324406;overflow:hidden}.pad{padding:22px}.stack{display:flex;flex-direction:column;gap:15px}.stage{background:linear-gradient(130deg,#f9fcfb,#e3f0f0);position:relative}.stage svg,.chart{display:block;width:100%;height:auto}.stageTop{padding:16px 18px 0}.stageTop .tag{background:#fff;border:1px solid #c9dbdf;color:#345260}.facts{display:grid;grid-template-columns:repeat(3,1fr);padding:16px 0}.facts>div{padding:0 8px;text-align:center;border-right:1px solid var(--line)}.facts>div:last-child{border:0}.facts strong{display:block;font-size:17px}.facts small{font-size:12px}.note,.warn,.hint{padding:13px 15px;border-radius:10px;background:#e8f5f2;color:#144f49;font-size:14px}.warn,.hint{background:#fff2d9;color:#754809}.hint{margin-top:10px}.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}.split>*{min-width:0}label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:650}label>input,label>select,textarea{width:100%;font-weight:400;font-size:15px}textarea{resize:vertical;min-height:77px}input[type=checkbox]{accent-color:var(--teal);width:18px;height:18px;margin:0}.check{flex-direction:row;align-items:center;font-size:14px}.actions{justify-content:flex-end;gap:8px;padding-top:14px;border-top:1px solid var(--line)}.actions button:last-child{margin-left:auto}details{font-size:14px}summary{font-weight:650;color:#185263}details[open] summary{margin-bottom:10px}table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:7px;border-bottom:1px solid #e1eaec}th{background:#f0f5f6;position:sticky;top:0}tr.off{color:#777;background:#f7f7f7}.scroll{max-height:286px;overflow:auto}.mono,output{font-variant-numeric:tabular-nums}output{font-weight:700}dialog{max-width:min(550px,94vw);width:100%;max-height:90vh;overflow:auto;padding:24px;color:var(--ink)}dialog::backdrop{background:#0b24397a;backdrop-filter:blur(3px)}footer{margin-top:20px;color:var(--dim);font-size:13px}.badge{background:#ffedc7;color:#814800;border:1px solid #e9c685}#toast:not(:empty){position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#102e41;padding:14px 20px;border-radius:12px;z-index:5;width:max-content;max-width:94vw;color:white;box-shadow:0 4px 20px #0002}
+ul,ol{padding-left:20px;margin:0}li{margin:4px 0}.line{height:1px;background:var(--line)}.pour{animation:drip .65s ease-in both}@keyframes drip{0%{opacity:0}20%{opacity:1}100%{transform:translateY(50px);opacity:0}}.spin{transform-box:fill-box;transform-origin:center;animation:swirl .72s infinite linear}@keyframes swirl{50%{transform:scaleX(.18)}}.rise{transition:all .4s}.focus{background:#d8f3ec;border-color:#5ba69c}.response{white-space:pre-wrap;overflow-wrap:anywhere}.printonly{display:none}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.stage svg{max-height:380px}.pad{padding:17px}main{max-width:730px}header>div{gap:9px}.hero{padding-top:16px}.brand{font-size:17px}.brand small{font-size:12px}.row{gap:8px}}
+@media(max-width:620px){body{font-size:14px}nav button{flex-direction:column;gap:5px;font-size:11px}nav{gap:0}nav b{width:21px;height:21px}header button,header select{padding:7px;font-size:13px}.hero{gap:8px}.hero .row{gap:6px}input,select,textarea{padding:9px 7px}.facts strong{font-size:14px}.facts small{font-size:11px}.pad{padding:14px}.grid{gap:12px}th,td{padding:5px}.actions{flex-wrap:wrap}.stageTop{padding:10px 10px 0}.stack{gap:12px}h2{font-size:20px}.tag{font-size:10px}.brand small{border:0;padding:0}.split{gap:8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pour{display:none}}
+@media print{body{background:white;font-size:11pt}nav,header,footer,.noprint,button,#toast,dialog{display:none!important}.grid{display:block}.card{border:none;overflow:visible;box-shadow:none}.pad,main{padding:3px}.printonly{display:block}.scroll{overflow:visible;max-height:none}.chart{max-height:280px}.stage svg{height:220px}.stack{display:block}.stack>*{margin-bottom:8px}table,svg,.note,.warn,h2,h3{break-inside:avoid}h2,h3{break-after:avoid}}
+.learn .hero{padding-block:18px}.learn .hero h1{font-size:30px}.learn .hero .sub{font-size:15px}.learn .grid{grid-template-columns:1.13fr 1fr}.learn nav button{gap:7px}.learn .pad{padding:24px}.learn h2{font-size:25px;line-height:1.2}.learn .stack{gap:15px}.learn .task{font-size:16px;line-height:1.55}.learn .task .main{font-size:16px;padding:13px 15px}.learn .note,.learn .warn,.learn .hint{font-size:15px}.learn .pick{display:flex;align-items:center;text-align:left;gap:12px;width:100%;padding:12px;line-height:1.3}.pick span{background:#edf3f6;flex:none;color:#365369;border-radius:8px;display:grid;place-items:center;width:30px;height:30px;font-size:14px}.pick:hover span{background:#d6eee7}.pick.retry{border-color:#d59131;background:#fff8e9}.learn .answers{gap:9px}.learn .focus{color:#075b50}.learn .gfoot{border-top:1px solid #dfe8ea;padding-top:10px}.learn .gfoot button{font-size:14px}.learn .progress{height:5px;border-radius:4px;background:#dce7e9;overflow:hidden}.learn .progress div{height:100%;background:#008975;border-radius:4px}.learn .legend{padding:15px 19px;background:white;border-top:1px solid #dbe6e6;font-size:15px}.learn .visual svg{display:block;width:100%;height:auto}.learn .visual{background:linear-gradient(130deg,#f8fcfc,#e1f1ef)}.learn .equation{background:#edf4fa;border-radius:12px;padding:13px 16px;font-size:17px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.learn .equation strong{font-size:21px;color:#0b655b}.learn .big{font-size:27px;color:#06675d;font-weight:700;line-height:1.25}.learn .stepnote{font-weight:550;font-size:14px;color:#455f6f}.learn .mini{padding:8px 11px;font-size:14px}.learn .ruler{width:100%;accent-color:var(--teal);height:30px;padding:0;cursor:ew-resize}.learn .labrow{display:flex;align-items:center;gap:8px}.learn .labrow input{flex:1;min-width:0;width:8ch}.learn .next{width:100%}.learn .right{color:#08665d;background:#e4f5ef;border-radius:10px;padding:14px}.learn .notebook{max-height:182px;overflow:auto}.learn .notebook tr:last-child{background:#e8f6f3;color:#056257;font-weight:700}.learn .main:focus-visible{outline-offset:3px}.learn h2:focus{outline:none}.learn .sectionLabel{display:flex;justify-content:space-between;font-size:13px;color:#406070}.learn .equation small{display:block}.learn .annotation{color:#486473;font-size:14px}.learn .mathrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid #dfebed;padding:10px 0}.learn .mathrow b{text-align:right}.learn .motion{animation:appear61 .4s ease-out both}@keyframes appear61{from{opacity:.3;transform:translateY(4px)}}.learn .gintro{display:flex;align-items:center;gap:8px}.learn .gintro span{display:inline-block;background:#d4ede6;color:#056457;padding:5px 10px;font-size:13px;border-radius:8px;font-weight:700}.learn .task button{touch-action:manipulation}.learn .task .main:disabled{opacity:.75}.learn .chart{max-height:410px}.learn .note b{color:#07544c}.learn .aside{position:sticky;top:10px}.learn .gtools{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:900px){.learn .grid{grid-template-columns:1fr;gap:12px}.learn .aside{position:static}.learn .visual svg,.learn .stage svg{max-height:290px}.learn .pad{padding:17px}.learn .hero h1{font-size:24px}.learn .hero{padding-block:12px}.learn .task{font-size:15px}.learn nav{margin-bottom:12px}.learn .stack{gap:12px}.learn .aside .facts{display:none}.learn .legend{padding:10px 15px;font-size:14px}.learn .stageTop{padding:8px 12px 0}}
+@media(max-width:620px){.learn nav button{font-size:11px;gap:3px;padding-block:6px}.learn .hero .sub{display:none}.learn .hero{gap:5px}.learn .hero h1{font-size:21px}.learn h2{font-size:21px}.learn .hero .tag{display:none}.learn .brand small{display:none}.learn .stage svg,.learn .visual svg{max-height:230px}.learn .aside{gap:8px}.learn header>div{padding-block:10px}.learn .legend{font-size:13px}.learn .task .main{padding:11px}.learn .mini{padding:7px}.learn .task .pick{font-size:15px}.learn .gintro span{font-size:11px}.learn .gintro small{display:none}.learn .task{gap:10px}.learn .hero #mission{gap:4px}.learn .hero .mini{font-size:12px}}
+@media print{.learn .aside{position:static}.learn .task{break-inside:avoid}.learn .gfoot,.learn .progress,.learn #mission{display:none}.learn .grid{display:block}}
+
+.explain61>*:is(div,p,form,button),.explain61>b:first-child{margin-top:12px}.explain61>.answers{margin-block:12px}.explain61>div:first-child,.explain61>form:first-child{margin-top:0}.explain61>.answers+.right,.explain61>.answers+.warn{margin-top:12px}.explain61>button.link{display:block;width:100%}.explain61>.equation+.equation{margin-top:8px}.learn .task .right{font-size:15px}.learn .task .equation .right{margin-top:10px}.learn .turnflask{transform-origin:227px 193px;animation:rotate61 1.65s ease-in-out}@keyframes rotate61{0%,50%,100%{transform:rotate(0)}25%,75%{transform:rotate(165deg)}}.learn .gfoot{margin-top:auto}.learn .task .explain61 p{margin-bottom:0}.learn .equation+.annotation{margin-top:10px}.learn .annotation{line-height:1.45}
+.q61{display:inline-block;font-weight:720;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.35}
+.q61 sub{font-size:.72em;vertical-align:-.25em}.q61.c{color:#075cac}.q61.v{color:#7338a3}.q61.n{color:#994400}.q61.m{color:#006958}.q61.t{color:#a52152}
+.key61{display:flex;flex-wrap:wrap;gap:6px 13px;font-size:13px}.key61>span{display:flex;align-items:center;gap:5px}
+.key61 .q61{border:1px solid currentColor;border-radius:6px;padding:1px 5px;text-align:center;min-width:24px}
+.sides61{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.apparatus61{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;background:#f3f8fa;border:1px solid #d6e5ec;border-radius:13px;text-align:center}
+.apparatus61 svg{height:104px;width:120px;max-width:100%}.apparatus61 small{font-size:13px}.apparatus61 b{line-height:1.2}
+.relation61{border:1px solid #cfdee5;border-radius:12px;padding:14px 10px;text-align:center;background:#f7fafb}
+.relation61 .law61{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;font-size:20px;font-weight:600;line-height:1.6}
+.relation61 small{display:block;margin:5px 0}.relation61 .law61+.law61{margin-top:9px}
+.frac61{display:inline-grid;grid-template-rows:auto auto;text-align:center;line-height:1.25;vertical-align:middle}.frac61>span{padding:4px 6px}.frac61>span:first-child{border-bottom:1.5px solid #2a4357}
+.learn .task .right .relation61{margin-top:10px;color:var(--ink)}.learn .task .right .law61{font-size:17px}
+.direction61{display:flex;gap:5px;border-radius:12px;background:#e8eff3;padding:4px}.direction61 button{flex:1;background:none;border:1px solid transparent;font-size:14px;padding:9px 5px}.direction61 button[aria-pressed=true]{background:white;border-color:#cddde3;color:#056757;box-shadow:0 1px 4px #16324412}
+.vessel61{border:1px solid #cfdee5;border-radius:13px;display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:12px;padding:9px 14px;background:#f9fbfc}
+.vessel61 svg{height:64px;width:52px}.vessel61 b,.vessel61 small{display:block}.vessel61 .q61{font-size:18px}.vessel61 small{line-height:1.3}
+.transition61{display:flex;align-items:center;gap:14px;padding:7px 4px 7px 31px;font-size:14px;color:#425969}.transition61 strong{font-size:18px;color:#006457;white-space:nowrap}.transition61 svg{width:18px;height:34px;flex-shrink:0}
+.flow61 .vessel61:first-child{background:#edf8f5;border-color:#98d2c7}.learn .aside:has(.flow61){position:static}
+@media(max-width:620px){.sides61{gap:7px}.apparatus61{font-size:13px}.apparatus61 svg{height:74px}.apparatus61 small{font-size:12px}.vessel61{gap:7px;grid-template-columns:36px 1fr auto;padding:7px 8px}.vessel61 svg{width:35px;height:47px}.vessel61 .q61{font-size:15px}.vessel61 small{font-size:12px}.transition61{padding:4px 0 4px 16px;gap:9px;font-size:13px}.transition61 strong{font-size:16px}.transition61 svg{height:28px}.relation61 .law61{font-size:17px}.direction61 button{font-size:13px}.key61{font-size:12px;gap:5px 8px}.learn .mathrow{flex-wrap:wrap}}
+</style></head>
+<body><header><div><div class="row brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#68e0c3"/><path d="M12 6h8m-6 0v8L7 24q-1 2 2 2h14q3 0 2-2l-7-10V6M11 19h10" fill="none" stroke="#10344a" stroke-width="2" stroke-linejoin="round"/></svg>Atelier ECE <small>Physique-chimie · Terminale</small></div><div class="row" id="tools"></div></div></header>
+<main><div class="spread hero"><div><div class="row"><h1>Ammoniaque</h1><span class="tag">PC 61 · 2026</span></div><div class="sub">L’ammoniaque du commerce contient-elle bien 13 % d’ammoniac en masse ?</div></div><div class="row noprint" id="mission"></div></div>
+<nav aria-label="Étapes"></nav><div id="view"></div><footer class="spread"><span id="save"></span><span>PC 61 · Version 2.1 · Données simulées</span></footer></main>
+<dialog id="modal"></dialog><div role="status" id="toast"></div><input hidden type="file" id="file" accept=".json,application/json">
+<script>
+"use strict";
+const $=q=>document.querySelector(q),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;"),
+num=x=>String(x??'').trim()===''?NaN:Number(String(x).replace(',','.')),fmt=(x,n=1)=>Number.isFinite(x)?x.toFixed(n).replace('.',','):'—',
+round=x=>Math.round(x*1000)/1000,near=(x,y,t=.00001)=>Math.abs(x-y)<=t,
+lots={A:.03,B:.025,C:130*.97/17/250},modes=['Rappel des gestes','Entraînement','ECE blanc'],steps=['Protocole','Dilution','Titrage','Analyse','Bilan'],KEY='atelier.ece.pc61.v1';
+function blank(){return {p:'',f:'',factor:'',goal:'',protocol:'',safe:false,rinsed:false,phase:0,vol:0,mid:false,mixed:false,ali:'',water:'',titrant:'',bready:false,purge:false,zero:false,stir:false,probe:false,run:false,v:0,points:[],axis:'',model:'',a:'',b:'',c:'',d:'',fit:false,ve:'',reason:'',c250:'',commercial:'',titre:'',comment:'',range:'',clean:false,call1:null,call2:null,log:[],done:false}}
+function fresh(mode=1,lot='A',real=true){return {version:'PC61-1',...blank(),mode,lot,real,seed:Math.floor(Math.random()*1e6),step:0,hints:[0,0,0,0,0],history:[],seconds:3600,pause:true,clock:true}}
+function rand(s,i){let z=Math.sin((s.seed+31)*.557+i*72.357)*17843.44;return 2*(z-Math.floor(z))-1}
+function physics(s){
+ let sample=s.ali==='all'?s.vol:+s.ali,partial=sample<s.vol-1e-6,
+ n=lots[s.lot]*5*(+s.p/1000)*(s.rinsed?1:.98)*sample/s.vol*(partial&&!s.mixed?.95:1),
+ ca=s.bready?.1:.098,dead=s.purge?0:.2,initial=s.zero?0:.4;
+ return {sample,n,ca,dead,initial,eq:n*1000/ca,expected:n*1000/ca+dead}
+}
+function sigma(s,v){
+ const {sample,n,ca,dead}=physics(s),acid=Math.max(0,v-dead)/1000,total=(sample+Number(s.water))/1000+acid,N=n/total,L=ca*acid/total,K=10**-9.2;
+ let lo=-1,hi=15,h,am,oh;
+ for(let j=0;j<65;j++){let ph=(lo+hi)/2;h=10**(-ph);am=N*h/(K+h);oh=1e-14/h;if(h+am-oh>L)lo=ph;else hi=ph}
+ return 10*(35*h+7.34*am+19.9*oh+7.52*L)
+}
+function meter(s){
+ let y=sigma(s,s.v),i=1+Math.round(s.v*100);
+ if(s.real)y=y*(1+.005*rand(s,0))+.004*rand(s,i);
+ if(!s.stir)y*=1+.12*rand(s,i+3500);
+ return round(Math.max(0,y))
+}
+function calc(v){let c=.1*v/50;return [c,c*250,c*250*17/9.7]}
+function line(pts){
+ if(new Set(pts.map(p=>p.x)).size<3)return null;
+ let mean=f=>pts.reduce((a,p)=>a+f(p),0)/pts.length,x=mean(p=>p.x),y=mean(p=>p.y),
+ m=mean(p=>(p.x-x)*(p.y-y))/mean(p=>(p.x-x)**2),q=y-m*x;
+ return {m,q,pts,rms:Math.sqrt(mean(p=>(p.y-m*p.x-q)**2))}
+}
+function fit(s){
+ const pts=s.points.filter(p=>!p.why),[a,b,c,d]=[s.a,s.b,s.c,s.d].map(num),domain=(l,h)=>line(pts.filter(p=>p.x>=l&&p.x<=h));
+ if(s.axis!=='V')return {err:'Choisir le volume versé en abscisse pour utiliser cet outil.'};
+ if(s.model==='one')return {l:line(pts),err:'Une droite unique ne définit pas d’intersection.'};
+ if(s.model!=='two'||!(a>=0&&a<b&&b<c&&c<d))return {err:'Renseigner deux intervalles disjoints et croissants.'};
+ let l=domain(a,b),r=domain(c,d);
+ if(!l||!r)return {err:'Il faut au moins trois volumes distincts dans chaque domaine.'};
+ if(Math.abs(l.m-r.m)<.001)return {l,r,err:'Droites presque parallèles. Intersection inexploitable.'};
+ let x=(r.q-l.q)/(l.m-r.m);
+ if(x<Math.max(...l.pts.map(p=>p.x))-.5||x>Math.min(...r.pts.map(p=>p.x))+.5||x<0||x>d||r.m<=l.m||l.m<=0)return {l,r,err:'La rupture attendue n’est pas établie dans la zone de transition.'};
+ return {l,r,x}
+}
+</script>
+<script>
+const btn=(a,t,cl='',attrs='')=>'<button type="button" class="'+cl+'" data-act="'+a+'" '+attrs+'>'+t+'</button>',
+field=(k,t,ph='',area=false)=>'<label>'+t+(area?'<textarea rows="3"':'<input inputmode="'+(['goal','range'].includes(k)?'text':'decimal')+'"')+' data-k="'+k+'" placeholder="'+esc(ph)+'" '+(area?'>'+esc(S[k])+'</textarea>':'value="'+esc(S[k])+'">')+'</label>',
+options=(obj,v)=>Object.entries(obj).map(([k,t])=>'<option value="'+esc(k)+'" '+(String(v)===k?'selected':'')+'>'+t+'</option>').join(''),
+sel=(k,t,opts)=>'<label>'+t+'<select data-k="'+k+'"><option value="">Choisir…</option>'+options(opts,S[k])+'</select></label>',
+check=(k,t)=>'<label class="check"><input type="checkbox" data-k="'+k+'" '+(S[k]?'checked':'')+'>'+t+'</label>',
+pair=(a,b)=>'<div class="split">'+a+b+'</div>',box=(x,c='')=>'<div class="card pad stack '+c+'">'+x+'</div>',msg=(x,c='note')=>'<div class="'+c+'">'+x+'</div>',
+title=(k,t)=>'<div class="eyebrow">'+k+'</div><h2>'+t+'</h2>',
+actions=x=>'<div class="actions">'+x+'</div>',row=x=>'<div class="row">'+x+'</div>',facts=arr=>'<div class="facts">'+arr.map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div>';
+function toast(t){clearTimeout(toast.timer);$('#toast').textContent=t;toast.timer=setTimeout(()=>$('#toast').textContent='',3900)}
+function modal(t,x){$('#modal').innerHTML='<div class="stack"><div class="spread"><h2>'+t+'</h2>'+btn('close','Fermer','small')+'</div>'+x+'</div>';if(!$('#modal').open)$('#modal').showModal()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));$('#save').textContent='Séance enregistrée sur cet appareil'}catch{$('#save').textContent='Stockage indisponible • exporter la séance en JSON'}}
+function valid(s){
+ if(!s||s.version!=='PC61-1'||!Object.hasOwn(lots,s.lot)||!Number.isInteger(s.mode)||!modes[s.mode]||!Number.isInteger(s.step)||!steps[s.step])return false;
+ let tpl=fresh();for(let [k,v] of Object.entries(tpl))if(v!==null&&(typeof s[k]!==typeof v||Array.isArray(v)!==Array.isArray(s[k])))return false;
+ if(![0,1,2,3].includes(s.phase)||!['','5','10','20','25'].includes(s.p)||!['','50','100'].includes(s.f)||!['','all','25','50','100'].includes(s.ali)||!['','0','50','100','150','200'].includes(s.water)||s.vol<0||s.vol>102||s.v<0||s.v>25||s.seconds<0||s.seconds>3600||s.hints.length!==5||!s.hints.every(n=>[0,1,2,3].includes(n)))return false;
+ if(s.run&&(!s.p||!s.f||!s.vol||!s.ali||!s.water||s.titrant!=='HCl'))return false;
+ if(s.step>0&&(!s.p||!s.f)||s.step>1&&(!s.vol||s.phase!==3)||s.run&&s.step<2||s.titre.length>200||!Number.isSafeInteger(s.seed)||s.seed<0||s.seed>=1e6)return false;
+ if(s.step>0&&!s.call1||s.step>2&&!s.run||s.step>3&&!s.call2||s.done&&s.step!==4)return false;
+ return s.points.length<=500&&s.points.every(p=>p&&[p.x,p.y,p.actual,p.screen].every(v=>Number.isFinite(v)&&v>=0&&v<1000)&&typeof p.why==='string'&&typeof p.stir==='boolean')&&s.log.every(x=>typeof x==='string')
+}
+let S=fresh();try{let s=JSON.parse(localStorage.getItem(KEY));if(valid(s))S=s}catch{}
+function log(t){S.log.push(t)}
+const rr=(x,y,w,h,r,fill,stroke='none',sw=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`,
+tx=(x,y,t,size=14,color='#23495a',wt=600,anchor='middle')=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="${wt}" text-anchor="${anchor}" fill="${color}">${esc(t)}</text>`,
+path=(d,stroke='#608899',w=1.6,fill='none',attr='')=>`<path d="${d}" stroke="${stroke}" stroke-width="${w}" fill="${fill}" stroke-linecap="round" stroke-linejoin="round" ${attr}/>`,
+oval=(x,y,a,b,c)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}"/>`,
+grad=(id,colors)=>'<linearGradient id="'+id+'">'+colors.map((c,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+c+'"/>').join('')+'</linearGradient>',
+glass='url(#glass)',aqua='url(#aqua)',edge='#578395',ink='#15394b',teal='#00786d';
+function bottle(x,y,w,h,label,sub,hue,cap,full=false){
+ let d=`M${x+12} ${y+27} Q${x+w/2-14} ${y+20} ${x+w/2-14} ${y+9} h28 Q${x+w/2+14} ${y+20} ${x+w-12} ${y+27} Q${x+w} ${y+32} ${x+w} ${y+44} V${y+h-10} q0 10 -10 10 h-${w-20} q-10 0 -10 -10 V${y+44} q0 -12 12 -17Z`;
+ return oval(x+w/2,y+h+3,w*.59,8,'#14374520')+path(d,edge,1.5,glass)+rr(x+3,y+50,w-6,h-54,7,aqua)+rr(x+w/2-21,y-4,42,19,4,cap)+Array.from({length:9},(_,i)=>path('M'+(x+w/2-16+i*4)+' '+y+'v8','#ffffff50',1.5)).join('')+rr(x+3,y+56,w-6,h-69,4,'#fffffc')+rr(x+3,y+56,w-6,7,1,hue)+tx(x+w/2,y+87,label,full?17:20,ink,750)+tx(x+w/2,y+108,sub,13,hue)+path('M'+(x+9)+' '+(y+40)+'v11','#fff',4)
+}
+function flask(x,y){
+ let a=S.vol,f=+S.f||50,dy=!a?0:a<.91*f?168-a/f*112:67+(f-a)*5;
+ let d="M-14 3 H14 V88 C14 112 90 166 53 187 Q47 191 0 191 Q-47 191 -53 187 C-90 166 -14 112 -14 88Z";
+ return `<g transform="translate(${x} ${y})">`+oval(0,194,71,8,'#203d5022')+'<clipPath id="bulb"><path d="'+d+'"/></clipPath>'+path(d,edge,2,glass)+(a?'<g clip-path="url(#bulb)">'+path(`M-75 ${dy-4} Q0 ${dy+4} 75 ${dy-4} V200 H-75Z`,'#4c9fae',1,aqua)+'</g>':'')+rr(-18,0,36,9,3,glass,edge)+path('M-16 67H16','#ce5835',2.4)+path('M-8 16V90Q-9 102 -30 126T-47 168','#ffffffc9',5)+tx(0,150,S.f?S.f+' mL':'Vf',17)+tx(0,170,S.mixed?'Mélangée':'20 °C',12)+ (S.mixed?rr(-13,-12,26,17,3,teal):'')+'</g>'
+}
+function pipette(x,y){
+ return `<g transform="translate(${x} ${y})">`+rr(-4,35,8,189,3,glass,edge)+rr(-11,94,22,66,10,glass,edge)+(S.phase===1?rr(-3,75,6,145,2,aqua)+rr(-9,100,18,55,7,aqua):'')+path('M-7 75H7','#cf5b37',2)+rr(-10,26,20,27,6,ink)+oval(0,20,18,24,teal)+rr(8,28,16,11,5,'#e3aa40')+path('M-9 9l-2 10','#ffffff80',4)+tx(0,132,S.p||'?',12)+path('M-3 222L0 232L3 222',edge,1.4,glass)+'</g>'
+}
+function zoom(x,y,level,burette){
+ let v=burette?level:0,nearest=Math.round(v*10)/10,off=burette?(v-nearest)*140:Math.max(-47,Math.min(47,level*24));
+ let marks='';for(let i=-5;i<=5;i++){let yy=i*14,val=nearest+i/10;if(val<-.00001||val>25.00001)continue;
+ marks+=path('M-21 '+yy+'h'+(near(val*2,Math.round(val*2))?30:14),ink,1.5)+(near(val*2,Math.round(val*2))?tx(-27,yy+4,fmt(val),12,ink,650,'end'):'')}
+ return `<g transform="translate(${x} ${y})">`+rr(-87,-84,174,168,16,'#ffffffed','#bad2d9')+rr(-21,-72,54,144,0,glass,edge)+path(`M-20 ${off-6} Q5 ${off+6} 32 ${off-6} V71 H-20Z`,'#32899c',1.3,aqua)+(burette?marks:path('M-43 0H53','#d55532',2.5)+tx(-48,4,'Trait',12,ink,600,'end'))+path('M35 '+off+'h35',teal,1.4,'none','stroke-dasharray="3 3"')+tx(0,-96,burette?'Burette · mL':'Ménisque · loupe',14,ink)+'</g>'
+}
+function preparation(){
+ let active=S.step===1,close=active&&S.phase>=3,transfer=active&&[1,2].includes(S.phase);
+ return (close?'':bottle(45,133,109,155,'S50','Ammoniaque',teal,teal)+bottle(168,159,91,129,'H₂O','Distillée','#205992','#326ea2'))+
+ (close?zoom(447,164,+S.f-S.vol,false):'')+(transfer?'<g transform="translate(446 121) rotate(-17) scale(.5) translate(0 -232)">'+pipette(0,0)+'</g>':pipette(close?80:302,51))+flask(close?227:453,99)+
+ (close?tx(225,336,'Fiole jaugée · '+S.f+' mL',15):tx(97,336,'Solution mère',14)+(transfer?tx(438,336,S.phase===1?'Pipette au contact de la paroi':'Transfert dans la fiole',14):tx(301,336,'Pipette jaugée',14)+tx(456,336,'Fiole jaugée',14)))+
+ (close?tx(80,336,'Pipette',14):'')+(active&&S.phase===2?'<g class="pour">'+oval(446,124,3,5,'#2094a4')+'</g>':'')
+}
+function titration(){
+ let s=S,{initial,sample}=physics(s),read=initial+s.v,water=(sample||0)+Number(s.water)+Math.max(0,s.v-(s.purge?0:.2)),height=Math.min(113,water*.32),top=294-height;
+ let rig=rr(22,306,287,14,6,ink)+rr(53,16,11,293,5,'url(#metal)',edge)+rr(43,81,138,11,5,ink)+rr(43,72,29,30,6,'#396477')+
+ rr(151,7,18,139,3,glass,edge,2)+(s.titrant?rr(154,12+read*5,12,Math.max(1,131-read*5),1,aqua):'')+
+ Array.from({length:26},(_,i)=>path('M151 '+(12+i*5)+'h'+(i%5===0?10:4),ink,1)+(i%5===0?tx(144,16+i*5,i,11,ink,500,'end'):'')).join('')+
+ rr(156,142,8,33,3,glass,edge)+rr(138,143,45,11,4,'#036d68')+rr(175,137,9,22,3,ink)+(!s.purge?oval(160,162,3,4,'#fff'):'')+
+ (s.run&&s.v>0?'<g class="pour">'+oval(160,179,3,5,'#088fa4')+'</g>':'')+
+ rr(90,298,214,44,9,'#274c61')+rr(92,295,210,10,4,'#b1c6cb')+oval(271,323,12,12,'#e1ebeb')+oval(115,324,5,5,s.stir?'#5fedb8':'#a2aab5')+tx(188,328,s.stir?'Agitation active':'Agitation arrêtée',13,'white')+
+ path('M113 177H276L267 186V285Q267 296 256 296H136Q124 296 124 285V186Z',edge,2,glass)+
+ (height?rr(126,top,139,height,4,aqua)+oval(195,top,69,4,'#a4dce4'):'')+
+ '<g class="'+(s.stir?'spin':'')+'">'+rr(169,282,48,10,5,'white',edge)+'</g>'+
+ Array.from({length:3},(_,i)=>path('M126 '+(262-i*32)+'h12',edge,1)+tx(152,266-i*32,100*(i+1),11)).join('')+
+ (s.probe?'<g transform="translate(0 '+(height<52?21:0)+')">'+path('M234 147C234 25 314 62 314 157S352 249 364 252',ink,4)+rr(223,131,22,129,8,ink)+rr(226,241,16,16,4,'#8ba6af')+rr(219,147,30,14,4,teal)+'</g>':'')+
+ (s.run?zoom(436,113,read,true):tx(421,62,'Burette graduée',17)+tx(421,88,s.titrant==='HCl'?'HCl · 0,10 mol/L':s.titrant||'À remplir',15,teal)+path('M176 56H330',edge,1.3,'none','stroke-dasharray="4 4"')+tx(431,146,'Bécher de 400 mL',16)+tx(431,171,(sample?fmt(sample)+' mL prélevés':'Prise à choisir'),14,teal))+
+ rr(342,219,206,113,15,ink)+rr(355,246,180,51,6,'#c7e9d8')+tx(446,263,'mS/cm',12,ink)+tx(446,289,s.probe&&sample?fmt(meter(s),3):'– – –',26,ink,700)+tx(445,237,'CONDUCTIMÈTRE',11,'#ccdee3')+oval(370,315,6,6,s.probe?'#61e4bc':'#7c909c')+tx(453,319,s.probe?'Cellule immergée':'Hors solution',12,'#eef7fa');
+ if(!s.collecting)return rig;
+ let cut=rig.indexOf('<rect x="90" y="298"');
+ return rig.slice(0,cut)+path('M103 203H228L219 212V291Q219 302 209 302H121Q110 302 110 291V212Z',edge,2,glass)+
+ (s.purge?rr(112,273,105,27,3,aqua):'')+tx(165,252,'Rinçage',16,ink)+
+ tx(392,56,s.titrant?'Acide chlorhydrique':'Burette graduée',17)+tx(392,82,s.titrant?'0,10 mol/L':'À remplir',15,teal)+
+ path('M180 58H284',edge,1.3,'none','stroke-dasharray="4 4"')+
+ (s.titrant?zoom(380,212,s.zero?0:s.purge?.4:.2,true):tx(385,221,'Pas encore de liquide',15))+tx(165,340,'Récipient de récupération',15,ink)
+
+}
+function stage(titr=false){
+ return '<div class="card"><div class="stage"><div class="spread stageTop"><span class="eyebrow">Paillasse virtuelle</span><span class="tag">'+(titr?'25 °C':S.step?'Dilution':'Verrerie & réactifs')+'</span></div><svg viewBox="0 0 580 363" role="img" aria-label="'+(titr?'Montage de titrage et conductimètre':'Solution mère, pipette avec propipette et fiole jaugée')+'"><defs>'+
+ grad('glass',['#bed8d999','#ffffffbf','#e8fafa59','#98c2ca99','#f7ffff'])+grad('metal',['#688999','#e6f4f4','#71929e'])+grad('aqua',['#7dc9d6ad','#e3ffffb0','#a2dce7b0','#77bdc988'])+
+ '<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" stroke="#a0bec5" opacity=".22" fill="none"/></pattern></defs>'+rr(0,0,580,298,0,'url(#grid)')+path('M0 271H580V363H0Z','#bfced0',1,'#dbe7e9')+path('M0 350H580','#c2d4d7',2)+(titr?titration():preparation())+'</svg></div>'+
+ facts(S.collecting?[['Pointe',S.purge?'Purgée':'À purger'],['Burette',S.titrant?'HCl':'Vide'],['Zéro',S.zero?'Ajusté':'À régler']]:titr?[['Prise',fmt(physics(S).sample)+' mL'],['Eau ajoutée',(S.water||'—')+' mL'],['Titrant',esc(S.titrant||'—')]]:[['Solution fournie','S50'],['Pipette',(S.p||'—')+' mL'],['Fiole',(S.f||'—')+' mL']])+'</div>'
+}
+const tips=[
+['Quelle quantité reste constante pendant la dilution ?','Compare le volume final au volume prélevé. Le facteur vaut leur quotient.','Pour préparer 100 mL avec un facteur 5, prélever 100/5 mL. Prévois ensuite la prise à titrer.'],
+['Que deviendrait le prélèvement dans une pipette encore humide d’eau ?','Conditionne avec S50. Mélange après remplissage partiel, puis termine goutte à goutte à hauteur des yeux.','Place le bas du ménisque au trait. Si tu dépasses, refais la dilution. Bouche et retourne plusieurs fois.'],
+['Quelle solution doit être ajoutée progressivement ? Quelle graduation lis-tu au départ ?','Conditionne la burette avec HCl, purge sa pointe, règle le zéro. Immerge la sonde sans toucher le barreau.','Relève σ avant le premier ajout. Si tu lis 2,40 mL après un départ à 0,40 mL, tu as versé 2,00 mL en l’absence de bulle.'],
+['Les points semblent-ils tous alignés ?','Place σ en ordonnée. Choisis deux zones quasi rectilignes de part et d’autre de la rupture. Vérifie les résidus.','Pour y = a₁V + b₁ et y = a₂V + b₂, cherche V = (b₂ − b₁)/(a₁ − a₂). Déplace une borne et compare.'],
+['Combien de moles d’acide ont réagi à l’équivalence ?','Écris C₂₅₀ × Vprise = cₐ × Vₑ. L’eau du bécher ne change pas la quantité d’ammoniac.','Remonte les deux dilutions. Dans un litre, compare Ccommerciale × 17,0 grammes d’ammoniac à 970 g de solution.']
+];
+function help(){
+ if(S.mode===2||S.done)return '';
+ let i=S.step,n=S.hints[i];return '<div>'+btn('hint',n<3?'Indice '+(n+1)+' sur 3':'Revoir les indices','small badge')+
+ (n?msg(tips[i][n-1],'hint'):'')+'</div>'
+}
+function protocol(){
+ return '<div class="grid"><div class="stack">'+stage()+msg('<b>Mission</b> · La solution commerciale a déjà été diluée 50 fois. Dilue encore S50 par 5, puis dose 50,0 mL de la solution obtenue, appelée S250.')+'</div>'+
+ box(title('01 / 05 · Appel 1','Concevoir la dilution')+field('goal','Quelle grandeur cherches-tu à vérifier ?','Grandeur et unité')+
+ pair(sel('p','Pipette jaugée',{5:'5,0 mL',10:'10,0 mL',20:'20,0 mL',25:'25,0 mL'}),sel('f','Fiole jaugée',{50:'50,0 mL',100:'100,0 mL'}))+
+ field('factor','Facteur obtenu avec cette verrerie',S.mode===2?'':'V final / V prélevé')+field('protocol','Protocole proposé','Décris le prélèvement, le remplissage et les contrôles…',true)+help()+
+ actions(btn('call1','Présenter le protocole →','main')) )+'</div>'
+}
+function dilution(){
+ let s=S,i=s.phase,d=s.f-s.vol;
+ let controls=[
+ check('safe','Blouse et lunettes portées, consignes du laboratoire lues')+row(btn('rinse',s.rinsed?'✓ Pipette conditionnée':'Rincer avec S50',s.rinsed?'focus':'')+btn('take','Prélever avec la propipette','main')),
+ msg('La pipette contient '+fmt(+s.p)+' mL au trait. Laisse la solution s’écouler contre la paroi de la fiole.')+btn('transfer','Transférer dans la fiole','main'),
+ btn('fill','Ajouter de l’eau aux ¾','main'),
+ row(btn('mid',s.mid?'✓ Mélange effectué':'Agiter la fiole')+btn('almost','Approcher du trait','main',' '+(d<=.5?'disabled':'')))+
+ row(btn('water1','+ 1 mL')+btn('water01','+ 0,1 mL')+btn('drop','+ 1 goutte (0,05 mL)'))+
+ '<p class="dim small" aria-live="polite">'+(d>2?'Le niveau est encore loin du trait.':near(d,0)?'Le bas du ménisque coïncide avec le trait.':'Le ménisque est '+(d>0?'sous':'au-dessus du')+(d>0?' le':'')+' trait de '+fmt(Math.abs(d),2)+' mL.')+'</p>'+
+ btn('mix',s.mixed?'✓ Fiole homogénéisée':'Boucher et retourner la fiole',s.mixed?'focus':'')
+ ][i];
+ return '<div class="grid"><div class="stack">'+stage()+msg('Les solutions sont incolores. Le bleu pâle repère les niveaux. En laboratoire, utiliser une propipette et respecter les consignes du poste.')+'</div>'+
+ box(title('02 / 05 · Préparer S250',['Prélever S50','Vider la pipette','Compléter à l’eau distillée','Ajuster le ménisque'][i])+controls+
+ (s.mode===0?btn('demo','Montrer le geste suivant','small'):'')+help()+actions(btn('redo','Refaire la dilution','link')+(i===3?btn('next','Passer au montage →','main'):''))+journal())+'</div>'
+}
+function setup(){
+ let s=S;return '<div class="grid"><div class="stack">'+stage(true)+msg('Doser 50,0 mL de S250 additionnés de 150 mL d’eau distillée par HCl à 0,10 mol·L⁻¹. La sonde a été étalonnée au préalable.')+'</div>'+
+ box(title('03 / 05 · Montage','Préparer le titrage')+pair(sel('ali','Prise dans la fiole',{25:'25,0 mL',50:'50,0 mL',100:'100,0 mL',all:'Toute la fiole'}),sel('water','Eau dans le bécher',{0:'Aucune',50:'50 mL',100:'100 mL',150:'150 mL',200:'200 mL'}))+
+ sel('titrant','Contenu de la burette',{HCl:'Acide chlorhydrique · 0,10 mol/L',S50:'S50',H2O:'Eau distillée'})+
+ check('bready','Conditionner la burette avec le titrant')+check('purge','Purger la pointe de la burette')+check('zero','Ajuster la graduation initiale à zéro')+check('probe','Immerger la cellule du conductimètre')+check('stir','Activer le barreau aimanté')+help()+
+ actions(btn('redo','Refaire la dilution','link')+btn('start','Commencer les relevés →','main')))+'</div>'
+}
+function table(edit=true,res=false){
+ let f=S.fit?fit(S):{};
+ return '<div class="scroll" id="book"><table><thead><tr><th>V (mL)</th><th>σ (mS/cm)</th>'+(res?'<th>Résidu</th>':'')+'<th>État</th></tr></thead><tbody>'+
+ (S.points.map((p,i)=>{let l=[f.l,f.r].find(l=>l&&l.pts.includes(p));return '<tr class="'+(p.why?'off':'')+'"><td>'+fmt(p.x,2)+'</td><td>'+fmt(p.y,3)+'</td>'+(res?'<td>'+ (l?fmt(p.y-l.m*p.x-l.q,4):'—')+'</td>':'')+'<td class="response">'+esc(p.why)+(edit?btn('exclude'+i,p.why?'Rétablir':'Écarter','link small'):p.why?'':'Retenu')+'</td></tr>'}).join('')||'<tr><td colspan="4" class="dim">Aucun relevé.</td></tr>')+'</tbody></table></div>'
+}
+function journal(){return '<details><summary>Journal des gestes · '+S.log.length+'</summary><ol>'+S.log.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></details>'}
+function titrate(){
+ let s=S,r=physics(s);
+ return '<div class="grid"><div class="stack">'+stage(true)+box('<div class="spread"><h3>Robinet de la burette</h3><span class="small">Départ à '+fmt(r.initial,2)+' mL</span></div>'+
+ row(btn('plus2','Verser 2 mL','main')+btn('plus1','+ 1 mL')+btn('plus01','+ 0,1 mL')+btn('plus005','+ 1 goutte'))+
+ row(check('stir','Agitation')+check('probe','Sonde immergée')+btn('read','Lecture accessible','link small')))+ '</div>'+
+ box(title('03 / 05 · Série expérimentale','Carnet de mesures')+'<p>Relever σ de 0 à 24,0 mL par pas de 2,0 mL. Une goutte représente 0,05 mL.</p>'+
+ '<div class="compact">'+row(btn('plus2','Ajouter 2 mL','small')+btn('read','Relire les instruments','small'))+'</div><form class="stack" id="entry">'+pair(field('vx','V versé (mL)','0,00'),field('sy','σ (mS/cm)','0,000'))+'<button class="main">Inscrire le relevé</button></form>'+
+ '<div class="spread"><b>'+s.points.filter(p=>!p.why).length+' relevé(s) retenu(s)</b>'+btn('csv','CSV ↓','small')+'</div>'+table()+help()+
+ actions(btn('restart','Refaire le titrage','link')+btn('graph','Tracer la courbe →','ink')))+'</div>'
+}
+function chart(){
+ let pts=S.points.filter(p=>!p.why),swap=S.axis==='sig',f=S.fit?fit(S):{},mx=Math.max(24,...pts.map(p=>p.x)),my=Math.ceil(Math.max(.5,...pts.map(p=>p.y))*2.2)/2,
+ w=480,h=264,X=x=>70+x/(swap?my:mx)*w,Y=y=>297-y/(swap?mx:my)*h,P=(x,y)=>swap?[X(y),Y(x)]:[X(x),Y(y)],svg='';
+ for(let i=0;i<=6;i++){let x=70+i*w/6,y=297-i*h/6;
+ svg+=path('M'+x+' 33V297','#d9e3e7',1)+path('M70 '+y+'H550','#d9e3e7',1)+tx(x,318,fmt(i*(swap?my:mx)/6,swap?2:1),13)+tx(62,y+4,fmt(i*(swap?mx:my)/6,swap?1:2),13,ink,500,'end')}
+ svg+=tx(70,19,swap?'V (mL)':'σ (mS/cm)',14,ink,650,'start')+tx(550,343,swap?'σ (mS/cm)':'V versé (mL)',14,ink,650,'end')+path('M70 33V297H550',ink)+
+ '<defs><clipPath id="plot">'+rr(65,30,490,273,0,'white')+'</clipPath></defs><g clip-path="url(#plot)">';
+ [f.l,f.r].forEach((l,i)=>{if(!l)return;let a=Math.min(...l.pts.map(p=>p.x)),b=Math.max(...l.pts.map(p=>p.x)),col=i?'#bb5314':teal,seg=(a,b)=>'M'+P(a,l.m*a+l.q)+'L'+P(b,l.m*b+l.q);
+ svg+=path(seg(0,mx),col,1.3,'none','stroke-dasharray="5 5"')+path(seg(a,b),col,3)});
+ if(f.x!=null){let [x,y]=P(f.x,f.l.m*f.x+f.l.q);svg+=path('M'+x+' 297V'+y,ink,1.5,'none','stroke-dasharray="3 4"')+oval(x,y,6,6,'#dfa83c')}
+ for(let p of pts){let [x,y]=P(p.x,p.y);svg+='<circle cx="'+x+'" cy="'+y+'" r="4.4" fill="'+ink+'" stroke="white" stroke-width="1.3"><title>'+fmt(p.x,2)+' mL · '+fmt(p.y,3)+' mS/cm</title></circle>'}
+ return '<svg class="chart" role="img" aria-label="Courbe des relevés consignés dans le tableau" viewBox="0 0 580 355">'+svg+'</g></svg>'
+}
+function equations(){
+ let f=fit(S);return [f.l,f.r].map((l,i)=>l?'<div style="color:'+(i?'#99440f':'#00675e')+'"><b>D'+(i+1)+' · σ = '+fmt(l.m,5)+' V '+(l.q<0?'−':'+')+' '+fmt(Math.abs(l.q),5)+'</b><br><small>Écart quadratique moyen (racine) · '+fmt(l.rms,4)+' mS/cm</small></div>':'').join('')+(f.err?msg(f.err,'warn'):'')
+}
+function graph(){
+ return '<div class="grid"><div class="stack">'+box('<div class="spread"><h3>Mesures expérimentales</h3>'+btn('csv','Exporter CSV','small')+'</div>'+(S.axis?chart():msg('Choisis les axes pour représenter tes mesures.'))+(S.fit?equations():'')+table(true,true))+'</div>'+
+ box(title('04 / 05 · Appel 2','Déterminer l’équivalence')+pair(sel('axis','Axes',{V:'σ en fonction de V',sig:'V en fonction de σ'}),sel('model','Modèle',{one:'Une droite',two:'Deux droites'}))+
+ (S.model==='two'?'<p class="small dim">Bornes incluses, en mL. Utilise au moins trois volumes distincts par droite.</p>'+pair(field('a','D1 · Début'),field('b','D1 · Fin'))+pair(field('c','D2 · Début'),field('d','D2 · Fin')):'')+
+ btn('fit','Ajuster le modèle','ink')+field('ve','Volume équivalent estimé (mL)','Lire ou calculer l’abscisse')+field('reason','Justifie ton choix de points et ton résultat','Si la série est inexploitable, explique pourquoi.',true)+help()+
+ actions(btn('back','← Relevés','link')+btn('call2','Présenter les résultats →','main')))+'</div>'
+}
+function summary(){
+ return box(title('05 / 05 · Exploitation','Contrôler l’étiquette')+msg('Estimation présentée à l’appel 2 · '+(S.ve?esc(S.ve)+' mL':'non déterminée'))+
+ pair(field('c250','C de S250 (mol/L)'),field('commercial','C commerciale (mol/L)'))+field('titre','Titre massique (%)')+
+ field('range','Sensibilité au choix des domaines (facultatif)','Autres bornes, plage de Vₑ ou incertitude…')+field('comment','Conclusion argumentée','Compare à 13 %. Explique un écart possible et propose une vérification.',true)+
+ check('clean','J’ai démonté et rangé le poste virtuel.')+help()+actions(btn('back','← Analyse','link')+btn('finish','Rendre le compte rendu','main')))
+}
+function report(){
+ let s=S,r=physics(s),f=s.fit?fit(s):{},v=num(s.ve),ref=calc(v),ok=s.points.filter(p=>!p.why),enough=Array.from({length:13},(_,i)=>ok.some(p=>near(p.x,2*i,.026)&&near(p.actual,p.x,.026)&&near(p.y,p.screen,.00051)&&p.stir)).every(Boolean);
+ let errors=[],warn=(b,t)=>{if(b)errors.push(t)};
+ warn(+s.f/+s.p!==5||num(s.factor)!==5,'Le rapport de verrerie et le facteur annoncé doivent tous deux valoir 5.');
+ warn(!s.rinsed,'Un reste d’eau dans la pipette a diminué la quantité de S50 prélevée.');
+ warn(!near(s.vol,+s.f),'Le volume final diffère du trait. Verser toute la fiole conserve la quantité prélevée, contrairement à une prise partielle.');
+ warn(!s.mid||!s.mixed,'Mélanger pendant la préparation puis après la mise au trait. Une prise partielle non homogène peut être biaisée.');
+ warn(!near(r.sample,50),'La prise doit être de 50,0 mL, même avec la fiole de 100 mL.');
+ warn(+s.water!==150,'Les 150 mL d’eau limitent la courbure. Ils ne modifient pas la quantité à doser.');
+ warn(!s.bready,'La burette humide a dilué le titrant. Il faut plus de volume pour réagir.');
+ warn(!s.purge,'La pointe a retenu 0,20 mL. La variation de graduation surestime le volume délivré.');
+ warn(!s.zero&&ok.some(p=>!near(p.actual,p.x,.026)),'Le départ est décalé. Soustraire la graduation initiale à la graduation finale.');
+ warn(ok.some(p=>!near(p.actual,p.x,.026)||!near(p.screen,p.y,.00051)||!p.stir),'Un relevé retenu diffère de la lecture instrumentale ou a été effectué sans agitation.');
+ warn(!enough,'Vérifie les 13 lectures de 0 à 24 mL, leur transcription et l’agitation.');
+ warn(r.expected>24,'La rupture est hors de la série prescrite. Revoir la prise et la dilution avant de conclure.');
+ warn(!s.clean,'Prévoir le rangement du poste.');
+ let fitok=Number.isFinite(f.x)&&near(f.x,r.expected,.5)&&r.expected<=24,veok=fitok&&near(v,f.x,.35)&&near(v,r.expected,.6);
+ let answers=[s.c250,s.commercial,s.titre],checks=answers.map((a,i)=>v>0&&near(num(a),ref[i],Math.max([.00051,.051,.16][i],ref[i]*.008)));
+ const text=(k,v)=>'<div class="response"><b>'+k+'</b><br>'+esc(v||'Non renseigné')+'</div>';
+ let codes=['S’approprier','Analyser','Réaliser','Valider','Communiquer'],traces=[s.goal?'Cible à relire':'Cible absente',+s.f/+s.p===5&&num(s.factor)===5?'Rapport cohérent':'Rapport à revoir',errors.length?'Gestes à revoir':'Série complète',veok&&checks.every(Boolean)?'Calculs cohérents':'Analyse à discuter','Argumentation à relire'];
+ return '<div class="stack">'+box('<div class="spread"><h2>Compte rendu · Lot '+s.lot+'</h2>'+row(btn('print','Imprimer / PDF','main')+btn('json','Sauvegarder','small')+btn('new','Nouvel essai','small'))+'</div>'+
+ '<p>'+modes[s.mode]+' · '+(s.real?'Instrument réaliste':'Instrument idéal')+' · Graine '+s.seed+'</p>'+
+ facts([['Vₑ saisi',fmt(v,2)+' mL'],['Intersection',fmt(f.x,2)+' mL'],['Titre saisi',fmt(num(s.titre),2)+' %']])+
+ msg('Le lot '+s.lot+' préparé selon le protocole donne théoriquement <b>'+fmt(lots[s.lot]*500,3)+' mL</b> et <b>'+fmt(calc(lots[s.lot]*500)[2],2)+' %</b>. Avec tes gestes, l’équivalence physique requiert '+fmt(r.eq,2)+' mL d’acide délivré, soit une variation de graduation de '+fmt(r.expected,2)+' mL.')+
+ text('Ta conclusion',s.comment)+text('Sensibilité',s.range))+
+ '<div class="grid"><div class="stack">'+box('<h2>Appel 1 · Protocole</h2>'+text('Grandeur visée',s.goal)+text('Protocole',s.protocol)+'<p>Pipette '+s.p+' mL · Fiole '+s.f+' mL · Facteur proposé '+esc(s.factor)+'</p>'+journal())+stage(true)+box('<h2>Appel 2 · Résultats</h2>'+text('Justification',s.reason)+(s.model==='two'?'<p>Domaines en mL · ['+esc(s.a)+' – '+esc(s.b)+'] et ['+esc(s.c)+' – '+esc(s.d)+']</p>':'')+(s.axis?chart():'')+(s.fit?equations():'')+table(false,true)+btn('csv','Exporter CSV'))+'</div><div class="stack">'+
+ box('<h2>Retour sur la démarche</h2>'+(errors.length?msg('<ul>'+errors.map(t=>'<li>'+t+'</li>').join('')+'</ul>','warn'):msg('Montage et relevés cohérents avec les contrôles du simulateur.'))+
+ '<p>'+(veok?'L’intersection et ta lecture concordent avec la série simulée.':'Réexamine les deux domaines et la position de la rupture. Ne force pas une conclusion si une branche manque.')+'</p>'+
+ '<p>Avant l’équivalence, NH₄⁺ et Cl⁻ s’accumulent. Ensuite, les ions H₃O⁺ en excès, très mobiles, augmentent la pente.</p>'+
+ '<h3>Calcul sur ta valeur de Vₑ</h3>'+(v>0?'<table><tr><th>Grandeur</th><th>Saisie</th><th>Calcul nominal</th></tr>'+['C₂₅₀ (mol/L)','C commerciale (mol/L)','Titre (%)'].map((t,i)=>'<tr><td>'+t+'</td><td>'+esc(answers[i]||'—')+'</td><td>'+fmt(ref[i],[5,3,2][i])+(checks[i]?' ✓':' • à revoir')+'</td></tr>').join('')+'</table>'+
+ '<p>Écart calculé à l’étiquette · '+fmt(ref[2]-13,2)+' point(s) de pourcentage. Discute sa portée en tenant compte des incertitudes.</p>':msg('Sans Vₑ exploitable, aucun titre ne peut être déduit de cette série.','warn'))+
+ '<p>C₂₅₀ = 0,10 × Vₑ / 50,0 avec les volumes en mL. Le volume du bécher ne remplace pas la prise.</p><p>C commerciale = 50 × 5 × C₂₅₀. Le titre vaut 100 × C commerciale × 17,0 / 970. Ces relations supposent le protocole prévu.</p>'+
+ (v>0&&near(num(s.commercial),ref[0]*5,.002)?msg('Tu as calculé C₅₀. Il reste à remonter la première dilution.','warn'):'')+
+ (v>0&&near(num(s.commercial),ref[0]*50,.015)?msg('Le facteur 5 de la seconde dilution manque dans ton calcul.','warn'):'')+
+ '<h3>Indices par compétence</h3><table><tr><th>Compétence</th><th>Trace</th></tr>'+codes.map((k,i)=>'<tr><td>'+k+'</td><td>'+traces[i]+'</td></tr>').join('')+'</table>'+
+ '<p class="small">Niveau maximal d’aide par étape sur 3 · '+steps.map((k,i)=>k+' '+s.hints[i]).join(' · ')+'</p><p class="dim small">Les explications et le geste réel restent à apprécier avec le professeur. Aucun barème officiel.</p>')+'</div></div></div>'
+}
+function time(){return String(Math.floor(S.seconds/60)).padStart(2,'0')+':'+String(S.seconds%60).padStart(2,'0')}
+function render(scroll=false){
+ if(learning)return displayLesson(scroll);
+ $('#toast').textContent='';
+ let i=S.step,mode=S.mode;
+ $('#tools').innerHTML=btn('learning','← Apprendre pas à pas')+'<select aria-label="Mode de travail" id="mode" '+(S.done?'disabled':'')+'>'+options(modes,mode)+'</select>'+btn('files','Séance ▾')+btn('new','Nouvel essai');
+ $('#mission').innerHTML=(mode===2&&!S.done?row((S.clock?'<output id="time">'+time()+'</output>'+btn('pause',S.pause?'Démarrer':'Pause','small'):'')+btn('clock',S.clock?'Masquer':'Chrono','small')):'')+'<span class="small dim">Lot '+S.lot+' · '+(S.real?'Réaliste':'Idéal')+'</span>'+btn('info','Fiche sujet','small');
+ $('nav').innerHTML=S.done?'':steps.map((t,j)=>btn('step'+j,'<b>'+(i>j?'✓':j+1)+'</b>'+t,i>j?'done':'',i===j?'aria-current="step"':'')).join('');
+ $('nav').hidden=S.done;$('nav').style.display=S.done?'none':'';
+ $('#view').innerHTML=S.done?report():[protocol,dilution,S.run?titrate:setup,graph,()=>'<div class="grid"><div class="stack">'+box('<h2>Résultats présentés</h2>'+(S.axis?chart():'')+(S.fit?equations():'')+table(false,true))+'</div>'+summary()+'</div>'][i]();
+ if(scroll)window.scrollTo(0,0);
+ if(i===2&&$('#book'))$('#book').scrollTop=$('#book').scrollHeight;
+ save()
+}
+function go(i){S.step=i;render(true)}
+function info(){modal('Fiche sujet · PC 61',
+ '<p>Vérifier le titre massique de 13 % porté sur une bouteille d’ammoniaque. La solution commerciale a déjà été diluée 50 fois.</p>'+
+ msg('<b>1 · Dilution · 20 min</b><br>Préparer S250 par dilution de S50 d’un facteur 5. Présenter le protocole avant de le réaliser.')+
+ msg('<b>2 · Titrage · 30 min</b><br>Prélever 50,0 mL de S250. Ajouter 150 mL d’eau distillée. Doser par HCl à 0,10 mol/L. Mesurer σ tous les 2 mL de 0 à 24,0 mL. Tracer σ en fonction du volume et présenter Vₑ.')+
+ msg('<b>3 · Titre · 10 min</b><br>Déterminer les concentrations de S250 et du produit commercial, puis le titre massique. Discuter l’écart à l’étiquette.')+
+ '<p>NH₃ + H₃O⁺ → NH₄⁺ + H₂O<br>M(NH₃) = 17,0 g/mol · ρ = 0,97 g/mL<br>t (%) = 100 × cₘ / (1000 × ρ), avec cₘ en g/L.</p><p class="dim small">Adaptation pédagogique du sujet ECE 2026. Solutions et résultats simulés. Pour le TP réel, respecter les consignes et les fiches de sécurité du laboratoire.</p>')}
+function newSession(mode=S.mode){modal('Nouvel essai','<p>Le nouvel essai remplacera la séance locale. Exporte-la pour conserver ton travail.</p><label>Mode<select id="choose">'+options(modes,mode)+'</select></label><label>Échantillon<select id="batch">'+options({A:'Lot A',B:'Lot B',C:'Lot C'},S.lot)+'</select></label><label>Instrument<select id="real">'+options(['Idéal · sans bruit','Réaliste · avec dispersion'],+S.real)+'</select></label>'+checkSeed()+actions(btn('json','Exporter JSON')+btn('reset','Démarrer une séance','main')))}
+function checkSeed(){return '<label class="check"><input id="same" type="checkbox">Conserver la même graine de mesure</label>'}
+function download(name,data,type){
+ let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.download='PC61_'+S.lot+'_'+name;a.href=u;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)
+}
+function csv(fr){let sep=fr?';':',',n=(v,d)=>fr?fmt(v,d):v.toFixed(d);
+ return (fr?'\uFEFF':'')+['V_mL'+sep+'sigma_mS_cm',...S.points.filter(p=>!p.why).map(p=>n(p.x,2)+sep+n(p.y,3))].join('\r\n')+'\r\n'}
+function collect(){
+ let x=num(S.vx),y=num(S.sy);
+ if(!S.probe)return toast('Aucune lecture disponible sans cellule immergée.');
+ if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>25||y<0||y>100)return toast('Saisir deux lectures numériques dans les plages des instruments.');
+ if(S.points.length>=500)return toast('Carnet plein. Exporter la séance.');
+ S.fit=false;S.call2=null;S.points.push({x,y,actual:S.v,screen:meter(S),stir:S.stir,why:''});S.vx=S.sy='';render();$('[data-k=vx]').focus({preventScroll:true})
+}
+function archive(){if(S.run||S.phase)S.history.push({...S,history:[]})}
+function restart(all){
+ let old=S;archive();S={...S,...blank(),vx:'',sy:'',step:0};
+ if(!all){for(let k of ['p','f','factor','goal','protocol','safe','rinsed','phase','vol','mid','mixed','call1','log'])S[k]=old[k];S.log=[...S.log,'Reprise du montage avec une préparation identique.'];S.step=2}
+ render(true)
+}
+function addWater(v){if(S.vol+v>+S.f+2.00001)return toast('Le col est plein. Refaire la dilution.');S.vol=round(S.vol+v);S.mixed=false;log('Eau ajoutée · '+fmt(v,2)+' mL')}
+function demo(){
+ let s=S;
+ if(!s.safe){toast('Vérifie les protections avant la démonstration.');return}
+ S.hints[1]=3;
+ let a=s.phase===0?(s.rinsed?'take':'rinse'):s.phase===1?'transfer':s.phase===2?'fill':!s.mid?'mid':s.f-s.vol>.50001?'almost':s.f-s.vol>.09?'water01':s.f>s.vol?'drop':s.f<s.vol?'redo':!s.mixed?'mix':'next';
+ let b=$('[data-act="'+a+'"]');b?.classList.add('focus');b?.focus();toast('Geste suivant · '+b?.textContent);save()
+}
+function act(a){
+ let s=S,m=$('#modal'),close=()=>m.close(),i=s.step;
+ if(a==='learning'){S.pause=true;save();learning=true;return displayLesson(true)}
+ if(a.startsWith('g-'))return guideAct(a.slice(2));
+ if(a.startsWith('step')){
+ let j=+a.slice(4);if(j===i)return;
+ if(j===0)return modal('Protocole présenté','<p class="response">'+esc(s.protocol)+'</p><p>Pipette '+s.p+' mL · Fiole '+s.f+' mL · Facteur '+esc(s.factor)+'</p>'+btn('redo','Recommencer au protocole'));
+ if(j===1&&i>1)return modal('Dilution effectuée',journal()+btn('redo','Refaire la dilution'));
+ if(j===2&&i===3)return go(2);
+ if(j===3&&i===4)return go(3);
+ if(j===2&&i===4)return go(2);
+ return toast('Utilise les commandes de l’étape en cours pour continuer.')}
+ if(a.startsWith('exclude')){let k=+a.slice(7),p=s.points[k];if(!p.why)return modal('Écarter une mesure','<label>Motif de l’exclusion<input id="why" maxlength="160"></label>'+btn('reject'+k,'Conserver avec ce motif','main'));p.why='';s.fit=false;s.call2=null;render();return}
+ if(a.startsWith('reject')){let w=$('#why').value.trim();if(!w)return $('#why').focus();s.points[+a.slice(6)].why=w;s.fit=false;s.call2=null;close();render();return}
+ if(a.startsWith('plus')){
+ let dv={plus2:2,plus1:1,plus01:.1,plus005:.05}[a];
+ if(s.v+physics(s).initial+dv>25.0001)return toast('Fin de burette. Choisis un pas plus petit ou reprends le titrage.');
+ s.v=round(s.v+dv);s.vx=s.sy='';s.fit=false;s.call2=null;log('Ajout de '+fmt(dv,2)+' mL');render();return}
+ switch(a){
+ case 'close':return close();
+ case 'info':return info();
+ case 'new':return newSession();
+ case 'reset':{let old=s.seed;S=fresh(+$('#choose').value,$('#batch').value,!!+$('#real').value);if($('#same').checked)S.seed=old;if(S.mode===2)S.pause=false;close();return render(true)}
+ case 'files':return modal('Ma séance','<p>Le JSON contient la séance et les essais archivés. Le CSV contient les mesures retenues. Sur un poste partagé, ne saisis aucune donnée personnelle.</p>'+btn('json','Exporter la séance · JSON','main')+btn('load','Reprendre un fichier JSON')+btn('csv','Exporter les mesures · CSV')+btn('erase','Effacer la séance locale','link')+'<small>'+s.history.length+' essai(s) archivé(s) · Graine '+s.seed+'</small>');
+ case 'erase':return modal('Effacer la séance ?','<p>Le carnet et ses archives locales seront supprimés.</p>'+btn('clear','Effacer et recommencer','main'));
+ case 'clear':S=fresh();close();return render(true);
+ case 'json':return download('seance.json',JSON.stringify(s,null,2),'application/json');
+ case 'load':return $('#file').click();
+ case 'csv':return modal('Mesures retenues',btn('fr','CSV français · 1,23 et point-virgule')+btn('en','CSV international · 1.23 et virgule'));
+ case 'fr':case 'en':return download(a+'.csv',csv(a==='fr'),'text/csv;charset=utf-8');
+ case 'print':return window.print();
+ case 'clock':s.clock=!s.clock;break;
+ case 'pause':s.pause=!s.pause;break;
+ case 'hint':if(s.mode===2)return;if(s.hints[i]===3)return modal('Indices','<ol>'+tips[i].map(t=>'<li>'+t+'</li>').join('')+'</ol>');s.hints[i]++;break;
+ case 'call1':if(!s.p||!s.f||!s.goal.trim()||!s.protocol.trim()||!(num(s.factor)>0&&Number.isFinite(num(s.factor))))return toast('Complète les choix, la grandeur, le facteur et le protocole.');
+ s.call1={goal:s.goal,protocol:s.protocol,p:s.p,f:s.f,factor:s.factor};log('Appel 1 · pipette de '+s.p+' mL et fiole de '+s.f+' mL.');return go(1);
+ case 'demo':return demo();
+ case 'rinse':case 'take':if(!s.safe)return toast('Sécurité · Vérifie les protections et les consignes avant de manipuler.');
+ if(a==='rinse'){s.rinsed=true;log('Pipette rincée avec S50.')}else{s.phase=1;log('Prélèvement de '+s.p+' mL avec propipette.')}break;
+ case 'transfer':s.phase=2;s.vol=+s.p;log('Transfert dans la fiole.');break;
+ case 'fill':s.phase=3;addWater(+s.f*.75-s.vol);break;
+ case 'mid':s.mid=true;log('Mélange intermédiaire.');break;
+ case 'almost':addWater(+s.f-s.vol-.3);break;
+ case 'water1':addWater(1);break;
+ case 'water01':addWater(.1);break;
+ case 'drop':addWater(.05);break;
+ case 'mix':s.mixed=true;log('Retournements à '+fmt(s.vol,2)+' mL.');break;
+ case 'next':log('Fin de dilution · '+fmt(s.vol,2)+' mL.');return go(2);
+ case 'start':if(!s.ali||!s.water||!s.titrant)return toast('Renseigne chaque récipient, y compris le volume d’eau.');
+ if(physics(s).sample>s.vol)return toast('Le volume demandé dépasse le contenu de la fiole.');
+ if(s.titrant!=='HCl')return toast('Ce réactif ne permet pas le titrage demandé. Vérifie le contenu de la burette.');
+ s.run=true;log('Prise de '+fmt(physics(s).sample,2)+' mL · eau '+s.water+' mL · HCl · '+(s.bready?'conditionnée':'non conditionnée')+' · '+(s.purge?'purgée':'non purgée')+' · départ '+fmt(physics(s).initial,2)+' mL.');return render(true);
+ case 'read':return modal('Lecture des instruments','<p>Graduation actuelle · '+fmt(physics(s).initial+s.v,2)+' mL</p><p>Conductimètre · '+(s.probe?fmt(meter(s),3)+' mS/cm':'cellule hors solution')+'</p>');
+ case 'redo':case 'restart':return modal('Reprendre la manipulation ?','<p>Les données actuelles seront conservées dans les archives de la séance JSON. Les étapes suivantes seront à refaire.</p>'+btn(a==='redo'?'again':'rerun','Confirmer la reprise','main'));
+ case 'again':case 'rerun':close();return restart(a==='again');
+ case 'graph':if(!s.points.some(p=>!p.why))return toast('Enregistre au moins une mesure.');return go(3);
+ case 'fit':s.fit=true;break;
+ case 'back':return go(i-1);
+ case 'call2':if(!s.reason.trim()||!s.axis||!s.model||s.ve&&!(num(s.ve)>0&&num(s.ve)<1000))return toast('Renseigne les axes, le modèle et une justification. Laisse Vₑ vide si indéterminé.');
+ s.call2={montage:{prise:physics(s).sample,eau:+s.water,titrant:s.titrant,agitation:s.stir,cellule:s.probe,volume:s.v},points:structuredCopy(s.points),axis:s.axis,model:s.model,bounds:[s.a,s.b,s.c,s.d],ve:s.ve,reason:s.reason,fit:s.fit};return go(4);
+ case 'finish':if(!s.comment.trim())return toast('Rédige ta conclusion ou explique pourquoi la série ne permet pas de conclure.');
+ if(s.ve&&[s.c250,s.commercial,s.titre].some(v=>!Number.isFinite(num(v))))return toast('Complète les trois résultats numériques.');
+ return modal('Remettre le compte rendu ?','<p>Le bilan et les références du lot seront révélés. La tentative sera terminée.</p>'+btn('confirm','Terminer et voir le bilan','main'));
+ case 'confirm':close();s.done=true;s.pause=true;return render(true)
+ }
+ render();let next=$('[data-act="'+a+'"]');if(next)next.focus({preventScroll:true})
+}
+function structuredCopy(s){return JSON.parse(JSON.stringify(s))}
+// Parcours de première prise en main. La session ECE possède sa propre sauvegarde.
+const GKEY='atelier.pc61.apprendre.2',units=['Comprendre','Diluer','Mesurer','Lire la courbe','Calculer'],starts=[0,2,7,12,14,19];
+function firstLesson(){return {i:0,j:0,volume:49.7,reading:12,ve:14.9,answer:null,hint:false,solved:false,count:0,entered:'',seen:[],auto:false}}
+let g=firstLesson(),learning=true,play61=0,saveOK=true;
+try{
+ let p=JSON.parse(localStorage.getItem(GKEY));
+ if(p&&Number.isInteger(p.i)&&p.i>=0&&p.i<=18&&Number.isInteger(p.j)&&p.j>=0&&p.j<=8&&Number.isInteger(p.count)&&p.count>=0&&p.count<=13&&p.volume>=49&&p.volume<=51&&typeof p.volume==='number'&&typeof p.reading==='number'&&typeof p.ve==='number'&&Array.isArray(p.seen)&&p.seen.every(Number.isInteger)&&[true,false].includes(p.solved)&&(p.answer===null||Number.isInteger(p.answer)))g={...firstLesson(),...p,auto:false};
+}catch{}
+const chapter=i=>starts.findIndex(n=>n>i)-1;
+const gb=(a,t,c='')=>btn('g-'+a,t,c),primary=(a,t)=>gb(a,t,'main next'),eq61=t=>'<div class="equation">'+t+'</div>';
+function keepGuide(){
+ try{localStorage.setItem(GKEY,JSON.stringify({...g,auto:false}));saveOK=true}catch{saveOK=false}
+ $('#save').textContent=saveOK?'Ta progression est enregistrée sur cet appareil.':'Garde cet onglet ouvert pour conserver ta progression.'
+}
+function model61(){
+ const i=g.i,j=g.j,full=i>=7,s={...fresh(1,'A',false),step:i<3?0:i<7?1:2,p:i>=3||i===2&&g.solved?'10':'',f:'50',rinsed:true,mid:true,phase:i<4?0:i===4?j===0?1:2:3,
+ vol:i<4?0:i===4?j===0?0:10:i===5?g.volume:50,mixed:i>6||i===6&&j>0,ali:full?'50':'',water:i>7||i===7&&g.solved?'150':'0',
+ collecting:i===8,titrant:i>8||i===8&&j>=1?'HCl':'',bready:true,purge:i>8||i===8&&j>=2,zero:i>8||i===8&&j>=3,
+ stir:i>9||i===9&&j>=1,probe:i>9||i===9&&j>=2,run:i>=10,v:i===11?(j===0?0:2*Math.min(12,g.count)):i>11?24:0,
+ axis:'V',model:'two',a:'4',b:'14',c:'16',d:'24',fit:i>=13};
+ let count=i>=12?13:i===11?g.count:i===10&&g.solved?1:0;
+ s.points=Array.from({length:count},(_,k)=>{let x=k*2,y=meter({...s,v:x});return {x,y,actual:x,screen:y,stir:true,why:''}});
+ return s
+}
+function scene61(svg,label,cap){
+ return '<div class="card"><div class="visual"><svg viewBox="0 0 560 310" role="img" aria-label="'+esc(label)+'">'+svg+'</svg></div><div class="legend">'+cap+'</div></div>'
+}
+function massScene(){
+ let svg=tx(280,37,'Un échantillon de 100 g',20,ink,700);
+ for(let k=0;k<100;k++)svg+=rr(50+(k%10)*22,60+Math.floor(k/10)*22,18,18,4,k<13?'#00786d':'#bed7e1',k<13?'#00594e':'#8cb3c2');
+ svg+=rr(310,88,21,21,5,teal)+tx(343,105,'Ammoniac',17,ink,650,'start')+rr(310,137,21,21,5,'#bed7e1','#8cb3c2')+tx(343,154,'Reste de la solution',16,ink,600,'start')+tx(310,223,'1 carré = 1 g',19,teal,700,'start');
+ return scene61(svg,'Cent carrés de un gramme dont treize représentent l’ammoniac.','<b>Sur le flacon, on lit « 13 % ».</b> Chaque carré représente un gramme de la solution commerciale.')
+}
+function particles(){
+ let svg=tx(280,33,'La même quantité d’ammoniac',20);
+ for(let [x,w,label] of [[45,74,'10 mL'],[194,320,'50 mL']]){
+ svg+=rr(x,72,w,152,6,'#d1ebf3','#6b9aad',2)+tx(x+w/2,251,label,18)+tx(x+w/2,277,x===45?'S50':'S250',16,teal);
+ for(let k=0;k<8;k++)svg+=oval(x+((k%2)+.5)*w/2+(x>100?(k%4<2?-35:35):0),93+Math.floor(k/2)*35,6,6,teal)}
+ svg+=path('M132 147h48m-10 -10l10 10 -10 10',teal,3)+tx(155,122,'+ eau',14);
+ return scene61(svg,'Les huit repères sont répartis dans un volume cinq fois plus grand.','Chaque point vert représente une même quantité d’ammoniac. Le dessin est schématique. Compte les points avant et après l’ajout d’eau.')
+}
+function livePlot(){
+ let out=chart(),x=70+g.reading*20;
+ if(g.i===13)out=out.replace('</svg>',path('M'+x+' 33V297','#833ea0',2.4,'none','stroke-dasharray="6 4"')+oval(x,297,6,6,'#833ea0')+'</svg>');
+ return box('<h3>Conductivité en fonction du volume versé</h3>'+out+'<div class="annotation">'+(g.i===12?'Chaque point représente une mesure. De gauche à droite, on ajoute de plus en plus d’acide.':'Les deux droites prolongent les deux portions du tracé. Le trait violet indique ta lecture.')+'</div>'+ (g.i===13?'<label>Ta lecture <output id="gout">'+fmt(g.reading)+' mL</output><input type="range" min="0" max="24" step="0.1" class="ruler" id="grange" value="'+g.reading+'" '+(g.solved?'disabled':'')+'></label>':'')+'<details><summary>Revoir les 13 mesures</summary>'+table(false)+'</details>')
+}
+// Le symbole et l’unité permettent de suivre une grandeur même sans distinguer sa couleur.
+const q61=(k,t)=>'<span class="q61 '+k+'">'+t+'</span>',
+ C61=t=>q61('c',t),V61=t=>q61('v',t),N61=t=>q61('n',t),M61=t=>q61('m',t),T61=t=>q61('t',t),
+ cS=C61('C<sub>250</sub>'),cA=C61('C<sub>A</sub>'),vS=V61('V<sub>prise</sub>'),vE=V61('V<sub>E</sub>'),
+ fraction61=(a,b)=>'<span class="frac61"><span>'+a+'</span><span>'+b+'</span></span>',
+ law61=a=>'<div class="law61">'+a+'</div>',
+ panel61=a=>'<div class="relation61">'+a+'</div>';
+function key61(mass=false){
+ let list=[[C61('C'),'concentration'],[V61('V'),'volume'],[N61('n'),'quantité de matière']];
+ if(mass)list.push([M61('m'),'masse'],[T61('t'),'titre massique']);
+ return '<div class="key61">'+list.map(([symbol,name])=>'<span>'+symbol+name+'</span>').join('')+'</div>'
+}
+function equipment61(type){
+ let art='';
+ if(type==='burette'){
+  art=rr(52,5,16,76,2,'#fff',edge,2)+rr(54,34,12,45,1,'#a4dbe6')+
+  Array.from({length:15},(_,j)=>path('M52 '+(8+j*5)+'h'+(j%5===0?10:5),ink,1.3)).join('')+
+  rr(57,80,6,16,2,'#a4dbe6',edge)+rr(42,80,37,8,3,teal)+path('M60 99q-9 10 0 11q9-1 0-11','#30899e',1,'#79c9dc')
+ }else if(type==='beaker'){
+  art=path('M14 25H106L99 34V98Q99 104 92 104H28Q21 104 21 98V34Z',edge,2,'white')+
+   rr(23,51,74,51,3,'#c7eaf0')+oval(60,51,37,3,'#9bd3e1')+rr(42,92,36,8,4,'white',edge)+
+   [0,1,2,3].map(i=>path('M21 '+(41+14*i)+'h13',edge,1.5)).join('')+tx(63,79,'NH₃',17)
+ }else if(type==='bottle'){
+  art=path('M43 14H77V30L95 42V98Q95 104 89 104H31Q25 104 25 98V42L43 30Z',edge,2,'#e1f3f5')+rr(39,5,42,18,4,teal)+rr(27,48,66,42,2,'white')+tx(60,76,'13 %',22,ink,700)
+ }else{
+  art=path('M49 10H71V44C71 60 113 99 86 104H34C7 99 49 60 49 44Z',edge,2.4,'#edf6fa')+
+  path('M52 34H68V44C68 61 108 98 85 101H35C12 98 52 61 52 44Z','none',0,'#b5e3eb')+rr(46,4,28,12,3,teal)+path('M46 34H74','#be5324',3)+tx(60,88,type,18)
+ }
+ return '<svg viewBox="0 0 120 114" aria-hidden="true">'+art+'</svg>'
+}
+function equality61(){
+ return panel61('<b>À l’équivalence</b>'+law61(N61('n₀(NH₃)')+' = '+N61('n<sub>versé</sub>(H₃O⁺)'))+
+ '<small>On remplace chaque quantité par '+N61('n')+' = '+C61('C')+' × '+V61('V')+'.</small>'+
+ law61(cS+' × '+vS+' = '+cA+' × '+vE))
+}
+function eqBoard61(){
+ const v=g.ve,i=g.i;
+ return box('<div class="eyebrow">Du montage à la formule</div><h2>Une réaction un pour un</h2>'+key61()+
+ '<div class="sides61"><div class="apparatus61"><b>Dans le bécher</b>'+equipment61('beaker')+
+ '<small>Ammoniac au départ</small>'+V61('V<sub>prise</sub> = 50,0 mL')+C61('C<sub>250</sub> = '+(i===15&&g.solved?fmt(calc(v)[0],4)+' mol/L':'?'))+'</div>'+
+ '<div class="apparatus61"><b>Depuis la burette</b>'+equipment61('burette')+
+ '<small>Acide ajouté au total</small>'+V61('V<sub>E</sub> = '+fmt(v)+' mL')+C61('C<sub>A</sub> = 0,10 mol/L')+'</div></div>'+
+ (i===14?panel61(law61('NH₃ + H₃O⁺ → NH₄⁺ + H₂O')+'<small>1 mol de NH₃ réagit avec 1 mol de H₃O⁺.</small>'):equality61())+
+ (i===14?'<small>'+(g.fromGraph?'Le volume vient de ta lecture du graphique.':'Exemple guidé avec une lecture de 14,9 mL.')+' Une millimole (mmol) vaut un millième de mole.</small>':
+ msg('Les '+V61('150 mL')+' d’eau diluent le mélange. La quantité d’ammoniac reste la même, soit '+N61(fmt(v*.1,2)+' mmol')+'.')))
+}
+function isolate61(v,d=1){
+ return panel61(law61(cS+' = '+fraction61(cA+' × '+vE,vS))+
+ law61(cS+' = '+fraction61(C61('0,10 mol/L')+' × '+V61(fmt(v,d)+' mL'),V61('50,0 mL')))+
+ law61(cS+' = '+C61(fmt(calc(v)[0],d+3)+' mol/L'))+
+ '<small>Les deux volumes sont en mL. Leur rapport est sans unité.</small>')
+}
+function dilutionBoard61(){
+ const [c,cc]=calc(g.ve),prep=!!g.prep;
+ const jar=(type,label,caption,value)=>'<div class="vessel61">'+equipment61(type)+'<div><b>'+label+'</b><small>'+caption+'</small></div>'+C61(value)+'</div>',
+ link=(factor,description)=>'<div class="transition61"><svg viewBox="0 0 18 34" aria-hidden="true">'+path('M9 2V30M2 23L9 31L16 23',teal,2.5)+'</svg><strong>'+factor+'</strong><span>'+description+'</span></div>';
+ const start=jar('bottle','Flacon','Solution commerciale',g.solved?fmt(cc,2)+' mol/L':'? mol/L'),
+ mid=jar('S50','S50','Préparée au laboratoire',fmt(5*c,3)+' mol/L'),
+ end=jar('S250','S250','Solution que tu as titrée',fmt(c,4)+' mol/L');
+ return box('<div class="eyebrow">Les trois solutions</div><h2>'+(prep?'Comment les solutions ont été préparées':'Retrouver la concentration du flacon')+'</h2>'+
+ '<div class="direction61" role="group" aria-label="Sens de lecture">'+btn('g-inverse','Retrouver le flacon','','aria-pressed="'+(!prep)+'"')+btn('g-prepare','Voir la préparation','','aria-pressed="'+prep+'"')+'</div>'+
+ '<div class="flow61">'+(prep?start+link('÷ 50','Le laboratoire dilue le produit 50 fois.')+mid+link('÷ 5','Tu complètes 10 mL de S50 à 50 mL.')+end:
+ end+link('× 5','S50 est 5 fois plus concentrée que S250.')+mid+link('× 50','Le produit est 50 fois plus concentré que S50.')+start)+'</div>'+
+ '<small>'+(prep?'À chaque dilution, on ajoute de l’eau. La concentration diminue.':'Lis de haut en bas. Tu calcules les concentrations d’origine, sans refaire de manipulation.')+'</small>')
+}
+function calcBoard(){
+ const v=g.ve,[c,cc,t]=calc(v),i=g.i;
+ if(i===14||i===15)return eqBoard61();
+ if(i===16)return dilutionBoard61();
+ let data=[['Volume à l’équivalence',V61(fmt(v)+' mL')],['Ammoniac dans la prise',N61(fmt(.1*v,2)+' mmol')],['Concentration de S250',C61(fmt(c,4)+' mol/L')],['Concentration commerciale',C61(fmt(cc,2)+' mol/L')],['Masse d’un litre de solution',M61('970 g')],['Masse d’ammoniac par litre',M61(fmt(cc*17,2)+' g')]];
+ if(i===18||g.solved)data.push(['Titre massique',T61(fmt(t,2)+' %')]);
+ return box('<div class="eyebrow">Mon carnet de calcul</div><h2>Du volume au pourcentage</h2>'+key61(true)+'<div>'+data.map(([k,a])=>'<div class="mathrow"><span>'+k+'</span><b>'+a+'</b></div>').join('')+'</div>'+msg('Le pourcentage indique la masse d’ammoniac pour 100 g de solution.'))
+}
+function exercise61(){
+ let i=g.i,j=g.j,v=g.ve,[c,cc,t]=calc(v),S0=meter({...S,v:0}),hint='',body='',bottom='',visual='',heading='',finished=g.solved;
+ const next=(label='Continuer →')=>primary('next',label);
+ function quiz(prompt,answers,correct,ok,errors,tip){
+  hint=tip;body+='<p><b>'+prompt+'</b></p><div class="stack answers">'+answers.map((a,k)=>gb('pick'+k,'<span>'+String.fromCharCode(65+k)+'</span>'+a,'pick '+(g.answer===k?(k===correct?'focus':'retry'):''))).join('')+'</div>';
+  if(g.answer!==null)body+=g.answer===correct?'<div class="right"><b>Oui. </b>'+ok+'</div>':msg(errors[g.answer]||'Essaie une autre réponse.','warn');
+  if(finished)bottom=next()
+ }
+ function gesture(k,reason,doIt,tip){
+  heading=k;body=reason;hint=tip;bottom=primary('gesture',doIt)
+ }
+ function input61(label,unit,target,tol,tip,explain,mistake){
+  hint=tip;
+  body+='<form id="learnform" class="stack"><label><span style="font-size:16px">'+label+'</span><div class="labrow"><input id="gfield" inputmode="decimal" autocomplete="off" placeholder="Ta valeur" value="'+esc(g.entered)+'" '+(finished?'readonly':'')+'><span>'+unit+'</span></div></label>'+(!finished?'<button class="main">Vérifier mon essai</button>':'')+'</form>';
+  if(finished){body+='<div class="right">'+explain+'</div>';bottom=next()}
+  else if(g.answer!==null)body+=msg(mistake,'warn');
+  if(!finished)body+=gb('show','Voir un exemple résolu','link');
+  return {target,tol}
+ }
+ let numeric=null,correct=null;
+ if(i===0){
+  visual=massScene();heading='Que veut dire « 13 % » ?';
+  body='On va vérifier l’étiquette d’un produit ménager. Tu peux te tromper, recommencer ou demander une explication à tout moment.';
+  correct=1;quiz('Dans 100 g de solution, que cherche-t-on à retrouver ?',['13 mL d’ammoniac','13 g d’ammoniac','13 g d’eau'],correct,'C’est un pourcentage en masse. Pour le vérifier, on va mesurer combien d’ammoniac se trouve dans une petite prise.',['Le mL mesure un volume. Ici chaque carré représente une masse en grammes.','','Les carrés foncés représentent l’ammoniac. Le reste de la solution est surtout de l’eau.'],'Regarde la légende puis compte les carrés foncés. La première ligne en contient dix.');
+ }else if(i===1){
+  visual=particles();heading='Pourquoi ajouter de l’eau ?';
+  body='Le produit du flacon est trop concentré pour notre matériel. Le laboratoire l’a déjà dilué 50 fois. Cette solution s’appelle <b>S50</b>. On veut la diluer encore 5 fois.';
+  correct=0;quiz('Que devient l’ammoniac si on ajoute seulement de l’eau ?',['La même quantité se répartit dans plus d’eau.','Une partie disparaît.','Il y en a cinq fois plus.'],0,'La quantité reste la même dans la fiole. Le volume est multiplié par 5, donc la concentration est divisée par 5. On obtient S250 car 50 × 5 = 250.',['','Retrouve les huit points verts dans la deuxième image. Aucun n’a disparu.','On a ajouté de l’eau. Aucun nouveau point vert n’est apparu.'],'La concentration décrit la quantité présente dans un volume donné. Compare le nombre de points dans un même petit espace.');
+ }else if(i===2){
+  visual=stage();heading='Choisis ta pipette';
+  body='La <b>pipette</b> prélève un volume précis. La <b>fiole</b> sert à obtenir le volume final, ici 50 mL. Il doit être cinq fois plus grand que le prélèvement.';
+  correct=1;quiz('Quel volume de S50 faut-il prélever ?',['5 mL','10 mL','25 mL'],1,'10 × 5 = 50. Tu complèteras avec de l’eau jusqu’au trait de 50 mL, solution prélevée comprise.',['Avec 5 mL, on diluerait 50 ÷ 5 = 10 fois. Essaie une pipette plus grande.','','25 mL, c’est déjà la moitié de la fiole. On ne diluerait que deux fois.'],'Imagine cinq parts égales dans 50 mL. Calcule 50 ÷ 5.');
+ }else if(i===3){
+  visual=stage();
+  if(j===0)gesture('Avant de toucher aux solutions','Au laboratoire, mets ta blouse et tes lunettes. Lis les consignes du poste. La partie verte de la pipette est une <b>propipette</b>. Elle aspire le liquide à ta place.','J’ai vérifié mes protections','Ne pipette jamais à la bouche. On travaille ici avec la solution diluée préparée par le laboratoire.');
+  if(j===1)gesture('Prépare la pipette','S’il reste de l’eau dans la pipette, elle diluera le prélèvement. Rince la pipette avec un peu de S50 puis recueille le rinçage selon les consignes du laboratoire.','Rincer la pipette avec S50','Cette opération s’appelle le conditionnement. Elle évite que l’eau résiduelle modifie la concentration.');
+  if(j===2){heading='Prélève 10,0 mL';body='La pipette est prête. Utilise la propipette pour aspirer S50, puis règle le bas de la surface courbe du liquide au trait rouge, les yeux à sa hauteur.';bottom=next('Prélever 10,0 mL de S50 →');hint='Le trait est une marque de volume. Lire à hauteur des yeux évite un décalage apparent.'}
+ }else if(i===4){
+  visual=stage();
+  if(!j)gesture('Verse dans la fiole','La pipette contient les 10,0 mL de S50. Pose sa pointe contre la paroi de la fiole et laisse le liquide s’écouler.','Transférer les 10,0 mL','Avec la pipette jaugée à un trait utilisée ici, laisse la dernière goutte dans la pointe. Le volume délivré en tient compte.');
+  else{heading='Ajoute l’eau en deux temps';body='Les 10,0 mL de S50 sont maintenant dans la fiole. Ajoute de l’eau distillée aux trois quarts, agite doucement, puis approche du trait. Tu finiras goutte à goutte.';hint='Le volume final comprend déjà les 10,0 mL. Si tu ajoutes 50 mL d’eau, tu dépasseras le trait.';bottom=next('Ajouter l’eau et approcher du trait →')}
+ }else if(i===5){
+  visual=stage();heading='À toi de régler le niveau';hint='Le creux de la surface s’appelle le ménisque. Il doit toucher le trait rouge. Une petite goutte ajoute ici 0,05 mL.';
+  body='Regarde la loupe. Ajoute de l’eau pour placer <b>le bas du ménisque</b> sur le trait rouge.'+eq61('Volume simulé · <strong>'+fmt(g.volume,2)+' mL</strong>');
+  if(g.volume<50)bottom=row(gb('drop','+ 1 goutte','main')+gb('big','+ 0,20 mL',''));
+  else if(g.volume>50){body+=msg('Tu as dépassé le trait. Retirer du liquide emporterait aussi de l’ammoniac. En TP, il faut refaire la dilution. Ici, tu peux rejouer la fin du geste.','warn');bottom=primary('retry','Réessayer le réglage')}
+  else{body+=msg('Le creux touche le trait. Le volume final est de 50,0 mL.');bottom=next('Passer au mélange →')}
+ }else if(i===6){
+  visual=stage();heading='Pourquoi retourner la fiole ?';hint='La dernière eau ajoutée reste d’abord en haut. Un prélèvement doit représenter le mélange entier.';
+  if(!j){body='Le liquide peut encore être plus dilué en haut qu’en bas. Ferme la fiole, maintiens le bouchon et retourne-la plusieurs fois.';bottom=primary('gesture','Boucher et retourner la fiole')}
+  else{body=msg('La solution est homogène. Chaque millilitre contient maintenant la même quantité d’ammoniac.')+'Tu as préparé <b>50,0 mL de S250</b>. On va mesurer la quantité d’ammoniac qu’ils contiennent.';bottom=next('Découvrir le titrage →')}
+ }
+ else if(i===7){
+  visual=stage(true);heading='Encore de l’eau, pourquoi ?';
+  body='On a versé les 50,0 mL de S250 dans le bécher. On va ajouter de l’acide petit à petit pour le faire réagir avec l’ammoniac. C’est un <b>titrage</b>.';
+  correct=2;quiz('Si on ajoute 150 mL d’eau avant le titrage, faudra-t-il plus d’acide pour faire réagir tout l’ammoniac ?',['Oui, le volume augmente.','Il en faudra moins.','Il en faudra autant.'],2,'Observe le niveau dans le bécher. Les 200 mL contiennent toujours l’ammoniac des 50 mL prélevés. Avec plus d’eau au départ, les petits ajouts d’acide modifient moins le volume en proportion.',['Le volume augmente, mais l’eau n’apporte pas d’ammoniac supplémentaire.','La concentration baisse, mais aucune molécule d’ammoniac n’a été retirée.',''],'Pense aux points verts. Pour les faire tous réagir, c’est leur nombre qui compte.');
+ }else if(i===8){
+  visual=stage(true);
+  if(!j)gesture('D’où vient l’acide ?','Le long tube gradué au-dessus du bécher est une <b>burette</b>. Son robinet permet de doser l’ajout d’acide et ses graduations indiquent le volume versé.','Rincer puis remplir avec l’acide','Un reste d’eau dans la burette diluerait l’acide. On rince donc avec la solution qui va y être placée, ici de l’acide chlorhydrique à 0,10 mol/L.');
+  if(j===1)gesture('Chasse la bulle d’air','Regarde la pointe sous le robinet. Une bulle occupe une partie du tube. Ouvre brièvement le robinet au-dessus d’un récipient de récupération, à l’écart du bécher de dosage.','Purger la pointe dans le récipient de récupération','Sans purge, une partie du premier volume lu remplirait la pointe au lieu de tomber dans le bécher.');
+  if(j===2)gesture('Choisis un départ facile à lire','La pointe est pleine. Ajoute un peu d’acide au-dessus du zéro, puis laisse couler dans le récipient de récupération jusqu’à ce que le bas du ménisque atteigne le zéro.','Régler le zéro','La graduation augmente vers le bas. Si tu pars de zéro, tu lis directement le volume versé.');
+  if(j===3){heading='La burette est prête';body=msg('L’acide est dans la burette. L’ammoniac à doser est dans le bécher. Aucune goutte d’acide n’a encore été ajoutée au mélange.');bottom=next('Placer le bécher et mesurer →');hint='En laboratoire, retire l’entonnoir avant le réglage final pour éviter une goutte tardive.'}
+ }else if(i===9){
+  visual=stage(true);
+  if(!j)gesture('Mélange en continu','Le petit barreau blanc au fond du bécher est aimanté. L’agitateur le fait tourner pour répartir chaque goutte d’acide.','Mettre en marche l’agitateur','Choisis une agitation douce pour mélanger sans projeter de liquide.');
+  if(j===1)gesture('Comment suivre la réaction ?','Les ions sont des particules chargées qui permettent au courant de circuler. Le <b>conductimètre</b> mesure la facilité avec laquelle le courant passe dans la solution.','Immerger la sonde','La sonde est déjà étalonnée. Sa zone de mesure doit être dans le liquide, loin du barreau aimanté.');
+  if(j===2){heading='Observe le premier nombre';body='La valeur affichée est la <b>conductivité</b>. On la note σ, prononcé « sigma ». Son unité ici est le millisiemens par centimètre (mS/cm).'+msg('L’acide va changer la nature et le nombre des ions. On pourra suivre la réaction grâce à ce nombre.');bottom=next('Faire ma première lecture →');hint='La conductivité est déjà un peu supérieure à zéro. L’ammoniac réagit partiellement avec l’eau et forme quelques ions.'}
+ }else if(i===10){
+  visual=stage(true);heading='Relève la première mesure';body='On n’a encore versé aucun acide. Le volume versé est donc <b>0,0 mL</b>. Lis le nombre sur l’écran vert du conductimètre.';
+  numeric=input61('Quelle conductivité lis-tu ?','mS/cm',S0,.00049,'La burette donne le volume. Lis les trois chiffres après la virgule sur l’appareil en bas à droite.','À 0,0 mL, σ = '+fmt(S0,3)+' mS/cm. Ce premier point servira de repère pour les suivants.','Regarde l’écran vert et recopie le nombre, sans unité. Tu peux utiliser une virgule ou un point.');
+ }else if(i===11){
+  visual=stage(true);heading='Observe ce qui change';hint='Après chaque ajout, attends que la mesure se stabilise. Ici, cette attente est simulée instantanément.';
+  let n=g.count;
+  body=(n===1?'Tu viens de verser <b>2,0 mL</b> d’acide. Compare la nouvelle valeur à celle de départ.':n===13?'Les 13 mesures sont prêtes. Observe la différence entre les premiers et les derniers ajouts.':'À chaque ajout de 2,0 mL, relève la nouvelle conductivité. Le carnet garde tes mesures.')+
+  '<div class="spread"><b>Carnet · '+n+' / 13</b><span class="annotation">Pas de 2,0 mL</span></div><div class="notebook"><table><thead><tr><th>Acide versé (mL)</th><th>σ (mS/cm)</th></tr></thead><tbody>'+S.points.map(p=>'<tr><td>'+fmt(p.x)+'</td><td>'+fmt(p.y,3)+'</td></tr>').join('')+'</tbody></table></div>';
+  if(!g.j){
+   body='La première mesure est dans ton carnet. Ouvre le robinet pour verser 2,0 mL d’acide, puis regarde la nouvelle valeur sur le conductimètre.'+eq61('Départ · 0,0 mL et '+fmt(S0,3)+' mS/cm');
+   bottom=primary('gesture','Verser 2,0 mL d’acide')
+  }else if(n<13){
+   body+=eq61('À '+fmt(S.v)+' mL · <strong>'+fmt(meter(S),3)+' mS/cm</strong>');
+   bottom=g.auto?primary('stop','Mettre en pause'):primary('record',n===12?'Noter la dernière mesure':'Noter et verser 2 mL de plus')+(n>=2?gb('auto','Compléter automatiquement la série','link'):'')
+  }else bottom=next('Afficher les points →')
+ }else if(i===12){
+  visual=livePlot();heading='Où la courbe change-t-elle ?';
+  body='En bas, lis le volume d’acide ajouté. Sur le côté, lis la conductivité. Regarde de combien les points montent pour chaque ajout de 2 mL.';
+  correct=1;quiz('Vers la fin, les points montent…',['moins vite.','plus vite.','toujours au même rythme.'],1,'Au début, l’acide transforme NH₃ en ions ammonium NH₄⁺. Une fois tout l’ammoniac consommé, les ions H₃O⁺ ajoutés restent en excès. Très mobiles, ils font monter la conductivité plus vite.',['Compare la montée entre 6 et 8 mL à celle entre 20 et 22 mL.','','Les ajouts sont égaux, mais les écarts verticaux grandissent en fin de courbe.'],'Imagine un escalier. Les marches ont la même largeur. Compare leur hauteur au début et à la fin.');
+ }else if(i===13){
+  visual='<div id="gplot">'+livePlot()+'</div>';heading='Repère l’équivalence';hint='Les mesures vont de 2 en 2 mL. Le croisement peut se trouver entre deux points. Descends verticalement du point doré vers l’axe du bas.';
+  body='L’<b>équivalence</b> est le moment où l’on a ajouté juste assez d’acide pour faire réagir tout l’ammoniac. Les deux droites se croisent près de ce volume.'+
+  '<p>Déplace le curseur violet sous le point doré. Tu peux aussi utiliser les flèches du clavier.</p>';
+  if(g.solved){body+=msg('Ta lecture est de <b>'+fmt(g.ve)+' mL</b>. Le calcul du croisement donne environ '+fmt(fit(S).x,2)+' mL. On gardera ta lecture pour la suite.');bottom=next('Comprendre le calcul →')}
+  else{if(g.answer!==null)body+=msg('Le trait est trop à '+(g.reading<fit(S).x?'gauche. Augmente':'droite. Diminue')+' le volume pour te rapprocher du croisement.','warn');
+  bottom=primary('verify','Vérifier ma lecture')+gb('show','Me montrer le croisement','link')}
+ }else if(i===14){
+  visual=calcBoard();heading='Combien d’ammoniac a réagi ?';
+  body='À l’équivalence, tu as versé juste assez d’acide pour faire réagir tout l’ammoniac. Chaque ion H₃O⁺ réagit avec une molécule NH₃. En comptant les ions versés, tu retrouves donc la quantité d’ammoniac présente au départ.'+
+  panel61(law61(N61('n<sub>versé</sub>(H₃O⁺)')+' = '+cA+' × '+vE))+
+  '<p>Chaque millilitre d’acide apporte '+N61('0,10 mmol')+' de H₃O⁺. Multiplie par le nombre de millilitres versés.</p>';
+  numeric=input61(C61('0,10')+' × '+V61(fmt(v))+' = ?','mmol',.1*v,.00051,'Multiplier par 0,10 revient à diviser par dix.','Tu as versé '+N61(fmt(.1*v,2)+' mmol')+' de H₃O⁺. Il y avait donc '+N61(fmt(.1*v,2)+' mmol')+' de NH₃ dans les '+V61('50,0 mL')+' de S250.','Déplace la virgule du volume d’un rang vers la gauche. Exprime le résultat en mmol.');
+ }else if(i===15){
+  visual=calcBoard();heading='Retrouve la concentration de S250';
+  body='Tu as trouvé la quantité d’ammoniac grâce à l’acide versé. Pour obtenir '+cS+', divise cette quantité par le volume de la solution dont tu cherches la concentration.'+
+  panel61(law61(cS+' = '+fraction61(cA+' × '+vE,vS))+'<small>On divise les deux côtés de l’égalité par '+vS+'.</small>');
+  correct=0;quiz('Quel volume représente '+vS+' ?',['50,0 mL de S250','200 mL de mélange','Le volume d’acide versé'],0,'Tu as prélevé 50,0 mL de S250 avant d’ajouter l’eau.'+isolate61(v),['','Les 200 mL comprennent l’eau ajoutée. Quelle quantité de solution avais-tu dans la fiole avant de la verser dans le bécher ?','Le volume d’acide est déjà au numérateur. Regarde le côté du bécher pour retrouver le volume de S250.'],'Vérifie à quoi correspond chaque côté de l’égalité. À gauche, tu cherches la concentration dans la fiole. À droite, tu connais le volume lu sur la burette.');
+ }else if(i===16){
+  visual=calcBoard();heading='Remonte au flacon';
+  body='Tu connais la concentration de S250. D’où venait cette solution ? Tu l’as préparée avec S50, qui était <b>5 fois plus concentrée</b>.'+
+  panel61('<b>1 · Retrouver S50</b>'+law61(C61(fmt(c,4))+' × 5 = '+C61(fmt(c*5,3)+' mol/L')))+
+  '<p><b>2 · Retrouver le produit commercial</b></p><p>Le laboratoire a dilué le produit 50 fois pour préparer S50. Dans un même volume, le flacon contenait donc 50 fois plus d’ammoniac que S50.</p>';
+  numeric=input61(C61(fmt(c*5,3))+' × 50 = ?','mol/L',cc,.0051,'La première multiplication par 5 est déjà faite. Pour multiplier la concentration de S50 par 50, multiplie-la par 100 puis divise par 2.',C61(fmt(c*5,3)+' mol/L')+' × 50 = '+C61(fmt(cc,2)+' mol/L')+'.<br>Au total, le flacon est 5 × 50 = <b>250 fois plus concentré</b> que S250.',near(num(g.entered),c*5,.0001)?'C’est la concentration de S50. Il reste à multiplier cette valeur par 50.':'Le flacon est plus concentré que S50. Pars de '+fmt(c*5,3)+' et multiplie par 50.');
+ }else if(i===17){
+  visual=calcBoard();heading='Passe des moles aux grammes';body='Dans un litre de produit, il y a '+N61(fmt(cc,2)+' mol')+' d’ammoniac. Une mole pèse 17,0 g. Le produit pèse 0,97 g par mL.'+
+  eq61('Ammoniac · '+N61(fmt(cc,2))+' × 17,0 ≈ '+M61(fmt(cc*17,2)+' g')+'<br>Solution · 0,97 × '+V61('1 000')+' = '+M61('970 g'))+
+  '<p>Pour obtenir la part d’ammoniac dans 100 g, divise sa masse par la masse totale et multiplie par 100.</p>';
+  numeric=input61(M61(fmt(cc*17,2))+' ÷ '+M61('970')+' × 100 = ?','%',t,.055,'Garde les masses en grammes et arrondis le résultat à un ou deux chiffres après la virgule.','Le titre massique est d’environ '+T61(fmt(t,2)+' %')+'. Cela représente '+M61(fmt(t,2)+' g')+' d’ammoniac pour 100 g de solution.','Vérifie l’ordre de la division. Le nombre de grammes d’ammoniac doit être au numérateur.');
+ }else{
+  visual=calcBoard();heading='Que peux-tu dire de l’étiquette ?';
+  body=eq61('Mon calcul · '+T61(fmt(t,2)+' %')+'<br>Étiquette · 13 %')+'L’écart absolu est d’environ '+fmt(Math.abs(t-13),2)+' point de pourcentage. Une autre lecture du croisement donnerait une valeur légèrement différente.';
+  correct=1;quiz('Quelle conclusion est prudente ?',['La valeur est exactement 13 %.','Le résultat est proche de 13 %. Je referais la mesure pour vérifier.'],1,'Tu as relié une lecture sur la burette à une indication sur le flacon. Au laboratoire, refais un titrage sur une nouvelle prise et compare les deux résultats.',['Les mesures et la lecture du graphique ont une précision limitée. Peux-tu garantir une égalité exacte ?',''],'Pense à l’écart entre ta lecture du croisement et celle obtenue par calcul.');
+  if(g.solved)bottom=primary('again','Reprendre depuis le début')+gb('exam','Essayer le parcours autonome','link')
+ }
+ return {visual,heading,body,bottom,hint,numeric,correct}
+}
+function guideContext(fn){
+ const prev=S;try{S=model61();return fn()}finally{S=prev}
+}
+function displayLesson(jump=false){
+ const u=chapter(g.i),len=starts[u+1]-starts[u],order=g.i-starts[u]+1,lesson=guideContext(exercise61);
+ document.body.classList.add('learn');
+ $('#toast').textContent='';
+ $('#tools').innerHTML=gb('words','Lexique')+gb('exam','Parcours autonome →');
+ $('#mission').innerHTML='<div class="gintro"><span>Apprendre pas à pas</span><small>Sans note ni chrono</small></div>';
+ $('nav').style.display='';$('nav').hidden=false;
+ $('nav').innerHTML=units.map((label,k)=>btn('g-unit'+k,'<b>'+(k+1)+'</b>'+label,'',k===u?'aria-current="step"':'')).join('');
+ $('#view').innerHTML='<div class="grid"><div class="stack aside">'+lesson.visual+'</div>'+
+ box('<div class="sectionLabel"><b>'+units[u]+'</b><span>'+order+' sur '+len+'</span></div><div class="progress"><div style="width:'+order/len*100+'%"></div></div>'+
+ '<h2 tabindex="-1">'+lesson.heading +'</h2><div class="explain61">'+lesson.body+'</div>'+(g.hint?msg(lesson.hint,'hint'):'')+lesson.bottom+
+ '<div class="spread gfoot">'+(g.i||g.j?gb('back','← Revenir','link'):'<small>À ton rythme</small>')+gb('help',g.hint?'Masquer l’aide':'Besoin d’aide ?','badge mini')+'</div>','task')+'</div>'+
+ '<div class="spread" style="margin-top:16px"><span class="annotation">Choisis une étape pour la rejouer avec le matériel déjà prêt.</span>'+gb('math','Revoir les calculs avec un autre volume','link small')+'</div>';
+ if($('.notebook'))$('.notebook').scrollTop=$('.notebook').scrollHeight;
+ if(g.i===6&&g.j===1&&!g.hint){let flaskGroup=$('#bulb')?.parentElement;if(flaskGroup)flaskGroup.classList.add('turnflask')}
+ if(jump){$('.task h2').focus({preventScroll:true});if(window.scrollY>100)$('nav').scrollIntoView({block:'start'})}
+ keepGuide()
+}
+function gotoLesson(i){
+ clearTimeout(play61);let ve=i<=13?14.9:g.ve;
+ g={...firstLesson(),i,ve,fromGraph:i>=14&&!!g.fromGraph,reading:i===13?12:ve,count:i===11?1:i>=12?13:0};
+ displayLesson(true)
+}
+function solved61(){g.solved=true;g.hint=false;g.answer=null;displayLesson()}
+function guideCheck(show=false){
+ const lesson=guideContext(exercise61);
+ if(g.i===13){
+  let x=guideContext(()=>fit(S).x);
+  if(show)g.reading=round(Math.round(x*10)/10);
+  if(near(g.reading,x,.51)){g.ve=g.reading;g.fromGraph=true;solved61()}
+  else {g.answer=-1;displayLesson()}
+ }else if(lesson.numeric){
+  let {target,tol}=lesson.numeric;
+  if(show)g.entered=fmt(target,2);
+  if(near(num(g.entered),target,tol))solved61();
+  else{g.answer=-1;displayLesson();$('#gfield')?.focus({preventScroll:true})}
+ }
+}
+function record61(){
+ if(g.i!==11||g.count>=13)return;
+ g.count++;if(g.count===13)g.auto=false;
+ displayLesson();if(g.auto)play61=setTimeout(record61,650)
+}
+function calculator61(v){
+ if(!Number.isFinite(v)||v<=0||v>25)return msg('Entre un volume supérieur à 0 et inférieur ou égal à 25 mL.','warn');
+ let [c,cc,t]=calc(v);
+ return '<div class="stack">'+key61(true)+'<p>On titre '+V61('50,0 mL')+' de S250 par un acide à '+C61('0,10 mol/L')+'. Une mole de NH₃ réagit avec une mole de H₃O⁺.</p>'+equality61()+
+ eq61('<b>1 · Quantité initiale d’ammoniac</b><br>'+C61('0,10 mol/L')+' × '+V61(fmt(v,2)+' mL')+' = '+N61(fmt(v*.1,3)+' mmol'))+
+ '<b>2 · Concentration de S250</b>'+isolate61(v,2)+'<small>Les 150 mL d’eau ajoutés ensuite au bécher ne changent pas la quantité d’ammoniac prélevée.</small>'+
+ eq61('<b>3 · Retrouver S50 puis le flacon</b><br>S50 est 5 fois plus concentrée que S250.<br>'+C61(fmt(c,5))+' × 5 = '+C61(fmt(c*5,4)+' mol/L')+'<br><br>Le flacon est 50 fois plus concentré que S50.<br>'+C61(fmt(c*5,4))+' × 50 = '+C61(fmt(cc,3)+' mol/L'))+
+ eq61('<b>4 · Masses dans un litre</b><br>Ammoniac · '+N61(fmt(cc,3))+' × 17,0 ≈ '+M61(fmt(cc*17,2)+' g')+'<br>Solution · 0,97 × '+V61('1 000')+' = '+M61('970 g'))+
+ eq61('<b>5 · Titre massique</b><br>'+M61(fmt(cc*17,2))+' ÷ '+M61('970')+' × 100 ≈ '+T61(fmt(t,2)+' %'))+
+ '<small>Les résultats sont calculés avant arrondi. Cet exemple ne modifie pas tes mesures.</small></div>'
+}
+function guideAct(a){
+ if(a==='inverse'||a==='prepare'){
+  g.prep=a==='prepare';$('.learn .aside').innerHTML=dilutionBoard61();keepGuide();
+  $('[data-act="g-'+a+'"]').focus({preventScroll:true});return
+ }
+ if(a.startsWith('unit'))return gotoLesson(starts[+a.slice(4)]);
+ if(a.startsWith('pick')){let correct=guideContext(exercise61).correct;g.answer=+a.slice(4);g.solved=g.answer===correct;g.hint=false;displayLesson();return}
+ switch(a){
+ case 'exam':clearTimeout(play61);g.auto=false;keepGuide();learning=false;document.body.classList.remove('learn');return render(true);
+ case 'words':return modal('Les mots du laboratoire','<p><b>Solution</b> · Liquide dans lequel une substance est dissoute. Ici, l’ammoniac NH₃ est dissous dans l’eau.</p><p><b>Concentration</b> · Quantité de substance dans un volume donné, par exemple dans un litre.</p><p><b>Diluer</b> · Ajouter de l’eau pour rendre la solution moins concentrée.</p><p><b>Pipette et fiole</b> · La pipette prélève un volume précis. La fiole permet de préparer un volume final précis.</p><p><b>Ménisque</b> · Surface courbe du liquide dans un tube. Ici on lit son point le plus bas.</p><p><b>Burette</b> · Tube gradué muni d’un robinet qui permet d’ajouter un volume mesuré.</p><p><b>Titrer</b> · Trouver une quantité inconnue grâce à une réaction avec une solution de concentration connue.</p><p><b>Conductivité</b> · Capacité de la solution à laisser passer le courant grâce à ses ions.</p><p><b>Équivalence</b> · Moment où les réactifs ont été apportés dans les proportions de la réaction.</p><p><b>Titre massique</b> · Masse d’ammoniac contenue dans 100 g de solution, exprimée en pourcentage.</p>');
+ case 'math':return modal('Calcul guidé','<label>Volume à l’équivalence (mL)<input id="gcalc" inputmode="decimal" value="'+fmt(g.ve)+'"></label>'+gb('other','Exemple à 14,5 mL','small')+'<div id="gresults">'+calculator61(g.ve)+'</div>');
+ case 'other':$('#gcalc').value='14,5';$('#gresults').innerHTML=calculator61(14.5);return;
+ case 'again':return gotoLesson(0);
+ case 'gesture':g.j++;g.hint=false;break;
+ case 'next':return gotoLesson(g.i+1);
+ case 'back':if(g.i===11&&g.j)return gotoLesson(11);if(g.j){g.j--;g.hint=false;break}return gotoLesson(Math.max(0,g.i-1));
+ case 'help':g.hint=!g.hint;break;
+ case 'drop':case 'big':g.volume=round(g.volume+(a==='drop'?.05:.2));break;
+ case 'retry':g.volume=49.7;break;
+ case 'verify':return guideCheck();
+ case 'show':return guideCheck(true);
+ case 'record':return record61();
+ case 'auto':g.auto=true;return record61();
+ case 'stop':clearTimeout(play61);g.auto=false;break;
+ }
+ displayLesson()
+}
+function learnInput(t){
+ if(t.id==='gfield'){g.entered=t.value;keepGuide()}
+ if(t.id==='gcalc')$('#gresults').innerHTML=calculator61(Math.round(100*num(t.value))/100);
+ if(t.id==='grange'){
+  g.reading=+t.value;g.answer=null;$('.task .warn')?.remove();$('#gout').textContent=fmt(g.reading)+' mL';
+  let plot=$('#gplot .chart');plot.outerHTML=guideContext(()=>livePlot().match(/<svg[\s\S]*?<\/svg>/)[0]);keepGuide()
+ }
+}
+
+document.addEventListener('click',e=>{let b=e.target.closest('button[data-act]');if(b)act(b.dataset.act)});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='learnform')return guideCheck();if(e.target.id==='entry')collect()});
+document.addEventListener('input',e=>{
+ let t=e.target;if(learning)return learnInput(t);let k=t.dataset.k;if(!k)return;
+ S[k]=t.type==='checkbox'?t.checked:t.value;
+ if(['a','b','c','d','axis','model'].includes(k)&&S.fit){S.fit=false;let pos=t.selectionStart;render();let b=$('[data-k="'+k+'"]');b.focus();if(pos!==null)b.setSelectionRange(pos,pos)}
+ if(t.type==='checkbox'||t.tagName==='SELECT'){render();$('[data-k="'+k+'"]').focus({preventScroll:true})}else save()
+});
+document.addEventListener('change',async e=>{
+ let t=e.target;if(learning)return;if(t.id==='mode'){let wanted=+t.value;t.value=S.mode;if(!S.step&&!S.goal&&!S.p&&!S.protocol&&!S.f&&!S.factor){S.mode=wanted;S.pause=wanted!==2;render()}else newSession(wanted)}
+ if(t.id==='file'&&t.files[0]){try{let file=t.files[0];if(file.size>5000000)throw Error();let s=JSON.parse(await file.text());if(!valid(s))throw Error();modal('Reprendre le lot '+s.lot+' ?','<p>Cette séance remplacera le travail local.</p><button id="restore" class="main">Restaurer la séance</button>');$('#restore').onclick=()=>{S=s;$('#modal').close();render(true)}}catch{modal('Fichier illisible','Choisir une séance JSON valide de PC 61, version 1 (5 Mo maximum).')}t.value=''}
+});
+setInterval(()=>{if(!learning&&S.mode===2&&!S.pause&&!S.done&&S.seconds>0){S.seconds--;if($('#time'))$('#time').textContent=time();if(!S.seconds)toast('60 minutes écoulées. Termine ton compte rendu.');save()}},1000);
+render()
+</script></body></html>
