@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>C08 Orbite d'une planète et loi des aires</title>
+<meta name="description" content="Planète en orbite elliptique autour du Soleil : vitesse et aires balayées pendant une même durée.">
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#1c2733;--mut:#5b6b7b;--acc:#1f5fa8;--onacc:#fff;--line:#d5dce4;--grid:#e6ebf0;
+--blue:#0072B2;--bluet:#0072B2;--verm:#D55E00;--vermt:#B34E00;--green:#009E73;--greent:#007A59;--pink:#CC79A7;--pinkt:#A34C7C;--orange:#E69F00;--oranget:#8A5E00}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--card:#1d252e;--ink:#e8eef4;--mut:#9fb0c1;--acc:#6fb0f2;--onacc:#10202f;--line:#33414f;--grid:#2a3541;
+--blue:#56B4E9;--bluet:#56B4E9;--vermt:#F58B4B;--greent:#3CC79C;--pinkt:#DB93B9;--oranget:#E69F00}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);padding:12px;line-height:1.4}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}
+.sub{font-size:15px;margin:0 0 10px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 18px}
+.ctl label{display:block;font-size:14px;font-weight:bold;margin-bottom:4px}
+.ctl label span{font-weight:normal}
+.ctl input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--acc)}
+.ctl select{font:inherit;font-size:15px;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.chk{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px;font-size:14px}
+.chk label{display:flex;align-items:center;gap:8px;min-height:28px;cursor:pointer}
+.chk input{width:18px;height:18px;margin:0;accent-color:var(--acc);flex:none}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+button{font:inherit;font-size:15px;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);font-weight:bold}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7fb0ea;outline-offset:2px}
+svg{display:block;width:100%}
+svg text{font-family:Arial,Helvetica,sans-serif;font-size:13px;fill:var(--ink)}
+svg text.halo{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+svg text.mu{fill:var(--mut)}
+svg text.m,.m{font-family:"Times New Roman",Times,serif;font-style:italic}
+svg text.m{font-size:18px}.m{font-size:1.12em}
+.m sub,.m .r{font-style:normal}
+sub,sup{line-height:0;font-size:.72em}
+.vec{margin-right:4px;position:relative;display:inline-block;line-height:1}
+.vec::before{content:"";position:absolute;left:0;right:-2px;top:-.02em;border-top:1.4px solid currentColor}
+.vec::after{content:"";position:absolute;right:-3px;top:-.02em;width:4px;height:4px;border-top:1.4px solid currentColor;border-right:1.4px solid currentColor;transform:translateY(-1.2px) rotate(45deg)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px 14px;font-size:15px}
+.res div{white-space:nowrap}
+.res b{font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:8px;align-items:center}
+.leg i{display:inline-block;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.cblue{color:var(--bluet)}.cverm{color:var(--vermt)}.cgreen{color:var(--greent)}.cpink{color:var(--pinkt)}.corange{color:var(--oranget)}
+.note{font-size:13px;color:var(--mut);margin:0}
+[hidden]{display:none!important}
+</style></head><body><div class="wrap">
+<h1>Orbite d'une planète et loi des aires</h1>
+<p class="sub">Lance le mouvement et observe la vitesse <span class="m cblue"><span class="vec">v</span></span>. Balaie ensuite deux secteurs pendant la même durée, en deux endroits différents de l'orbite, et compare-les.</p>
+<div class="card ctl">
+ <div><label for="e">Excentricité de l'orbite <span class="m">e</span> <span>= <span id="eo"></span></span></label><input type="range" id="e" min="0" max="0.7" step="0.05" value="0.5"></div>
+ <div><label for="d">Durée du balayage <span>Δ<span class="m">t</span> = <span id="do"></span> jours</span></label><input type="range" id="d" min="20" max="70" step="5" value="45"></div>
+</div>
+<div class="btns">
+ <button id="play" class="pri" type="button">▶ Lancer</button>
+ <button id="sec" type="button">Balayer un secteur</button>
+ <button id="clr" type="button">Effacer les secteurs</button>
+</div>
+<div class="card"><svg id="s" role="img" aria-label="Orbite elliptique d'une planète autour du Soleil placé à l'un des foyers, avec le vecteur vitesse et les secteurs balayés"></svg>
+ <div class="chk"><label><input type="checkbox" id="fo" checked><span>Afficher les foyers, le centre O et le demi-grand axe <span class="m">a</span></span></label></div></div>
+<div class="card res" id="res"></div>
+<p class="note">Planète imaginaire en orbite autour du Soleil (S) : <span class="m">a</span> = 1,50 × 10<sup>11</sup> m et période <span class="m">T</span> = 365 jours, parcourue ici en 15 s. <span class="m">r</span> : distance au Soleil. P et A : points de l'orbite le plus proche et le plus éloigné du Soleil.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const fr=(x,d=2)=>{const s=x.toFixed(d);return (+s===0?s.replace('-',''):s).replace('-','−').replace('.',',')};
+const COL={blue:'var(--blue)',verm:'var(--verm)',green:'var(--green)',pink:'var(--pink)',orange:'var(--orange)',ink:'var(--ink)',mut:'var(--mut)'};
+const n1=x=>Math.round(x*100)/100;
+const line=(x1,y1,x2,y2,c,w=1,dash='')=>`<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const dot=(x,y,r,c,o=1)=>`<circle cx="${n1(x)}" cy="${n1(y)}" r="${r}" fill="${c}" opacity="${o}"/>`;
+const path=(pts,c,w=2,dash='',o=1)=>pts.length<2?'':`<path d="M${pts.map(p=>n1(p[0])+' '+n1(p[1])).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''} opacity="${o}"/>`;
+// Flèche de (x,y) vers (x+dx, y+dy) en pixels
+function arrow(x,y,dx,dy,c,w=3,dash='',o=1){const L=Math.hypot(dx,dy);if(L<1.5)return '';
+ const h=Math.min(w*3.2+2,L*.6),ux=dx/L,uy=dy/L,b=h*.42,ex=x+dx,ey=y+dy,bx=ex-ux*h,by=ey-uy*h;
+ return `<g opacity="${o}">${line(x,y,bx+ux,by+uy,c,w,dash)}<polygon points="${n1(ex)},${n1(ey)} ${n1(bx-uy*b)},${n1(by+ux*b)} ${n1(bx+uy*b)},${n1(by-ux*b)}" fill="${c}"/></g>`}
+const text=(x,y,s,o={})=>`<text x="${n1(x)}" y="${n1(y)}" class="${o.m?'m ':''}${o.halo===false?'':'halo'}${o.mu?' mu':''}" text-anchor="${o.a||'start'}"${o.c?` style="fill:${o.c}"`:''}>${s}</text>`;
+const sub=s=>`<tspan dy="4" style="font-size:12px;font-style:normal">${s}</tspan>`;
+// Nom d'un vecteur : lettre surmontée d'une flèche, centrée en (x,y)
+function vname(x,y,l,ind,c){const w=l==='a'||l==='v'||l==='g'?8:10;
+ return text(x-w/2,y+5,l+(ind?sub(ind):''),{m:1,c})+line(x-w/2,y-7,x+w/2+3,y-7,c,1.3)+`<path d="M${n1(x+w/2)} ${n1(y-9.5)}l3.5 2.5l-3.5 2.5" fill="none" stroke="${c}" stroke-width="1.3"/>`}
+// Nom placé au bout du vecteur, gardé dans le cadre
+function tip(x,y,dx,dy,l,ind,c,W,H){const L=Math.hypot(dx,dy)||1;
+ return vname(Math.max(12,Math.min(W-22,x+dx+dx/L*15)),Math.max(14,Math.min(H-10,y+dy+dy/L*15)),l,ind,c)}
+const setH=(id,h)=>{if($(id).innerHTML!==h)$(id).innerHTML=h};
+function view(svg,H){const W=Math.max(260,svg.clientWidth);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';return W}
+function onWidth(el,f){let w=0;new ResizeObserver(()=>{const n=el.clientWidth;if(n&&n!==w){w=n;f()}}).observe(el)}
+
+const AU=1.496e11,TJ=365.25,GM=4*Math.PI**2*AU**3/(TJ*86400)**2;let t=0,run=0,last=0,sec=[],nx=0;const SC=[['var(--green)','var(--greent)'],['var(--pink)','var(--pinkt)']];
+const e=()=>+$('e').value,D=()=>+$('d').value;
+// Position (repère centré sur O, axe y vers le haut, unité a) à la date t en jours
+function pos(t){const k=e(),M=2*Math.PI*((t/TJ)%1);let E=M+k*Math.sin(M);for(let i=0;i<30;i++)E-=(E-k*Math.sin(E)-M)/(1-k*Math.cos(E));
+ const b=Math.sqrt(1-k*k),r=1-k*Math.cos(E);return {x:-Math.cos(E),y:-b*Math.sin(E),r,vx:Math.sin(E)/r,vy:-b*Math.cos(E)/r}}
+const V0=Math.sqrt(GM/AU)/1000,speed=p=>Math.hypot(p.vx,p.vy)*V0;
+const pts=s=>{const b=Math.min(t,s.t0+D()),q=[];for(let k=0;k<=120;k++)q.push(pos(s.t0+(b-s.t0)*k/120));return q};
+function area(s){const q=pts(s),f=-e();let a=0;for(let k=1;k<q.length;k++)a+=(q[k-1].x-f)*q[k].y-(q[k].x-f)*q[k-1].y;return Math.abs(a)/2*AU*AU}
+const busy=()=>sec.some(s=>t<s.t0+D()-1e-9);
+function draw(){const k=e(),ks=1.25,W0=$('s').clientWidth||320,R=Math.min(165,(Math.max(260,W0)-74)/2),H=2*R+76,W=view($('s'),H),cx=W/2,cy=H/2,X=x=>cx+x*R,Y=y=>cy-y*R,b=Math.sqrt(1-k*k),p=pos(t),fo=$('fo').checked;let h='';
+ $('eo').textContent=fr(k);$('do').textContent=D();
+ sec.forEach(s=>{const q=pts(s),m=q[60],g=Math.abs(2*k/(1+k)-.62)<.18?.42:.62;h+=`<path d="M${n1(X(-k))} ${n1(cy)}L${q.map(z=>n1(X(z.x))+' '+n1(Y(z.y))).join('L')}Z" fill="${SC[s.k][0]}" fill-opacity=".4" stroke="${SC[s.k][0]}" stroke-width="1.6"/>`;s.m=[X(-k)+(X(m.x)-X(-k))*g,cy+(Y(m.y)-cy)*g]});
+ h+=`<ellipse cx="${cx}" cy="${cy}" rx="${n1(R)}" ry="${n1(R*b)}" fill="none" stroke="var(--mut)" stroke-width="1.8"/>`;
+ h+=line(X(-1),cy,X(1),cy,'var(--mut)',1,'5 4');
+ if(fo){h+=line(cx-4,cy,cx+4,cy,COL.ink,1.6)+line(cx,cy-4,cx,cy+4,COL.ink,1.6);if(k)h+=text(cx,cy+19,'O',{a:'middle'})+line(X(k)-4,cy,X(k)+4,cy,COL.ink,1.6)+line(X(k),cy-4,X(k),cy+4,COL.ink,1.6)+text(X(k),cy+19,'F'+sub('2'),{a:'middle'});
+  const y=cy+34;h+=arrow(cx+R/2,y,R/2,0,COL.orange,1.8)+arrow(cx+R/2,y,-R/2,0,COL.orange,1.8)+text(cx+R*.5,y+17,'a',{m:1,a:'middle',c:'var(--oranget)'})}
+ if(k)h+=dot(X(-1),cy,3,COL.ink)+dot(X(1),cy,3,COL.ink)+text(X(-1)-7,cy+5,'P',{a:'end'})+text(X(1)+7,cy+5,'A');
+ h+=dot(X(-k),cy,10,COL.orange)+text(X(-k),cy+27,'S',{a:'middle'});
+ sec.forEach(s=>{h+=text(s.m[0],s.m[1]+5,'<tspan class="m" style="font-size:16px">A</tspan>'+sub(s.k+1),{a:'middle',c:SC[s.k][1]})});
+ h+=line(X(-k),cy,X(p.x),Y(p.y),COL.mut,1.2)+arrow(X(p.x),Y(p.y),p.vx*V0*ks,-p.vy*V0*ks,COL.blue,3)+tip(X(p.x),Y(p.y),p.vx*V0*ks,-p.vy*V0*ks,'v','','var(--bluet)',W,H)+dot(X(p.x),Y(p.y),5.5,COL.blue);
+ $('s').innerHTML=h;
+ const C=(l,q,u,c='')=>`<div class="${c}">${l} = <b>${q}</b> ${u}</div>`,ar=j=>{const s=sec.find(s=>s.k===j);return s&&t>=s.t0+D()-1e-9?fr(area(s)/1e21):'?'};
+ setH('res',C('<span class="m">v</span>',fr(speed(p),1),'km·s<sup>−1</sup>','cblue')+C('<span class="m">r</span>',fr(p.r*AU/1e11),'× 10<sup>11</sup> m')+C('<span class="m">A</span><sub>1</sub>',ar(0),'× 10<sup>21</sup> m<sup>2</sup>','cgreen')+C('<span class="m">A</span><sub>2</sub>',ar(1),'× 10<sup>21</sup> m<sup>2</sup>','cpink'));
+ $('play').textContent=run?'❚❚ Pause':t?'▶ Reprendre':'▶ Lancer';$('sec').disabled=busy();$('clr').disabled=!sec.length}
+function loop(q){if(!run)return;let d=Math.max(0,Math.min(.1,(q-last)/1000))*TJ/15;last=q;const w=sec.find(s=>t<s.t0+D()-1e-9);if(w&&t+d>w.t0+D())d=w.t0+D()-t;t+=d;draw();if(run)requestAnimationFrame(loop)}
+const go=()=>{if(!run){run=1;last=performance.now();requestAnimationFrame(loop)}};
+$('play').onclick=()=>{if(run)run=0;else go();draw()};
+$('sec').onclick=()=>{sec=sec.filter(s=>s.k!==nx);sec.push({k:nx,t0:t});nx=1-nx;go();draw()};
+const clr=()=>{sec=[];nx=0;draw()};$('clr').onclick=clr;$('d').oninput=clr;$('e').oninput=clr;$('fo').oninput=draw;
+onWidth($('s'),draw);draw();
+</script>
+</body></html>

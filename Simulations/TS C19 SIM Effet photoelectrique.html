@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>C19 Effet photoélectrique</title>
+<meta name="description" content="Photons envoyés sur un métal, électrons éjectés, bilan d’énergie et énergie cinétique selon la fréquence.">
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#1c2733;--mut:#5b6b7b;--acc:#1f5fa8;--onacc:#fff;--line:#d5dce4;--grid:#e6ebf0;
+--blue:#0072B2;--bluet:#0072B2;--verm:#D55E00;--vermt:#B34E00;--green:#009E73;--greent:#007A59;--pink:#CC79A7;--pinkt:#A34C7C;--orange:#E69F00;--oranget:#8A5E00}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--card:#1d252e;--ink:#e8eef4;--mut:#9fb0c1;--acc:#6fb0f2;--onacc:#10202f;--line:#33414f;--grid:#2a3541;
+--blue:#56B4E9;--bluet:#56B4E9;--vermt:#F58B4B;--greent:#3CC79C;--pinkt:#DB93B9;--oranget:#E69F00}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);padding:12px;line-height:1.4}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}
+.sub{font-size:15px;margin:0 0 10px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 18px}
+.ctl label{display:block;font-size:14px;font-weight:bold;margin-bottom:4px}
+.ctl label span{font-weight:normal}
+.ctl input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--acc)}
+.ctl select{font:inherit;font-size:15px;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.chk{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px;font-size:14px}
+.chk label{display:flex;align-items:center;gap:8px;min-height:28px;cursor:pointer}
+.chk input{width:18px;height:18px;margin:0;accent-color:var(--acc);flex:none}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+button{font:inherit;font-size:15px;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);font-weight:bold}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7fb0ea;outline-offset:2px}
+svg{display:block;width:100%}
+svg text{font-family:Arial,Helvetica,sans-serif;font-size:13px;fill:var(--ink)}
+svg text.halo{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+svg text.mu{fill:var(--mut)}
+svg text.m,.m{font-family:"Times New Roman",Times,serif;font-style:italic}
+svg text.m{font-size:18px}.m{font-size:1.12em}
+.m sub,.m .r{font-style:normal}
+sub,sup{line-height:0;font-size:.72em}
+.vec{margin-right:4px;position:relative;display:inline-block;line-height:1}
+.vec::before{content:"";position:absolute;left:0;right:-2px;top:-.02em;border-top:1.4px solid currentColor}
+.vec::after{content:"";position:absolute;right:-3px;top:-.02em;width:4px;height:4px;border-top:1.4px solid currentColor;border-right:1.4px solid currentColor;transform:translateY(-1.2px) rotate(45deg)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px 14px;font-size:15px}
+.res div{white-space:nowrap}
+.res b{font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:8px;align-items:center}
+.leg i{display:inline-block;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.cblue{color:var(--bluet)}.cverm{color:var(--vermt)}.cgreen{color:var(--greent)}.cpink{color:var(--pinkt)}.corange{color:var(--oranget)}
+.note{font-size:13px;color:var(--mut);margin:0}
+[hidden]{display:none!important}
+.duo{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px;align-items:start}
+.duo .card{min-width:0}#s{border-radius:8px}
+@media (max-width:719px){.duo{grid-template-columns:minmax(0,1fr);gap:0}}
+</style></head><body><div class="wrap">
+<h1>Effet photoélectrique</h1>
+<p class="sub">Allume la lampe, puis fais varier la fréquence <span class="m corange">ν</span> et l'intensité de la lumière. Cherche ce qui permet d'éjecter des électrons, puis ce qui change leur énergie.</p>
+<div class="card ctl">
+ <div><label for="nu">Fréquence <span class="m corange">ν</span> <span>= <span id="nuo"></span> × 10<sup>14</sup> Hz</span></label><input type="range" id="nu" min="3" max="15" step="0.1" value="4"></div>
+ <div><label for="I">Intensité lumineuse <span>: <span id="Io"></span> %</span></label><input type="range" id="I" min="20" max="100" step="20" value="60"></div>
+ <div><label for="M">Métal</label><select id="M"><option value="2.1">Césium</option><option value="2.3">Potassium</option><option value="2.9">Calcium</option><option value="4.3">Zinc</option></select></div>
+</div>
+<div class="btns">
+ <button id="play" class="pri" type="button">Allumer la lampe</button>
+ <button id="clr" type="button">Effacer les mesures</button>
+</div>
+<div class="duo">
+ <div class="card"><svg id="s" role="img" aria-label="Photons arrivant sur une plaque de métal et électrons éventuellement éjectés"></svg>
+  <p class="note" id="dom" style="margin-top:8px"></p></div>
+ <div class="card"><svg id="g" role="img" aria-label="Énergie cinétique des électrons éjectés en fonction de la fréquence de la lumière"></svg>
+  <div class="chk"><label><input type="checkbox" id="dr"><span>Tracer la droite pour ce métal</span></label></div></div>
+</div>
+<div class="card"><svg id="b" role="img" aria-label="Bilan d'énergie : énergie du photon comparée au travail d'extraction et à l'énergie cinétique"></svg></div>
+<div class="card res" id="res"></div>
+<p class="note">1 eV = 1,6 × 10<sup>−19</sup> J. Modèle : électrons situés à la surface du métal ; dès que l'énergie suffit, chaque photon éjecte un électron. En réalité, un petit nombre de photons seulement y parvient.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const fr=(x,d=2)=>{const s=x.toFixed(d);return (+s===0?s.replace('-',''):s).replace('-','−').replace('.',',')};
+const COL={blue:'var(--blue)',verm:'var(--verm)',green:'var(--green)',pink:'var(--pink)',orange:'var(--orange)',ink:'var(--ink)',mut:'var(--mut)'};
+const n1=x=>Math.round(x*100)/100;
+const line=(x1,y1,x2,y2,c,w=1,dash='')=>`<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const dot=(x,y,r,c,o=1)=>`<circle cx="${n1(x)}" cy="${n1(y)}" r="${r}" fill="${c}" opacity="${o}"/>`;
+const path=(pts,c,w=2,dash='',o=1)=>pts.length<2?'':`<path d="M${pts.map(p=>n1(p[0])+' '+n1(p[1])).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''} opacity="${o}"/>`;
+// Flèche de (x,y) vers (x+dx, y+dy) en pixels
+function arrow(x,y,dx,dy,c,w=3,dash='',o=1){const L=Math.hypot(dx,dy);if(L<1.5)return '';
+ const h=Math.min(w*3.2+2,L*.6),ux=dx/L,uy=dy/L,b=h*.42,ex=x+dx,ey=y+dy,bx=ex-ux*h,by=ey-uy*h;
+ return `<g opacity="${o}">${line(x,y,bx+ux,by+uy,c,w,dash)}<polygon points="${n1(ex)},${n1(ey)} ${n1(bx-uy*b)},${n1(by+ux*b)} ${n1(bx+uy*b)},${n1(by-ux*b)}" fill="${c}"/></g>`}
+const text=(x,y,s,o={})=>`<text x="${n1(x)}" y="${n1(y)}" class="${o.m?'m ':''}${o.halo===false?'':'halo'}${o.mu?' mu':''}" text-anchor="${o.a||'start'}"${o.c?` style="fill:${o.c}"`:''}>${s}</text>`;
+const sub=s=>`<tspan dy="4" style="font-size:12px;font-style:normal">${s}</tspan>`;
+// Nom d'un vecteur : lettre surmontée d'une flèche, centrée en (x,y)
+function vname(x,y,l,ind,c){const w=l==='a'||l==='v'||l==='g'?8:10;
+ return text(x-w/2,y+5,l+(ind?sub(ind):''),{m:1,c})+line(x-w/2,y-7,x+w/2+3,y-7,c,1.3)+`<path d="M${n1(x+w/2)} ${n1(y-9.5)}l3.5 2.5l-3.5 2.5" fill="none" stroke="${c}" stroke-width="1.3"/>`}
+// Nom placé au bout du vecteur, gardé dans le cadre
+function tip(x,y,dx,dy,l,ind,c,W,H){const L=Math.hypot(dx,dy)||1;
+ return vname(Math.max(12,Math.min(W-22,x+dx+dx/L*15)),Math.max(14,Math.min(H-10,y+dy+dy/L*15)),l,ind,c)}
+const setH=(id,h)=>{if($(id).innerHTML!==h)$(id).innerHTML=h};
+function view(svg,H){const W=Math.max(260,svg.clientWidth);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';return W}
+function onWidth(el,f){let w=0;new ResizeObserver(()=>{const n=el.clientWidth;if(n&&n!==w){w=n;f()}}).observe(el)}
+
+// Couleur approchée d'une radiation visible, λ en nm
+function rgb(l){let r=0,g=0,b=0;if(l<440){r=(440-l)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=(510-l)/20}else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=(645-l)/65}else r=1;
+ const k=l<420?.45+.55*(l-380)/40:l>680?.6+.4*(750-l)/70:1;return [r,g,b].map(c=>Math.round(255*Math.pow(Math.max(0,c*k),1.15)))}
+const css=(c,k=1)=>`rgb(${c.map(x=>Math.round(x*k)).join(',')})`;
+const HP=6.63e-34,EV=1.6e-19,CL=3e8;let on=0,last=0,ph=[],el=[],next=0,seen={},W0=300;const HS=270,YP=222;
+const P=()=>({nu:+$('nu').value,phi:+$('M').value,I:+$('I').value/20});
+const E=nu=>HP*nu*1e14/EV,EC=()=>{const {nu,phi}=P();return E(nu)-phi};
+const dom=l=>l>800?'infrarouge':l<400?'ultraviolet':'visible';
+const pc=()=>{const l=CL/(P().nu*1e14)*1e9;return l>800?'#d99a9a':l<400?'#c3b1ff':css(rgb(Math.min(750,l)).map(x=>Math.min(255,x+40)))};
+const DX=.55,DL=Math.hypot(DX,1);
+function wave(x,y,c){let p=[];const L=34;for(let k=0;k<=24;k++){const s=k/24*(L-7),o=4*Math.sin(k/24*6*Math.PI);p.push([x-(L-s)*DX/DL+o/DL,y-(L-s)/DL-o*DX/DL])}
+ return path(p,c,1.8)+arrow(x-9*DX/DL,y-9/DL,9*DX/DL,9/DL,c,1.8)}
+function scene(){W0=view($('s'),HS);let h=`<rect width="${W0}" height="${HS}" fill="#10161d"/><rect x="${n1(W0*.08)}" y="${YP}" width="${n1(W0*.84)}" height="26" rx="3" fill="#8a97a5"/>`;
+ h+=`<text x="${n1(W0/2)}" y="${YP+18}" text-anchor="middle" style="fill:#10161d">${$('M').selectedOptions[0].text.toLowerCase()}</text>`;
+ const c=pc();for(const p of ph)h+=p.a?`<circle cx="${n1(p.x)}" cy="${YP}" r="${n1(4+p.a*22)}" fill="none" stroke="${p.c}" stroke-width="1.6" opacity="${n1(Math.max(0,1-p.a/.35))}"/>`:wave(p.x,p.y,p.c);
+ for(const e of el){const o=Math.min(1,(4-e.a)*2);h+=`<g opacity="${n1(o)}">`+arrow(e.x,e.y,e.vx*.32,e.vy*.32,'#56B4E9',2)+dot(e.x,e.y,6,'#56B4E9')+`<text x="${n1(e.x)}" y="${n1(e.y+4)}" text-anchor="middle" style="fill:#10161d;font-size:12px;font-weight:bold">−</text></g>`}
+ h+=`<path d="M6 6h46l-14 26h-32z" fill="${on?c:'#4a5866'}"/><text x="60" y="20" style="fill:#e8eef4">${on?'lampe allumée':'lampe éteinte'}</text>`;$('s').innerHTML=h}
+function graph(){const H=306,W=view($('g'),H),L=34,rr=12,y0=260,y1=30,X=x=>L+x/16*(W-L-rr),Y=e=>y0-e/5*(y0-y1),{phi}=P(),k=$('M').value;let h='';
+ for(let q=0;q<=16;q+=2)h+=line(X(q),y1,X(q),y0,'var(--grid)')+text(X(q),y0+17,q,{a:'middle',mu:1});
+ for(let q=0;q<=5;q++)h+=line(L,Y(q),W-rr,Y(q),'var(--grid)')+text(L-6,Y(q)+4,q,{a:'end',mu:1});
+ h+=arrow(L,y0,0,-(y0-10),COL.ink,1.3)+arrow(L,y0,W-L-3,0,COL.ink,1.3)+text(L+9,18,'<tspan class="m" style="font-size:16px;fill:var(--bluet)">Ec</tspan> (eV)')+text(W-rr,y0+37,'<tspan class="m" style="font-size:16px;fill:var(--oranget)">ν</tspan> (10<tspan dy="-5" style="font-size:10px">14</tspan><tspan dy="5"> Hz)</tspan>',{a:'end'});
+ if($('dr').checked){const n0=phi*EV/HP/1e14;h+=line(X(n0),Y(0),X(16),Y(Math.min(5,E(16)-phi)),COL.blue,2)}
+ for(const m of Object.keys(seen).sort(a=>a===k?1:-1))for(const v of seen[m]){const e=E(v)-m,o=m===k?1:.3;if(e>=0)h+=dot(X(v),Y(e),3.2,COL.blue,o);else if(m===k)h+=line(X(v)-3,y0-3,X(v)+3,y0+3,COL.ink,1.4)+line(X(v)-3,y0+3,X(v)+3,y0-3,COL.ink,1.4)}
+ $('g').innerHTML=h}
+function bars(){const H=104,W=view($('b'),H),{nu,phi}=P(),e=E(nu),L=8,K=(W-L-8)/6.5,ec=Math.max(0,e-phi);let h='';
+ h+=text(L,14,'Énergie du photon : <tspan class="m" style="font-size:16px">h·ν</tspan>',{c:'var(--oranget)'})+`<rect x="${L}" y="20" width="${n1(e*K)}" height="18" fill="${COL.orange}"/>`;
+ h+=text(L,62,'Travail d’extraction : <tspan class="m" style="font-size:16px">Φ</tspan>',{c:'var(--pinkt)'})+`<rect x="${L}" y="68" width="${n1(phi*K)}" height="18" fill="${COL.pink}"/>`;
+ h+=line(L+phi*K,18,L+phi*K,90,COL.ink,1.3,'4 3');
+ if(on&&ec>0)h+=`<rect x="${n1(L+phi*K)}" y="68" width="${n1(ec*K)}" height="18" fill="${COL.blue}"/>`+(ec*K>24?`<text x="${n1(L+phi*K+ec*K/2)}" y="101" text-anchor="middle" class="m" style="font-size:16px;fill:var(--bluet)">Ec</text>`:'');
+ $('b').innerHTML=h}
+function info(){const {nu,phi,I}=P(),l=CL/(nu*1e14)*1e9,ec=EC();$('nuo').textContent=fr(nu,1);$('Io').textContent=I*20;
+ $('dom').innerHTML=`Lumière de longueur d'onde <span class="m">λ</span> = ${fr(l,0)} nm (${dom(l)})`;
+ const C=(s,v,c)=>`<div class="${c}">${s} = <b>${v}</b> eV</div>`;
+ setH('res',C('<span class="m">h·ν</span>',fr(E(nu)),'corange')+C('<span class="m">Φ</span>',fr(phi),'cpink')+(on&&ec<0?'<div>aucun électron éjecté</div>':C('<span class="m">Ec</span>',on?fr(ec):'?','cblue')));
+ $('play').textContent=on?'Éteindre la lampe':'Allumer la lampe';$('clr').disabled=!Object.keys(seen).length}
+function note(){if(!on)return;const k=$('M').value;(seen[k]=seen[k]||new Set()).add(P().nu)}
+function draw(){info();graph();bars();scene()}
+function step(d){next-=d;if(on&&next<=0){next=1.5/P().I;const x=W0*(.2+.6*Math.random());ph.push({x,x0:x,y:YP,s:-190,c:pc(),e:EC(),a:0})}
+ for(const p of ph){if(p.a)p.a+=d;else{p.s+=150*d;p.x=p.x0+Math.min(0,p.s)*DX/DL;p.y=YP+Math.min(0,p.s)/DL;if(p.s>=0){p.a=.001;if(p.e>=0&&el.length<60){const v=95*Math.sqrt(p.e),q=.15+.5*Math.random();el.push({x:p.x0,y:YP-7,vx:v*Math.sin(q),vy:-v*Math.cos(q),a:0})}}}}
+ ph=ph.filter(p=>p.a<.35);for(const e of el){e.x+=e.vx*d;e.y+=e.vy*d;e.a+=d}el=el.filter(e=>e.a<4&&e.y>-10&&e.x<W0+10)}
+let live=0;function loop(n){const d=Math.min(.05,(n-last)/1000);last=n;step(d);scene();if(on||ph.length||el.length)requestAnimationFrame(loop);else live=0}
+$('play').onclick=()=>{on=on?0:1;note();next=0;draw();if(!live){live=1;last=performance.now();requestAnimationFrame(loop)}};
+$('nu').oninput=()=>{note();draw()};$('I').oninput=()=>{next=Math.min(next,.3);draw()};$('M').oninput=()=>{ph=[];el=[];note();draw()};$('dr').oninput=draw;
+$('clr').onclick=()=>{seen={};note();draw()};
+onWidth($('s'),draw);draw();
+</script>
+</body></html>

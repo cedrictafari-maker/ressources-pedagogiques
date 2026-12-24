@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>C06 Somme des forces et accélération</title>
+<meta name="description" content="Solide soumis à quatre forces réglables : résultante, accélération et mouvement sur une piste sans frottement.">
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#1c2733;--mut:#5b6b7b;--acc:#1f5fa8;--onacc:#fff;--line:#d5dce4;--grid:#e6ebf0;
+--blue:#0072B2;--bluet:#0072B2;--verm:#D55E00;--vermt:#B34E00;--green:#009E73;--greent:#007A59;--pink:#CC79A7;--pinkt:#A34C7C;--orange:#E69F00;--oranget:#8A5E00}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--card:#1d252e;--ink:#e8eef4;--mut:#9fb0c1;--acc:#6fb0f2;--onacc:#10202f;--line:#33414f;--grid:#2a3541;
+--blue:#56B4E9;--bluet:#56B4E9;--vermt:#F58B4B;--greent:#3CC79C;--pinkt:#DB93B9;--oranget:#E69F00}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);padding:12px;line-height:1.4}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}
+.sub{font-size:15px;margin:0 0 10px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 18px}
+.ctl label{display:block;font-size:14px;font-weight:bold;margin-bottom:4px}
+.ctl label span{font-weight:normal}
+.ctl input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--acc)}
+.ctl select{font:inherit;font-size:15px;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.chk{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px;font-size:14px}
+.chk label{display:flex;align-items:center;gap:8px;min-height:28px;cursor:pointer}
+.chk input{width:18px;height:18px;margin:0;accent-color:var(--acc);flex:none}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+button{font:inherit;font-size:15px;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);font-weight:bold}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7fb0ea;outline-offset:2px}
+svg{display:block;width:100%}
+svg text{font-family:Arial,Helvetica,sans-serif;font-size:13px;fill:var(--ink)}
+svg text.halo{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+svg text.mu{fill:var(--mut)}
+svg text.m,.m{font-family:"Times New Roman",Times,serif;font-style:italic}
+svg text.m{font-size:18px}.m{font-size:1.12em}
+.m sub,.m .r{font-style:normal}
+sub,sup{line-height:0;font-size:.72em}
+.vec{margin-right:4px;position:relative;display:inline-block;line-height:1}
+.vec::before{content:"";position:absolute;left:0;right:-2px;top:-.02em;border-top:1.4px solid currentColor}
+.vec::after{content:"";position:absolute;right:-3px;top:-.02em;width:4px;height:4px;border-top:1.4px solid currentColor;border-right:1.4px solid currentColor;transform:translateY(-1.2px) rotate(45deg)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px 14px;font-size:15px}
+.res div{white-space:nowrap}
+.res b{font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:8px;align-items:center}
+.leg i{display:inline-block;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.cblue{color:var(--bluet)}.cverm{color:var(--vermt)}.cgreen{color:var(--greent)}.cpink{color:var(--pinkt)}.corange{color:var(--oranget)}
+.note{font-size:13px;color:var(--mut);margin:0}
+[hidden]{display:none!important}
+</style></head><body><div class="wrap">
+<h1>Somme des forces et accélération</h1>
+<p class="sub">Fais varier les tractions et la masse, prévois le sens de <span class="m cverm"><span class="vec">a</span></span>, puis lance le mouvement et affiche la résultante pour vérifier. Observe ensuite l'effet du bouton « Équilibrer les forces ».</p>
+<div class="card ctl">
+ <div><label for="T1">Traction <span class="m corange">T</span><sub class="corange">1</sub> <span>= <span id="T1o"></span> N</span></label><input type="range" id="T1" min="0" max="12" step="0.5" value="6"></div>
+ <div><label for="al">Angle de <span class="m corange">T</span><sub class="corange">1</sub> avec l'horizontale <span><span class="m">α</span> = <span id="alo"></span>°</span></label><input type="range" id="al" min="0" max="45" step="5" value="0"></div>
+ <div><label for="T2">Traction <span class="m cgreen">T</span><sub class="cgreen">2</sub> <span>= <span id="T2o"></span> N</span></label><input type="range" id="T2" min="0" max="12" step="0.5" value="3"></div>
+ <div><label for="m">Masse <span class="m">m</span> <span>= <span id="mo"></span> kg</span></label><input type="range" id="m" min="1" max="2" step="0.1" value="1.5"></div>
+</div>
+<div class="btns">
+ <button id="play" class="pri" type="button">▶ Lancer</button>
+ <button id="eq" type="button">Équilibrer les forces</button>
+ <button id="rst" type="button">↺ Revenir au départ</button>
+</div>
+<div class="card"><svg id="s" role="img" aria-label="Solide soumis à son poids, à la réaction normale et à deux tractions, représentés par des vecteurs"></svg>
+ <div class="chk"><label><input type="checkbox" id="sr"><span>Afficher la résultante <span class="m">Σ<span class="vec">F</span></span> et l'accélération <span class="m cverm"><span class="vec">a</span></span></span></label><label><input type="checkbox" id="po"><span>Mettre les forces bout à bout</span></label></div></div>
+<div class="card"><svg id="g" role="img" aria-label="Mouvement du solide le long d'une piste graduée, avec ses positions toutes les 0,5 seconde"></svg></div>
+<div class="card res" id="res"></div>
+<p class="note">Le solide glisse sans frottement sur un coussin d'air ; <span class="m">g</span> = 9,81 N·kg<sup>−1</sup>. Les réglages agissent aussi pendant le mouvement. Un point gris marque la position toutes les 0,5 s ; sorti d'un côté, le solide revient de l'autre. Arrêt à 15 m·s<sup>−1</sup> ou après 30 s.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const fr=(x,d=2)=>{const s=x.toFixed(d);return (+s===0?s.replace('-',''):s).replace('-','−').replace('.',',')};
+const COL={blue:'var(--blue)',verm:'var(--verm)',green:'var(--green)',pink:'var(--pink)',orange:'var(--orange)',ink:'var(--ink)',mut:'var(--mut)'};
+const n1=x=>Math.round(x*100)/100;
+const line=(x1,y1,x2,y2,c,w=1,dash='')=>`<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const dot=(x,y,r,c,o=1)=>`<circle cx="${n1(x)}" cy="${n1(y)}" r="${r}" fill="${c}" opacity="${o}"/>`;
+const path=(pts,c,w=2,dash='',o=1)=>pts.length<2?'':`<path d="M${pts.map(p=>n1(p[0])+' '+n1(p[1])).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''} opacity="${o}"/>`;
+// Flèche de (x,y) vers (x+dx, y+dy) en pixels
+function arrow(x,y,dx,dy,c,w=3,dash='',o=1){const L=Math.hypot(dx,dy);if(L<1.5)return '';
+ const h=Math.min(w*3.2+2,L*.6),ux=dx/L,uy=dy/L,b=h*.42,ex=x+dx,ey=y+dy,bx=ex-ux*h,by=ey-uy*h;
+ return `<g opacity="${o}">${line(x,y,bx+ux,by+uy,c,w,dash)}<polygon points="${n1(ex)},${n1(ey)} ${n1(bx-uy*b)},${n1(by+ux*b)} ${n1(bx+uy*b)},${n1(by-ux*b)}" fill="${c}"/></g>`}
+const text=(x,y,s,o={})=>`<text x="${n1(x)}" y="${n1(y)}" class="${o.m?'m ':''}${o.halo===false?'':'halo'}${o.mu?' mu':''}" text-anchor="${o.a||'start'}"${o.c?` style="fill:${o.c}"`:''}>${s}</text>`;
+const sub=s=>`<tspan dy="4" style="font-size:12px;font-style:normal">${s}</tspan>`;
+// Nom d'un vecteur : lettre surmontée d'une flèche, centrée en (x,y)
+function vname(x,y,l,ind,c){const w=l==='a'||l==='v'||l==='g'?8:10;
+ return text(x-w/2,y+5,l+(ind?sub(ind):''),{m:1,c})+line(x-w/2,y-7,x+w/2+3,y-7,c,1.3)+`<path d="M${n1(x+w/2)} ${n1(y-9.5)}l3.5 2.5l-3.5 2.5" fill="none" stroke="${c}" stroke-width="1.3"/>`}
+// Nom placé au bout du vecteur, gardé dans le cadre
+function tip(x,y,dx,dy,l,ind,c,W,H){const L=Math.hypot(dx,dy)||1;
+ return vname(Math.max(12,Math.min(W-22,x+dx+dx/L*15)),Math.max(14,Math.min(H-10,y+dy+dy/L*15)),l,ind,c)}
+const setH=(id,h)=>{if($(id).innerHTML!==h)$(id).innerHTML=h};
+function view(svg,H){const W=Math.max(260,svg.clientWidth);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';return W}
+function onWidth(el,f){let w=0;new ResizeObserver(()=>{const n=el.clientWidth;if(n&&n!==w){w=n;f()}}).observe(el)}
+
+const G9=9.81,LP=20,K=5.4;let n=0,x=4,v=0,run=0,last=0,acc=0,marks=[],T2x=3;
+const P=()=>({m:+$('m').value,T1:+$('T1').value,al:+$('al').value*Math.PI/180,T2:T2x});
+const F=()=>{const {m,T1,al,T2}=P(),X=T1*Math.cos(al)-T2;return {P:m*G9,N:m*G9-T1*Math.sin(al),X:Math.abs(X)<1e-9?0:X}};
+const A=()=>F().X/P().m,end=()=>Math.abs(v)>=15||n>=3000;
+const sig=(x,y)=>text(x-10,y+5,'Σ',{m:1,a:'middle',c:COL.ink})+vname(x+3,y,'F','',COL.ink);
+function scene(){const H=300,W=view($('s'),H),{T1,al,T2}=P(),f=F(),po=$('po').checked,cx=po?W*.33:W/2,cy=150,h2=20,w2=W<500?25:32,c1='var(--orange)',c2='var(--green)';let h='';
+ h+=line(0,cy+h2+3,po?W*.6:W,cy+h2+3,COL.mut,2)+`<rect x="${n1(cx-w2)}" y="${cy-h2}" width="${2*w2}" height="${2*h2}" rx="4" fill="var(--grid)" stroke="var(--ink)" stroke-width="1.6"/>`;
+ const f1=[T1*Math.cos(al)*K,-T1*Math.sin(al)*K];
+ h+=arrow(cx-9,cy+h2,0,-f.N*K,COL.pink)+vname(cx-26,cy+h2-f.N*K+4,'N','','var(--pinkt)');
+ h+=arrow(cx,cy,0,f.P*K,COL.blue)+vname(cx+17,cy+f.P*K-8,'P','','var(--bluet)');
+ if(T1>0)h+=arrow(cx+w2,cy,f1[0],f1[1],c1)+tip(cx+w2,cy,f1[0],f1[1],'T','1','var(--oranget)',W,H);
+ if(T2>0)h+=arrow(cx-w2,cy,-T2*K,0,c2)+tip(cx-w2,cy,-T2*K,0,'T','2','var(--greent)',W,H);
+ h+=dot(cx,cy,3.2,COL.ink)+text(cx+5,cy-7,'G',{halo:false});
+ if($('sr').checked&&f.X)h+=arrow(cx,cy,f.X*K,0,COL.ink,2.6,'5 3')+sig(cx+Math.sign(f.X)*(w2+(f.X>0?28:12)),cy+36);
+ if(po){const ox=W*.77,oy=122;let p=[ox,oy];const add=(dx,dy,c)=>{h+=arrow(p[0],p[1],dx,dy,c,2.4);p=[p[0]+dx,p[1]+dy]};
+  add(0,f.P*K,COL.blue);if(T1>0)add(f1[0],f1[1],c1);add(0,-f.N*K,COL.pink);if(T2>0)add(-T2*K,0,c2);
+  h+=dot(ox,oy,3,COL.ink)+text(ox,22,'Somme vectorielle',{a:'middle',mu:1});
+  if($('sr').checked&&f.X)h+=arrow(ox,oy-6,f.X*K,0,COL.ink,2.6,'5 3')+sig(ox+f.X*K/2+6,oy-24)}
+ $('s').innerHTML=h}
+function track(){const H=112,W=view($('g'),H),p=14,X=q=>p+q/LP*(W-2*p),y=78,a=A();let h=line(p,y,W-p,y,COL.ink,1.6);
+ for(let q=0;q<=LP;q+=1)h+=line(X(q),y,X(q),y+(q%5?4:8),COL.ink,1.2)+(q%5?'':text(X(q),y+24,q+(q===LP?' m':''),{a:q===LP?'end':'middle',mu:1}));
+ for(const q of marks)h+=dot(X(q),y-8,3,COL.mut,.8);
+ h+=`<rect x="${n1(X(x)-13)}" y="${y-17}" width="26" height="16" rx="2" fill="var(--grid)" stroke="var(--ink)" stroke-width="1.4"/>`;
+ if(Math.abs(v)>.05)h+=arrow(X(x),y-28,v*5,0,COL.blue,2.6)+tip(X(x),y-28,v*5,0,'v','','var(--bluet)',W,H);
+ if($('sr').checked&&a)h+=arrow(X(x),y-52,a*5,0,COL.verm,2.6)+tip(X(x),y-52,a*5,0,'a','','var(--vermt)',W,H);
+ $('g').innerHTML=h}
+function draw(){const {m,T1,T2}=P(),f=F(),s=$('sr').checked;$('mo').textContent=fr(m,1);$('T1o').textContent=fr(T1,1);$('T2o').textContent=fr(T2,1);$('alo').textContent=$('al').value;scene();track();
+ const C=(l,q,u,c='')=>`<div class="${c}"><span class="m">${l}</span> = <b>${q}</b> ${u}</div>`;
+ setH('res',C('P',fr(f.P,1),'N','cblue')+C('N',fr(f.N,1),'N','cpink')+C('ΣF',s?fr(Math.abs(f.X),1):'?','N')+C('a',s?fr(Math.abs(f.X)/m,1):'?','m·s<sup>−2</sup>','cverm')+C('v',fr(Math.abs(v),1),'m·s<sup>−1</sup>','cblue')+C('t',fr(n/100,1),'s'));
+ $('play').textContent=run?'❚❚ Pause':n&&!end()?'▶ Reprendre':'▶ Lancer';$('play').disabled=end();$('eq').disabled=!f.X;$('rst').disabled=!n}
+function step(){const a=A(),d=.01;if(n%50===0)marks.push(x);x+=v*d+a*d*d/2;v+=a*d;n++;if(x>LP||x<0){x=((x%LP)+LP)%LP;marks=[]}}
+function loop(q){if(!run)return;acc+=Math.max(0,Math.min(.1,(q-last)/1000));last=q;while(acc>=.01&&!end()){step();acc-=.01}if(end())run=0;draw();if(run)requestAnimationFrame(loop)}
+$('play').onclick=()=>{run=run?0:1;if(run){acc=0;last=performance.now();requestAnimationFrame(loop)}draw()};
+$('eq').onclick=()=>{const {T1,al}=P();T2x=T1*Math.cos(al);$('T2').value=T2x;draw()};
+$('rst').onclick=()=>{run=0;n=0;x=4;v=0;marks=[];draw()};
+$('T2').oninput=()=>{T2x=+$('T2').value;draw()};['m','T1','al','sr','po'].forEach(i=>$(i).oninput=draw);
+onWidth($('s'),draw);draw();
+</script>
+</body></html>

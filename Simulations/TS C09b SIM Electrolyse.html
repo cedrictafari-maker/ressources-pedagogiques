@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>C09b Électrolyse d'une solution de bromure de cuivre</title>
+<meta name="description" content="Électrolyse d’une solution de bromure de cuivre : migration des ions, électrons, produits formés aux électrodes.">
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#1c2733;--mut:#5b6b7b;--acc:#1f5fa8;--onacc:#fff;--line:#d5dce4;--grid:#e6ebf0;
+--blue:#0072B2;--bluet:#0072B2;--verm:#D55E00;--vermt:#B34E00;--green:#009E73;--greent:#007A59;--pink:#CC79A7;--pinkt:#A34C7C;--orange:#E69F00;--oranget:#8A5E00}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--card:#1d252e;--ink:#e8eef4;--mut:#9fb0c1;--acc:#6fb0f2;--onacc:#10202f;--line:#33414f;--grid:#2a3541;
+--blue:#56B4E9;--bluet:#56B4E9;--vermt:#F58B4B;--greent:#3CC79C;--pinkt:#DB93B9;--oranget:#E69F00}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);padding:12px;line-height:1.4}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}
+.sub{font-size:15px;margin:0 0 10px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 18px}
+.ctl label{display:block;font-size:14px;font-weight:bold;margin-bottom:4px}
+.ctl label span{font-weight:normal}
+.ctl input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--acc)}
+.ctl select{font:inherit;font-size:15px;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.chk{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px;font-size:14px}
+.chk label{display:flex;align-items:center;gap:8px;min-height:28px;cursor:pointer}
+.chk input{width:18px;height:18px;margin:0;accent-color:var(--acc);flex:none}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+button{font:inherit;font-size:15px;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);font-weight:bold}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7fb0ea;outline-offset:2px}
+svg{display:block;width:100%}
+svg text{font-family:Arial,Helvetica,sans-serif;font-size:13px;fill:var(--ink)}
+svg text.halo{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+svg text.mu{fill:var(--mut)}
+svg text.m,.m{font-family:"Times New Roman",Times,serif;font-style:italic}
+svg text.m{font-size:18px}.m{font-size:1.12em}
+.m sub,.m .r{font-style:normal}
+sub,sup{line-height:0;font-size:.72em}
+.vec{margin-right:4px;position:relative;display:inline-block;line-height:1}
+.vec::before{content:"";position:absolute;left:0;right:-2px;top:-.02em;border-top:1.4px solid currentColor}
+.vec::after{content:"";position:absolute;right:-3px;top:-.02em;width:4px;height:4px;border-top:1.4px solid currentColor;border-right:1.4px solid currentColor;transform:translateY(-1.2px) rotate(45deg)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px 14px;font-size:15px}
+.res div{white-space:nowrap}
+.res b{font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:8px;align-items:center}
+.leg i{display:inline-block;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.cblue{color:var(--bluet)}.cverm{color:var(--vermt)}.cgreen{color:var(--greent)}.cpink{color:var(--pinkt)}.corange{color:var(--oranget)}
+.note{font-size:13px;color:var(--mut);margin:0}
+[hidden]{display:none!important}
+.leg i.b{width:12px;height:12px;border:0;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.el{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.el>div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:15px}
+.el p{margin:3px 0}.el .eq{font-size:16px}
+#msg:not(:empty){margin-bottom:8px;color:var(--ink);font-size:15px}
+</style></head><body><div class="wrap">
+<h1>Électrolyse d'une solution de bromure de cuivre</h1>
+<p class="sub">Lance l'expérience, puis augmente peu à peu la tension <span class="m cpink">U</span>. Observe le déplacement des ions et ce qui se forme sur chaque électrode. Laquelle est l'anode ?</p>
+<div class="card ctl">
+ <div><label for="U">Tension du générateur <span class="m cpink">U</span> <span>= <span id="Uo"></span> V</span></label><input type="range" id="U" min="0" max="3" step="0.1" value="0.6"></div>
+</div>
+<div class="btns">
+ <button id="play" class="pri" type="button">▶ Lancer</button>
+ <button id="rst" type="button">↺ Recommencer</button>
+</div>
+<div class="card"><svg id="s" role="img" aria-label="Tube en U contenant des ions cuivre et des ions bromure, deux électrodes reliées à un générateur"></svg>
+ <div class="leg"><span><i class="b" style="background:var(--blue)"></i>ion Cu<sup>2+</sup></span><span><i class="b" style="background:var(--orange)"></i>ion Br<sup>−</sup></span><span><i class="b" style="background:var(--green)"></i>électron e<sup>−</sup></span></div>
+ <div class="chk"><label><input type="checkbox" id="ci"><span>Afficher le sens du courant <span class="m cverm">I</span></span></label><label><input type="checkbox" id="cn"><span>Nommer les électrodes et écrire les demi-équations</span></label></div></div>
+<div class="card res" id="res"></div>
+<div class="card el" id="el"></div>
+<p class="note" id="msg" aria-live="polite"></p>
+<p class="note">Modèle simplifié : l'eau n'est pas dessinée, les ions sont très peu nombreux et l'intensité est calculée par une loi simple.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const fr=(x,d=2)=>{const s=x.toFixed(d);return (+s===0?s.replace('-',''):s).replace('-','−').replace('.',',')};
+const COL={blue:'var(--blue)',verm:'var(--verm)',green:'var(--green)',pink:'var(--pink)',orange:'var(--orange)',ink:'var(--ink)',mut:'var(--mut)'};
+const n1=x=>Math.round(x*100)/100;
+const line=(x1,y1,x2,y2,c,w=1,dash='')=>`<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const dot=(x,y,r,c,o=1)=>`<circle cx="${n1(x)}" cy="${n1(y)}" r="${r}" fill="${c}" opacity="${o}"/>`;
+const path=(pts,c,w=2,dash='',o=1)=>pts.length<2?'':`<path d="M${pts.map(p=>n1(p[0])+' '+n1(p[1])).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''} opacity="${o}"/>`;
+// Flèche de (x,y) vers (x+dx, y+dy) en pixels
+function arrow(x,y,dx,dy,c,w=3,dash='',o=1){const L=Math.hypot(dx,dy);if(L<1.5)return '';
+ const h=Math.min(w*3.2+2,L*.6),ux=dx/L,uy=dy/L,b=h*.42,ex=x+dx,ey=y+dy,bx=ex-ux*h,by=ey-uy*h;
+ return `<g opacity="${o}">${line(x,y,bx+ux,by+uy,c,w,dash)}<polygon points="${n1(ex)},${n1(ey)} ${n1(bx-uy*b)},${n1(by+ux*b)} ${n1(bx+uy*b)},${n1(by-ux*b)}" fill="${c}"/></g>`}
+const text=(x,y,s,o={})=>`<text x="${n1(x)}" y="${n1(y)}" class="${o.m?'m ':''}${o.halo===false?'':'halo'}${o.mu?' mu':''}" text-anchor="${o.a||'start'}"${o.c?` style="fill:${o.c}"`:''}>${s}</text>`;
+const sub=s=>`<tspan dy="4" style="font-size:12px;font-style:normal">${s}</tspan>`;
+// Nom d'un vecteur : lettre surmontée d'une flèche, centrée en (x,y)
+function vname(x,y,l,ind,c){const w=l==='a'||l==='v'||l==='g'?8:10;
+ return text(x-w/2,y+5,l+(ind?sub(ind):''),{m:1,c})+line(x-w/2,y-7,x+w/2+3,y-7,c,1.3)+`<path d="M${n1(x+w/2)} ${n1(y-9.5)}l3.5 2.5l-3.5 2.5" fill="none" stroke="${c}" stroke-width="1.3"/>`}
+// Nom placé au bout du vecteur, gardé dans le cadre
+function tip(x,y,dx,dy,l,ind,c,W,H){const L=Math.hypot(dx,dy)||1;
+ return vname(Math.max(12,Math.min(W-22,x+dx+dx/L*15)),Math.max(14,Math.min(H-10,y+dy+dy/L*15)),l,ind,c)}
+const setH=(id,h)=>{if($(id).innerHTML!==h)$(id).innerHTML=h};
+function view(svg,H){const W=Math.max(260,svg.clientWidth);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';return W}
+function onWidth(el,f){let w=0;new ResizeObserver(()=>{const n=el.clientWidth;if(n&&n!==w){w=n;f()}}).observe(el)}
+
+const NC=12,US=1.2,REQ=2,RATE=2;let run=0,last=0,q=0,ions=[],mol=[],nCu=0,nBr=0,ev=0,sd=7,G={};
+const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,U=()=>+$('U').value,left=()=>ions.filter(i=>i.k==='c'&&!i.g).length;
+const I=()=>left()&&U()>US+1e-9?(U()-US)/REQ:0;
+function init(){run=0;q=0;nCu=nBr=ev=0;mol=[];ions=[];sd=7;for(let i=0;i<3*NC;i++)ions.push({k:i<NC?'c':'b',u:.04+.92*((i<NC?i:i-NC)+rnd())/(i<NC?NC:2*NC),q:rnd()*1.8-.9,g:0});draw()}
+// Position dans le tube : u de 0 (électrode de gauche) à 1 (électrode de droite), q en travers
+function pos(u,w){const {cx,d,rt,yL,yB}=G,Lg=yB-yL,S=2*Lg+Math.PI*d,s=u*S,e=w*(rt-9);
+ if(s<Lg)return [cx-d+e,yL+s];if(s>S-Lg)return [cx+d-e,yL+S-s];const a=(s-Lg)/d;return [cx-(d-e)*Math.cos(a),yB+(d-e)*Math.sin(a)]}
+function step(dt){const i=I();
+ for(const o of ions){if(o.g){o.g+=dt/.6;continue}o.u+=(rnd()-.5)*.35*Math.sqrt(dt)*.2+(o.k==='c'?-1:1)*i*.05*dt;o.q+=(rnd()-.5)*.9*Math.sqrt(dt);
+  o.u=Math.max(.03,Math.min(.97,o.u));o.q=Math.max(-1,Math.min(1,o.q));if((o.u<.27||o.u>.73)&&Math.abs(o.q)<.45)o.q=(o.q<0?-1:1)*.45}
+ for(const m of mol){m.u=Math.max(.72,Math.min(.96,m.u+(rnd()-.5)*.05*Math.sqrt(dt)));m.q=Math.max(-.9,Math.min(.9,m.q+(rnd()-.5)*.6*Math.sqrt(dt)));if(Math.abs(m.q)<.55)m.q=(m.q<0?-1:1)*.55}
+ q+=i*RATE*dt;
+ while(q>=ev+1&&left()){ev++;const f=(k,s,n)=>ions.filter(o=>o.k===k&&!o.g).sort((a,b)=>s*(a.u-b.u)).slice(0,n).forEach(o=>o.g=1e-6);f('c',1,1);f('b',-1,2)}
+ const fin=ions.filter(o=>o.g>=1);nCu+=fin.filter(o=>o.k==='c').length;const b=fin.filter(o=>o.k==='b').length/2;for(let j=0;j<b;j++){nBr++;mol.push({u:.74+.2*rnd(),q:rnd()<.5?-.6:.6})}
+ ions=ions.filter(o=>o.g<1);if(!left())q=Math.min(q,ev)}
+const ion=(x,y,k)=>k==='c'?dot(x,y,8.5,COL.blue)+`<text x="${n1(x)}" y="${n1(y+3.5)}" text-anchor="middle" style="font-size:10px;font-weight:bold;fill:var(--card)">2+</text>`:dot(x,y,7,COL.orange)+`<text x="${n1(x)}" y="${n1(y+4)}" text-anchor="middle" style="font-size:13px;font-weight:bold;fill:#10202f">−</text>`;
+function draw(){const H=400,W=view($('s'),H),cx=W/2,d=Math.min(W*.27,115),rt=Math.min(36,W*.1),yT=128,yL=150,yB=240;G={cx,d,rt,yL,yB};const xl=cx-d,xr=cx+d,yw=34,eb=226,i=I();let h='';
+ // Solution, tube
+ const U0=(y,r1,r2)=>`M${n1(xl-r1)} ${y}V${yB}A${n1(d+r1)} ${n1(d+r1)} 0 0 0 ${n1(xr+r1)} ${yB}V${y}H${n1(xr-r2)}V${yB}A${n1(d-r2)} ${n1(d-r2)} 0 0 1 ${n1(xl+r2)} ${yB}V${y}Z`;
+ h+=`<path d="${U0(yL-8,rt,rt)}" fill="var(--blue)" opacity="${n1(.07+.2*(1-nCu/NC))}"/>`;
+ if(nBr)h+=`<rect x="${n1(xr-rt)}" y="${yL-8}" width="${n1(2*rt)}" height="${yB-yL+8}" fill="var(--orange)" opacity="${n1(.08+.34*nBr/NC)}"/>`;
+ h+=`<path d="M${n1(xl-rt)} ${yT}V${yB}A${n1(d+rt)} ${n1(d+rt)} 0 0 0 ${n1(xr+rt)} ${yB}V${yT}M${n1(xl+rt)} ${yT}V${yB}A${n1(d-rt)} ${n1(d-rt)} 0 0 0 ${n1(xr-rt)} ${yB}V${yT}" fill="none" stroke="var(--mut)" stroke-width="2.4"/>`;
+ // Circuit extérieur
+ h+=path([[xl,110],[xl,yw],[cx-20,yw]],COL.ink,2)+path([[cx+20,yw],[xr,yw],[xr,110]],COL.ink,2)+`<circle cx="${n1(cx)}" cy="${yw}" r="20" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>`+text(cx,yw+5,'G',{a:'middle',halo:false})+text(cx-30,yw-8,'−',{a:'middle'})+text(cx+30,yw-8,'+',{a:'middle'});
+ // Électrodes et dépôt
+ for(const x of [xl,xr])h+=`<rect x="${n1(x-5)}" y="106" width="10" height="${eb-106}" rx="2" fill="var(--ink)"/>`;
+ for(let k=0;k<nCu;k++){const s=k%2?1:-1,r=k>>1;h+=dot(xl+s*(8+(r>5?6:0)),eb-6-(r%6)*11,5.5,COL.verm)}
+ for(const m of mol){const [x,y]=pos(m.u,m.q);h+=dot(x-4,y,5.5,'#B5560B')+dot(x+4,y,5.5,'#B5560B')}
+ for(const o of ions){let [x,y]=pos(o.u,o.q);if(o.g){const g=Math.min(1,o.g),X=o.k==='c'?xl:xr,Y=Math.min(eb-8,Math.max(yL+8,y));x+=(X+(x<X?-9:9)-x)*g;y+=(Y-y)*g}h+=ion(x,y,o.k)}
+ // Électrons : de l'électrode de droite vers celle de gauche, 2 par ion cuivre
+ const Lw=2*(110-yw)+2*d,n=Math.max(8,Math.round(Lw/34)),w=s=>s<110-yw?[xr,110-s]:s>Lw-(110-yw)?[xl,110-(Lw-s)]:[xr-(s-110+yw),yw];
+ for(let k=0;k<n;k++){const [x,y]=w(((k+2*q)%n)/n*Lw);if(Math.abs(x-cx)>21||y>yw+1)h+=dot(x,y,5,COL.green)}
+ if($('ci').checked){if(i){h+=arrow(xr+15,48,0,46,COL.verm,2.6)+arrow(xl-15,94,0,-46,COL.verm,2.6)+text(xr+23,76,'I',{m:1,c:'var(--vermt)'})+text(xl-23,76,'I',{m:1,a:'end',c:'var(--vermt)'})}else h+=text(cx,74,'I = 0',{a:'middle',c:'var(--vermt)'})}
+ if($('cn').checked)h+=text(xl+13,119,'cathode')+text(xr-13,119,'anode',{a:'end'});
+ $('s').innerHTML=h;$('Uo').textContent=fr(U(),1);
+ const C=(l,v,u,c='')=>`<div class="${c}">${l} = <b>${v}</b>${u?' '+u:''}</div>`;
+ setH('res',C('<span class="m">U</span>',fr(U(),1),'V','cpink')+C('<span class="m">I</span>',fr(i),'A','cverm')+C('électrons passés',2*nCu,'','cgreen')+C('ions Cu<sup>2+</sup> restants',NC-nCu,'','cblue'));
+ const N=$('cn').checked,E=(p,ob,no,eq)=>`<div><p><b>Électrode reliée au pôle ${p}</b></p><p>${ob}</p><p>${N?no:'anode ou cathode ?'}</p><p class="eq">${N?eq:'demi-équation : ?'}</p></div>`;
+ setH('el',E('−',`Atomes de cuivre déposés : <b>${nCu}</b>`,'cathode, siège de la réduction','Cu<sup>2+</sup> + 2 e<sup>−</sup> = Cu')+E('+',`Molécules de dibrome Br<sub>2</sub> formées : <b>${nBr}</b>`,'anode, siège de l\'oxydation','2 Br<sup>−</sup> = Br<sub>2</sub> + 2 e<sup>−</sup>'));
+ const M=!left()&&!ions.length?'Tous les ions représentés ont réagi. Compare le nombre d\'électrons passés, d\'atomes et de molécules formés.':run&&!i?'Le générateur est branché, mais aucune transformation n\'est visible.':'';if($('msg').textContent!==M)$('msg').textContent=M;
+ $('play').textContent=run?'❚❚ Pause':ev||q?'▶ Reprendre':'▶ Lancer';$('play').disabled=!ions.length}
+function loop(n){if(!run)return;const d=Math.max(0,Math.min(.1,(n-last)/1000));last=n;step(d);if(!ions.length)run=0;draw();if(run)requestAnimationFrame(loop)}
+$('play').onclick=()=>{run=run?0:1;if(run){last=performance.now();requestAnimationFrame(loop)}draw()};
+$('rst').onclick=init;$('U').oninput=draw;$('ci').oninput=draw;$('cn').oninput=draw;
+onWidth($('s'),draw);init();
+</script>
+</body></html>

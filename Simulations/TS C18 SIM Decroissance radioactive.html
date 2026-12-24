@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>C18 Décroissance radioactive</title>
+<meta name="description" content="Noyaux qui se désintègrent au hasard et courbe du nombre de noyaux radioactifs en fonction du temps.">
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#1c2733;--mut:#5b6b7b;--acc:#1f5fa8;--onacc:#fff;--line:#d5dce4;--grid:#e6ebf0;
+--blue:#0072B2;--bluet:#0072B2;--verm:#D55E00;--vermt:#B34E00;--green:#009E73;--greent:#007A59;--pink:#CC79A7;--pinkt:#A34C7C;--orange:#E69F00;--oranget:#8A5E00}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--card:#1d252e;--ink:#e8eef4;--mut:#9fb0c1;--acc:#6fb0f2;--onacc:#10202f;--line:#33414f;--grid:#2a3541;
+--blue:#56B4E9;--bluet:#56B4E9;--vermt:#F58B4B;--greent:#3CC79C;--pinkt:#DB93B9;--oranget:#E69F00}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);padding:12px;line-height:1.4}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}
+.sub{font-size:15px;margin:0 0 10px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 18px}
+.ctl label{display:block;font-size:14px;font-weight:bold;margin-bottom:4px}
+.ctl label span{font-weight:normal}
+.ctl input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--acc)}
+.ctl select{font:inherit;font-size:15px;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.chk{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px;font-size:14px}
+.chk label{display:flex;align-items:center;gap:8px;min-height:28px;cursor:pointer}
+.chk input{width:18px;height:18px;margin:0;accent-color:var(--acc);flex:none}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+button{font:inherit;font-size:15px;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);font-weight:bold}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7fb0ea;outline-offset:2px}
+svg{display:block;width:100%}
+svg text{font-family:Arial,Helvetica,sans-serif;font-size:13px;fill:var(--ink)}
+svg text.halo{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+svg text.mu{fill:var(--mut)}
+svg text.m,.m{font-family:"Times New Roman",Times,serif;font-style:italic}
+svg text.m{font-size:18px}.m{font-size:1.12em}
+.m sub,.m .r{font-style:normal}
+sub,sup{line-height:0;font-size:.72em}
+.vec{margin-right:4px;position:relative;display:inline-block;line-height:1}
+.vec::before{content:"";position:absolute;left:0;right:-2px;top:-.02em;border-top:1.4px solid currentColor}
+.vec::after{content:"";position:absolute;right:-3px;top:-.02em;width:4px;height:4px;border-top:1.4px solid currentColor;border-right:1.4px solid currentColor;transform:translateY(-1.2px) rotate(45deg)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px 14px;font-size:15px}
+.res div{white-space:nowrap}
+.res b{font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:8px;align-items:center}
+.leg i{display:inline-block;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.cblue{color:var(--bluet)}.cverm{color:var(--vermt)}.cgreen{color:var(--greent)}.cpink{color:var(--pinkt)}.corange{color:var(--oranget)}
+.note{font-size:13px;color:var(--mut);margin:0}
+[hidden]{display:none!important}
+.duo{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px;align-items:start}
+.duo .card{min-width:0}#s{max-width:330px;margin:0 auto}
+#s circle{fill:var(--pink);stroke:var(--pink);transition:fill .5s,stroke .5s}
+#s circle.d{fill:transparent;stroke:var(--mut)}
+.leg .k{width:12px;height:12px;border-radius:50%;border:2px solid var(--pink);background:var(--pink)}.leg .k.d{background:none;border-color:var(--mut)}
+@media (max-width:719px){.duo{grid-template-columns:minmax(0,1fr);gap:0}}
+</style></head><body><div class="wrap">
+<h1>Décroissance radioactive</h1>
+<p class="sub">Choisis la demi-vie et la taille de l'échantillon, puis observe comment évolue le nombre <span class="m cpink">N</span> de noyaux radioactifs. Recommence avec les mêmes réglages : qu'est-ce qui change ?</p>
+<div class="card ctl">
+ <div><label for="T">Temps de demi-vie <span class="m corange">t</span><sub class="corange">1/2</sub> <span>= <span id="To"></span> s</span></label><input type="range" id="T" min="2" max="10" step="0.5" value="5"></div>
+ <div><label for="N0">Nombre initial de noyaux <span class="m">N</span><sub>0</sub></label><select id="N0"><option value="100">100</option><option value="400" selected>400</option><option value="900">900</option></select></div>
+</div>
+<div class="btns">
+ <button id="play" class="pri" type="button">▶ Lancer</button>
+ <button id="rst" type="button">↺ Nouvel échantillon</button>
+</div>
+<div class="duo">
+ <div class="card"><svg id="s" viewBox="0 0 300 300" role="img" aria-label="Échantillon de noyaux : chaque disque plein est un noyau radioactif, chaque cercle vide un noyau désintégré"></svg>
+  <div class="leg"><span><i class="k"></i>noyau radioactif</span><span><i class="k d"></i>noyau désintégré</span></div></div>
+ <div class="card"><svg id="g" role="img" aria-label="Courbe du nombre de noyaux radioactifs en fonction du temps"></svg>
+  <div class="chk"><label><input type="checkbox" id="half" checked><span>Repérer <span class="m">N</span> = <span class="m">N</span><sub>0</sub>/2</span></label><label><input type="checkbox" id="th"><span>Comparer à la loi <span class="m">N</span>(<span class="m">t</span>) = <span class="m">N</span><sub>0</sub> · e<sup>−<span class="m">λ</span>·<span class="m">t</span></sup></span></label></div></div>
+</div>
+<div class="card res" id="res"></div>
+<p class="note">Chaque noyau se désintègre au hasard, sans influence des autres. Le temps s'écoule en vraie grandeur, pendant 30 s au plus. Changer un réglage prépare un nouvel échantillon.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const fr=(x,d=2)=>{const s=x.toFixed(d);return (+s===0?s.replace('-',''):s).replace('-','−').replace('.',',')};
+const COL={blue:'var(--blue)',verm:'var(--verm)',green:'var(--green)',pink:'var(--pink)',orange:'var(--orange)',ink:'var(--ink)',mut:'var(--mut)'};
+const n1=x=>Math.round(x*100)/100;
+const line=(x1,y1,x2,y2,c,w=1,dash='')=>`<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const dot=(x,y,r,c,o=1)=>`<circle cx="${n1(x)}" cy="${n1(y)}" r="${r}" fill="${c}" opacity="${o}"/>`;
+const path=(pts,c,w=2,dash='',o=1)=>pts.length<2?'':`<path d="M${pts.map(p=>n1(p[0])+' '+n1(p[1])).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''} opacity="${o}"/>`;
+// Flèche de (x,y) vers (x+dx, y+dy) en pixels
+function arrow(x,y,dx,dy,c,w=3,dash='',o=1){const L=Math.hypot(dx,dy);if(L<1.5)return '';
+ const h=Math.min(w*3.2+2,L*.6),ux=dx/L,uy=dy/L,b=h*.42,ex=x+dx,ey=y+dy,bx=ex-ux*h,by=ey-uy*h;
+ return `<g opacity="${o}">${line(x,y,bx+ux,by+uy,c,w,dash)}<polygon points="${n1(ex)},${n1(ey)} ${n1(bx-uy*b)},${n1(by+ux*b)} ${n1(bx+uy*b)},${n1(by-ux*b)}" fill="${c}"/></g>`}
+const text=(x,y,s,o={})=>`<text x="${n1(x)}" y="${n1(y)}" class="${o.m?'m ':''}${o.halo===false?'':'halo'}${o.mu?' mu':''}" text-anchor="${o.a||'start'}"${o.c?` style="fill:${o.c}"`:''}>${s}</text>`;
+const sub=s=>`<tspan dy="4" style="font-size:12px;font-style:normal">${s}</tspan>`;
+// Nom d'un vecteur : lettre surmontée d'une flèche, centrée en (x,y)
+function vname(x,y,l,ind,c){const w=l==='a'||l==='v'||l==='g'?8:10;
+ return text(x-w/2,y+5,l+(ind?sub(ind):''),{m:1,c})+line(x-w/2,y-7,x+w/2+3,y-7,c,1.3)+`<path d="M${n1(x+w/2)} ${n1(y-9.5)}l3.5 2.5l-3.5 2.5" fill="none" stroke="${c}" stroke-width="1.3"/>`}
+// Nom placé au bout du vecteur, gardé dans le cadre
+function tip(x,y,dx,dy,l,ind,c,W,H){const L=Math.hypot(dx,dy)||1;
+ return vname(Math.max(12,Math.min(W-22,x+dx+dx/L*15)),Math.max(14,Math.min(H-10,y+dy+dy/L*15)),l,ind,c)}
+const setH=(id,h)=>{if($(id).innerHTML!==h)$(id).innerHTML=h};
+function view(svg,H){const W=Math.max(260,svg.clientWidth);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';return W}
+function onWidth(el,f){let w=0;new ResizeObserver(()=>{const n=el.clientWidth;if(n&&n!==w){w=n;f()}}).observe(el)}
+
+const TM=30;let t=0,run=0,last=0,life=[],sorted=[],cs=[];
+const T=()=>+$('T').value,N0=()=>+$('N0').value;
+const cnt=t=>{let a=0,b=sorted.length;while(a<b){const m=a+b>>1;if(sorted[m]<=t)a=m+1;else b=m}return sorted.length-a};
+function sample(){run=0;t=0;const n=N0(),q=Math.sqrt(n),d=300/q;life=Array.from({length:n},()=>-Math.log(1-Math.random())*T()/Math.LN2);sorted=[...life].sort((a,b)=>a-b);
+ $('s').innerHTML=life.map((_,k)=>`<circle cx="${n1((k%q+.5)*d)}" cy="${n1((Math.floor(k/q)+.5)*d)}" r="${n1(d*.36)}" stroke-width="1.5"/>`).join('');cs=[...$('s').children];draw()}
+function graph(){const H=330,W=view($('g'),H),n=N0(),L=44,rr=14,y0=284,y1=34,X=x=>L+x/TM*(W-L-rr),Y=v=>y0-v/n*(y0-y1),N=cnt(t);let h='';
+ for(let q=0;q<=TM;q+=5)h+=line(X(q),y1,X(q),y0,'var(--grid)')+text(X(q),y0+17,q,{a:'middle',mu:1});
+ for(let k=0;k<=4;k++)h+=line(L,Y(n*k/4),W-rr,Y(n*k/4),'var(--grid)')+text(L-6,Y(n*k/4)+4,n*k/4,{a:'end',mu:1});
+ h+=arrow(L,y0,0,-(y0-12),COL.ink,1.3)+arrow(L,y0,W-L-3,0,COL.ink,1.3)+text(L+9,20,'N',{m:1,c:'var(--pinkt)'})+text(W-rr,y0+38,'<tspan class="m" style="font-size:16px">t</tspan> (s)',{a:'end'});
+ if($('th').checked){const p=[];for(let k=0;k<=150;k++)p.push([X(k*TM/150),Y(n*2**(-k*TM/150/T()))]);h+=path(p,COL.ink,1.8,'7 5')}
+ const p=[[X(0),Y(n)]];for(let k=0;k<n&&sorted[k]<=t;k++)p.push([X(sorted[k]),Y(n-k)],[X(sorted[k]),Y(n-k-1)]);p.push([X(t),Y(N)]);h+=path(p,COL.pink,2.8);
+ const c=sorted[n/2-1];if($('half').checked&&c<=t)h+=line(L,Y(n/2),X(c),Y(n/2),COL.orange,1.8,'5 4')+line(X(c),Y(n/2),X(c),y0,COL.orange,1.8,'5 4')+dot(X(c),Y(n/2),4.5,COL.orange)+text(X(c)+9,Y(n/2)-7,'<tspan class="m" style="font-size:16px">N</tspan>'+sub('0')+'<tspan dy="-4">/2</tspan>',{c:'var(--oranget)',halo:false});
+ h+=dot(X(t),Y(N),4.5,COL.pink);$('g').innerHTML=h}
+const over=()=>t>=TM||t>=sorted[sorted.length-1];
+function draw(){const n=N0(),N=cnt(t),c=sorted[n/2-1];$('To').textContent=fr(T(),1);
+ cs.forEach((e,k)=>{const d=life[k]<=t;if(d!==e.classList.contains('d'))e.classList.toggle('d',d)});graph();
+ const V=(l,v,u,k='')=>`<div class="${k}">${l} = <b>${v}</b>${u}</div>`;
+ setH('res',V('<span class="m">t</span>',fr(t,1),' s')+V('<span class="m">N</span>',N,'','cpink')+V('<span class="m">N</span><sub>0</sub> − <span class="m">N</span>',n-N,'')+V('<span class="m">N</span>/<span class="m">N</span><sub>0</sub>',fr(N/n*100,0),' %')+($('half').checked?`<div class="corange"><span class="m">N</span><sub>0</sub>/2 atteint à <b>${c<=t?fr(c,1):'?'}</b> s</div>`:''));
+ $('play').textContent=run?'❚❚ Pause':t>0&&!over()?'▶ Reprendre':'▶ Lancer';$('play').disabled=over();$('rst').disabled=!t}
+function loop(n){if(!run)return;t=Math.min(TM,t+Math.min(.1,(n-last)/1000));last=n;if(over())run=0;draw();if(run)requestAnimationFrame(loop)}
+$('play').onclick=()=>{run=run?0:1;if(run){last=performance.now();requestAnimationFrame(loop)}draw()};
+$('rst').onclick=sample;$('T').oninput=sample;$('N0').oninput=sample;$('half').oninput=draw;$('th').oninput=draw;
+onWidth($('g'),draw);sample();
+</script>
+</body></html>

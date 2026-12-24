@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>C12 Rotation autour d'une liaison et isomérie Z/E</title>
+<meta name="description" content="Modèle en trois dimensions du butane et du but-2-ène : rotation autour d’une liaison et isomérie Z/E.">
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#1c2733;--mut:#5b6b7b;--acc:#1f5fa8;--onacc:#fff;--line:#d5dce4;--grid:#e6ebf0;
+--blue:#0072B2;--bluet:#0072B2;--verm:#D55E00;--vermt:#B34E00;--green:#009E73;--greent:#007A59;--pink:#CC79A7;--pinkt:#A34C7C;--orange:#E69F00;--oranget:#8A5E00}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--card:#1d252e;--ink:#e8eef4;--mut:#9fb0c1;--acc:#6fb0f2;--onacc:#10202f;--line:#33414f;--grid:#2a3541;
+--blue:#56B4E9;--bluet:#56B4E9;--vermt:#F58B4B;--greent:#3CC79C;--pinkt:#DB93B9;--oranget:#E69F00}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);padding:12px;line-height:1.4}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}
+.sub{font-size:15px;margin:0 0 10px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 18px}
+.ctl label{display:block;font-size:14px;font-weight:bold;margin-bottom:4px}
+.ctl label span{font-weight:normal}
+.ctl input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--acc)}
+.ctl select{font:inherit;font-size:15px;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.chk{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px;font-size:14px}
+.chk label{display:flex;align-items:center;gap:8px;min-height:28px;cursor:pointer}
+.chk input{width:18px;height:18px;margin:0;accent-color:var(--acc);flex:none}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+button{font:inherit;font-size:15px;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);font-weight:bold}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7fb0ea;outline-offset:2px}
+svg{display:block;width:100%}
+svg text{font-family:Arial,Helvetica,sans-serif;font-size:13px;fill:var(--ink)}
+svg text.halo{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+svg text.mu{fill:var(--mut)}
+svg text.m,.m{font-family:"Times New Roman",Times,serif;font-style:italic}
+svg text.m{font-size:18px}.m{font-size:1.12em}
+.m sub,.m .r{font-style:normal}
+sub,sup{line-height:0;font-size:.72em}
+.vec{margin-right:4px;position:relative;display:inline-block;line-height:1}
+.vec::before{content:"";position:absolute;left:0;right:-2px;top:-.02em;border-top:1.4px solid currentColor}
+.vec::after{content:"";position:absolute;right:-3px;top:-.02em;width:4px;height:4px;border-top:1.4px solid currentColor;border-right:1.4px solid currentColor;transform:translateY(-1.2px) rotate(45deg)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px 14px;font-size:15px}
+.res div{white-space:nowrap}
+.res b{font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:8px;align-items:center}
+.leg i{display:inline-block;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.cblue{color:var(--bluet)}.cverm{color:var(--vermt)}.cgreen{color:var(--greent)}.cpink{color:var(--pinkt)}.corange{color:var(--oranget)}
+.note{font-size:13px;color:var(--mut);margin:0}
+[hidden]{display:none!important}
+.leg i.b{width:13px;height:13px;border:0;border-radius:50%;margin-right:8px;vertical-align:-2px}
+#res{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+#msg{font-size:15px;margin-top:0;min-height:46px}
+#s{touch-action:pan-y;cursor:grab;border-radius:8px}
+#s:focus-visible{outline:3px solid #7fb0ea}
+</style></head><body><div class="wrap">
+<h1>Rotation autour d'une liaison et isomérie Z/E</h1>
+<p class="sub">Fais tourner la liaison centrale du butane, puis essaie avec le but-2-ène. Compare ensuite les deux molécules de but-2-ène : peut-on passer de l'une à l'autre ?</p>
+<div class="btns" id="mb">
+ <button type="button" data-m="0">Butane</button><button type="button" data-m="1">But-2-ène, molécule 1</button><button type="button" data-m="2">But-2-ène, molécule 2</button>
+</div>
+<div class="card ctl">
+ <div><label for="th">Angle de rotation autour de la liaison centrale <span>= <span id="tho"></span>°</span></label><input type="range" id="th" min="0" max="360" step="5" value="180"></div>
+</div>
+<div class="btns">
+ <button id="play" class="pri" type="button">▶ Faire tourner</button>
+ <button id="v0" type="button">Voir de côté</button><button id="v1" type="button">Voir dans l'axe de la liaison</button>
+</div>
+<div class="card"><svg id="s" tabindex="0" role="img" aria-label="Modèle en trois dimensions de la molécule ; glisser ou utiliser les flèches du clavier pour changer de point de vue"></svg>
+ <div class="leg"><span><i class="b" style="background:#5c6b7a"></i>carbone</span><span><i class="b" style="background:#e9eef3;outline:1px solid var(--mut)"></i>hydrogène</span><span><i style="border-color:var(--pink);width:26px;border-top-width:5px"></i>liaison centrale</span><span><i class="b" style="outline:3px solid var(--orange);background:#5c6b7a;margin-left:3px"></i>groupes CH<sub>3</sub></span></div>
+ <div class="chk"><label id="lz"><input type="checkbox" id="ze"><span>Vérifier : cette molécule est-elle Z ou E ?</span></label></div></div>
+<p class="card" id="msg" aria-live="polite"></p>
+<div class="card res" id="res"></div>
+<p class="note">Fais glisser la molécule pour la regarder sous un autre angle. Isomère Z : les deux groupes CH<sub>3</sub> sont du même côté de la liaison double. Isomère E : ils sont de part et d'autre. Angles et longueurs de liaison simplifiés.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const fr=(x,d=2)=>{const s=x.toFixed(d);return (+s===0?s.replace('-',''):s).replace('-','−').replace('.',',')};
+const COL={blue:'var(--blue)',verm:'var(--verm)',green:'var(--green)',pink:'var(--pink)',orange:'var(--orange)',ink:'var(--ink)',mut:'var(--mut)'};
+const n1=x=>Math.round(x*100)/100;
+const line=(x1,y1,x2,y2,c,w=1,dash='')=>`<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const dot=(x,y,r,c,o=1)=>`<circle cx="${n1(x)}" cy="${n1(y)}" r="${r}" fill="${c}" opacity="${o}"/>`;
+const path=(pts,c,w=2,dash='',o=1)=>pts.length<2?'':`<path d="M${pts.map(p=>n1(p[0])+' '+n1(p[1])).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''} opacity="${o}"/>`;
+// Flèche de (x,y) vers (x+dx, y+dy) en pixels
+function arrow(x,y,dx,dy,c,w=3,dash='',o=1){const L=Math.hypot(dx,dy);if(L<1.5)return '';
+ const h=Math.min(w*3.2+2,L*.6),ux=dx/L,uy=dy/L,b=h*.42,ex=x+dx,ey=y+dy,bx=ex-ux*h,by=ey-uy*h;
+ return `<g opacity="${o}">${line(x,y,bx+ux,by+uy,c,w,dash)}<polygon points="${n1(ex)},${n1(ey)} ${n1(bx-uy*b)},${n1(by+ux*b)} ${n1(bx+uy*b)},${n1(by-ux*b)}" fill="${c}"/></g>`}
+const text=(x,y,s,o={})=>`<text x="${n1(x)}" y="${n1(y)}" class="${o.m?'m ':''}${o.halo===false?'':'halo'}${o.mu?' mu':''}" text-anchor="${o.a||'start'}"${o.c?` style="fill:${o.c}"`:''}>${s}</text>`;
+const sub=s=>`<tspan dy="4" style="font-size:12px;font-style:normal">${s}</tspan>`;
+// Nom d'un vecteur : lettre surmontée d'une flèche, centrée en (x,y)
+function vname(x,y,l,ind,c){const w=l==='a'||l==='v'||l==='g'?8:10;
+ return text(x-w/2,y+5,l+(ind?sub(ind):''),{m:1,c})+line(x-w/2,y-7,x+w/2+3,y-7,c,1.3)+`<path d="M${n1(x+w/2)} ${n1(y-9.5)}l3.5 2.5l-3.5 2.5" fill="none" stroke="${c}" stroke-width="1.3"/>`}
+// Nom placé au bout du vecteur, gardé dans le cadre
+function tip(x,y,dx,dy,l,ind,c,W,H){const L=Math.hypot(dx,dy)||1;
+ return vname(Math.max(12,Math.min(W-22,x+dx+dx/L*15)),Math.max(14,Math.min(H-10,y+dy+dy/L*15)),l,ind,c)}
+const setH=(id,h)=>{if($(id).innerHTML!==h)$(id).innerHTML=h};
+function view(svg,H){const W=Math.max(260,svg.clientWidth);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';return W}
+function onWidth(el,f){let w=0;new ResizeObserver(()=>{const n=el.clientWidth;if(n&&n!==w){w=n;f()}}).observe(el)}
+
+const D=Math.PI/180;let mol=0,run=0,last=0,yaw=.5,pit=.32,shake=0,tried=0,acc=180;
+const add=(a,b,k=1)=>a.map((x,i)=>x+k*b[i]),len=a=>Math.hypot(...a),uni=a=>a.map(x=>x/len(a)),cro=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+// Construction de la molécule (longueurs en pm) ; th : angle entre les deux groupes CH3
+function build(m,th){const dbl=m>0,L=dbl?134:154,Lm=dbl?150:154,c=dbl?-.5:-1/3,s=Math.sqrt(1-c*c),A=[],B=[],at=(p,e,g)=>A.push({p,e,g})-1,bd=(a,b,o=1,z=0)=>B.push({a,b,o,z});
+ const c2=at([-L/2,0,0],'C'),c3=at([L/2,0,0],'C');bd(c2,c3,dbl?2:1,1);
+ const side=(i,sx,a0)=>{const dir=az=>[-sx*c,s*Math.cos(az),s*Math.sin(az)];
+  const pm=add(A[i].p,dir(a0),Lm),me=at(pm,'C',1);bd(i,me);
+  const w=uni(add(A[i].p,pm,-1)),r=uni(cro(w,Math.abs(w[0])>.9?[0,1,0]:[1,0,0])),q=cro(w,r);
+  const ref=uni(add(A[i===c2?c3:c2].p,A[i].p,-1)),pr=add(ref,w,-ref.reduce((t,x,k)=>t+x*w[k],0)),a1=Math.atan2(pr.reduce((t,x,k)=>t+x*q[k],0),pr.reduce((t,x,k)=>t+x*r[k],0));
+  for(let k=0;k<3;k++){const a=a1+Math.PI/3+k*2*Math.PI/3,v=add(add(w.map(x=>-x/3),r,.943*Math.cos(a)),q,.943*Math.sin(a));bd(me,at(add(pm,v,109),'H'))}
+  for(const da of dbl?[Math.PI]:[2*Math.PI/3,-2*Math.PI/3])bd(i,at(add(A[i].p,dir(a0+da),109),'H'));return me};
+ const m1=side(c2,-1,0),m2=side(c3,1,th);return {A,B,d:len(add(A[m1].p,A[m2].p,-1))}}
+const base=()=>mol===1?0:mol===2?Math.PI:+$('th').value*D;
+const ang=()=>base()+(mol?Math.sin(shake*38)*7*D*Math.min(1,shake*2):0);
+function draw(){const H=300,W=view($('s'),H),M=build(mol,ang()),k=Math.min(.44,W/720),cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);let h='<defs><radialGradient id="gc" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#a9b6c3"/><stop offset=".55" stop-color="#5c6b7a"/><stop offset="1" stop-color="#2b3642"/></radialGradient><radialGradient id="gh" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#e3e9ef"/><stop offset="1" stop-color="#9fadba"/></radialGradient></defs>';
+ // y vers le haut ; rotation autour de l'axe vertical puis inclinaison
+ const pj=([x,y,z])=>{const x1=x*cy+z*sy,z1=-x*sy+z*cy,y1=y*cp-z1*sp,z2=y*sp+z1*cp,f=1100/(1100-z2);return {x:W/2+x1*k*f,y:H/2-y1*k*f,z:z2,f}},Q=M.A.map(a=>pj(a.p)),o=[];
+ M.B.forEach(b=>{const A1=M.A[b.a],A2=M.A[b.b],v=uni(add(A2.p,A1.p,-1)),p=pj(add(A1.p,v,A1.e==='C'?29:15)),q=pj(add(A2.p,v,A2.e==='C'?-29:-15)),c=b.z?COL.pink:'var(--mut)',w=(b.z?7:5)*(p.f+q.f)/2;let s;if(b.o===2){const L=Math.hypot(q.x-p.x,q.y-p.y)||1,nx=-(q.y-p.y)/L*5.5,ny=(q.x-p.x)/L*5.5;s=line(p.x+nx,p.y+ny,q.x+nx,q.y+ny,c,5)+line(p.x-nx,p.y-ny,q.x-nx,q.y-ny,c,5)}else s=line(p.x,p.y,q.x,q.y,c,n1(w));o.push([(p.z+q.z)/2,s])});
+ M.A.forEach((a,i)=>{const p=Q[i],r=(a.e==='C'?17:11)*p.f*k*2;o.push([p.z,(a.g?`<circle cx="${n1(p.x)}" cy="${n1(p.y)}" r="${n1(r+3)}" fill="none" stroke="var(--orange)" stroke-width="4"/>`:'')+`<circle cx="${n1(p.x)}" cy="${n1(p.y)}" r="${n1(r)}" fill="url(#g${a.e==='C'?'c':'h'})"/>`+(a.e==='C'?`<text x="${n1(p.x)}" y="${n1(p.y+5)}" text-anchor="middle" style="fill:#fff;font-weight:bold;font-size:14px">C</text>`:'')])});
+ h+=o.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');$('s').innerHTML=h;
+ const dg=Math.round(base()/D);$('tho').textContent=dg;if(mol)$('th').value=dg;
+ document.querySelectorAll('#mb button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===mol));$('lz').hidden=!mol;
+ const C=(l,v)=>`<div>${l}<b>${v}</b></div>`;
+ setH('res',C('',mol?'CH<sub>3</sub>–CH=CH–CH<sub>3</sub>':'CH<sub>3</sub>–CH<sub>2</sub>–CH<sub>2</sub>–CH<sub>3</sub>')+C('liaison centrale : ',mol?'double':'simple')+C('distance CH<sub>3</sub>···CH<sub>3</sub> = ',Math.round(build(mol,base()).d)+' pm')+(mol?C('isomère ',$('ze').checked?(mol===1?'Z':'E'):'?'):''));
+ const m=mol?(tried?'La liaison ne tourne pas : la double liaison maintient dans un même plan les deux carbones centraux et les atomes qui leur sont liés. Il faudrait rompre une des deux liaisons pour tourner.':'Essaie de faire tourner la liaison centrale.'):'La liaison centrale est simple. Que devient la distance entre les deux groupes CH<sub>3</sub> pendant la rotation ?';
+ setH('msg',m);$('play').textContent=run&&!mol?'❚❚ Pause':'▶ Faire tourner'}
+function loop(n){const d=Math.max(0,Math.min(.1,(n-last)/1000));last=n;if(mol){shake=Math.max(0,shake-d);if(!shake)run=0}else if(run){acc=(acc+d*60)%360;$('th').value=Math.round(acc/5)*5}draw();if(run)requestAnimationFrame(loop)}
+const go=()=>{last=performance.now();requestAnimationFrame(loop)};
+const block=()=>{tried=1;const w=run;shake=1;run=1;if(!w)go();draw()};
+$('play').onclick=()=>{if(mol)return block();run=run?0:1;acc=+$('th').value;if(run)go();draw()};
+$('th').oninput=()=>{if(mol)return block();run=0;draw()};
+document.querySelectorAll('#mb button').forEach(b=>b.onclick=()=>{mol=+b.dataset.m;run=0;shake=0;tried=0;$('ze').checked=false;if(!mol)$('th').value=180;draw()});
+$('ze').oninput=draw;$('v0').onclick=()=>{yaw=.5;pit=.32;draw()};$('v1').onclick=()=>{yaw=Math.PI/2-.12;pit=.06;draw()};
+let dr=null;const S=$('s');S.onpointerdown=e=>{dr=[e.clientX,e.clientY,yaw,pit];try{S.setPointerCapture(e.pointerId)}catch(_){}};
+S.onpointermove=e=>{if(!dr)return;yaw=dr[2]+(e.clientX-dr[0])*.01;pit=Math.max(-1.5,Math.min(1.5,dr[3]+(e.clientY-dr[1])*.01));draw()};S.onpointerup=S.onpointercancel=()=>{dr=null};
+S.onkeydown=e=>{const k={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]}[e.key];if(!k)return;e.preventDefault();yaw+=k[0];pit=Math.max(-1.5,Math.min(1.5,pit+k[1]));draw()};
+onWidth(S,draw);draw();
+</script>
+</body></html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>C20 Tube de Venturi</title>
+<meta name="description" content="Écoulement dans un tube rétréci : débit, vitesses et pressions lues sur des colonnes d’eau.">
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#1c2733;--mut:#5b6b7b;--acc:#1f5fa8;--onacc:#fff;--line:#d5dce4;--grid:#e6ebf0;
+--blue:#0072B2;--bluet:#0072B2;--verm:#D55E00;--vermt:#B34E00;--green:#009E73;--greent:#007A59;--pink:#CC79A7;--pinkt:#A34C7C;--orange:#E69F00;--oranget:#8A5E00}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--card:#1d252e;--ink:#e8eef4;--mut:#9fb0c1;--acc:#6fb0f2;--onacc:#10202f;--line:#33414f;--grid:#2a3541;
+--blue:#56B4E9;--bluet:#56B4E9;--vermt:#F58B4B;--greent:#3CC79C;--pinkt:#DB93B9;--oranget:#E69F00}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);padding:12px;line-height:1.4}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}
+.sub{font-size:15px;margin:0 0 10px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 18px}
+.ctl label{display:block;font-size:14px;font-weight:bold;margin-bottom:4px}
+.ctl label span{font-weight:normal}
+.ctl input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--acc)}
+.ctl select{font:inherit;font-size:15px;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.chk{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px;font-size:14px}
+.chk label{display:flex;align-items:center;gap:8px;min-height:28px;cursor:pointer}
+.chk input{width:18px;height:18px;margin:0;accent-color:var(--acc);flex:none}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+button{font:inherit;font-size:15px;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);font-weight:bold}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7fb0ea;outline-offset:2px}
+svg{display:block;width:100%}
+svg text{font-family:Arial,Helvetica,sans-serif;font-size:13px;fill:var(--ink)}
+svg text.halo{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+svg text.mu{fill:var(--mut)}
+svg text.m,.m{font-family:"Times New Roman",Times,serif;font-style:italic}
+svg text.m{font-size:18px}.m{font-size:1.12em}
+.m sub,.m .r{font-style:normal}
+sub,sup{line-height:0;font-size:.72em}
+.vec{margin-right:4px;position:relative;display:inline-block;line-height:1}
+.vec::before{content:"";position:absolute;left:0;right:-2px;top:-.02em;border-top:1.4px solid currentColor}
+.vec::after{content:"";position:absolute;right:-3px;top:-.02em;width:4px;height:4px;border-top:1.4px solid currentColor;border-right:1.4px solid currentColor;transform:translateY(-1.2px) rotate(45deg)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px 14px;font-size:15px}
+.res div{white-space:nowrap}
+.res b{font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:8px;align-items:center}
+.leg i{display:inline-block;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.cblue{color:var(--bluet)}.cverm{color:var(--vermt)}.cgreen{color:var(--greent)}.cpink{color:var(--pinkt)}.corange{color:var(--oranget)}
+.note{font-size:13px;color:var(--mut);margin:0}
+[hidden]{display:none!important}
+</style></head><body><div class="wrap">
+<h1>Tube de Venturi</h1>
+<p class="sub">Fais varier le débit et la section du passage étroit B. Prévois, puis observe, ce que deviennent la vitesse et la pression en B.</p>
+<div class="card ctl">
+ <div><label for="Q">Débit volumique <span class="m cgreen">D<sub>V</sub></span> <span>= <span id="Qo"></span> × 10<sup>−4</sup> m<sup>3</sup>·s<sup>−1</sup></span></label><input type="range" id="Q" min="1" max="6" step="0.5" value="4"></div>
+ <div><label for="B">Section en B <span class="m corange">S</span><sub class="corange">B</sub> <span>= <span id="Bo"></span> × 10<sup>−4</sup> m<sup>2</sup></span></label><input type="range" id="B" min="3" max="10" step="0.5" value="4"></div>
+</div>
+<div class="btns"><button id="play" class="pri" type="button">▶ Lancer</button></div>
+<div class="card"><svg id="s" role="img" aria-label="Tube horizontal rétréci en B, surmonté de trois colonnes d'eau en A, B et C, avec les vecteurs vitesse"></svg></div>
+<div class="card res" id="res"></div>
+<p class="note">Eau assimilée à un fluide parfait et incompressible (<span class="m">ρ</span> = 1 000 kg·m<sup>−3</sup>), tube horizontal, <span class="m">S</span><sub>A</sub> = <span class="m">S</span><sub>C</sub> = 10 × 10<sup>−4</sup> m<sup>2</sup>, pression en A maintenue constante. Plus la pression est grande, plus l'eau monte dans la colonne. Le diamètre du tube est agrandi par rapport aux colonnes ; le mouvement est ralenti 4 fois.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const fr=(x,d=2)=>{const s=x.toFixed(d);return (+s===0?s.replace('-',''):s).replace('-','−').replace('.',',')};
+const COL={blue:'var(--blue)',verm:'var(--verm)',green:'var(--green)',pink:'var(--pink)',orange:'var(--orange)',ink:'var(--ink)',mut:'var(--mut)'};
+const n1=x=>Math.round(x*100)/100;
+const line=(x1,y1,x2,y2,c,w=1,dash='')=>`<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const dot=(x,y,r,c,o=1)=>`<circle cx="${n1(x)}" cy="${n1(y)}" r="${r}" fill="${c}" opacity="${o}"/>`;
+const path=(pts,c,w=2,dash='',o=1)=>pts.length<2?'':`<path d="M${pts.map(p=>n1(p[0])+' '+n1(p[1])).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''} opacity="${o}"/>`;
+// Flèche de (x,y) vers (x+dx, y+dy) en pixels
+function arrow(x,y,dx,dy,c,w=3,dash='',o=1){const L=Math.hypot(dx,dy);if(L<1.5)return '';
+ const h=Math.min(w*3.2+2,L*.6),ux=dx/L,uy=dy/L,b=h*.42,ex=x+dx,ey=y+dy,bx=ex-ux*h,by=ey-uy*h;
+ return `<g opacity="${o}">${line(x,y,bx+ux,by+uy,c,w,dash)}<polygon points="${n1(ex)},${n1(ey)} ${n1(bx-uy*b)},${n1(by+ux*b)} ${n1(bx+uy*b)},${n1(by-ux*b)}" fill="${c}"/></g>`}
+const text=(x,y,s,o={})=>`<text x="${n1(x)}" y="${n1(y)}" class="${o.m?'m ':''}${o.halo===false?'':'halo'}${o.mu?' mu':''}" text-anchor="${o.a||'start'}"${o.c?` style="fill:${o.c}"`:''}>${s}</text>`;
+const sub=s=>`<tspan dy="4" style="font-size:12px;font-style:normal">${s}</tspan>`;
+// Nom d'un vecteur : lettre surmontée d'une flèche, centrée en (x,y)
+function vname(x,y,l,ind,c){const w=l==='a'||l==='v'||l==='g'?8:10;
+ return text(x-w/2,y+5,l+(ind?sub(ind):''),{m:1,c})+line(x-w/2,y-7,x+w/2+3,y-7,c,1.3)+`<path d="M${n1(x+w/2)} ${n1(y-9.5)}l3.5 2.5l-3.5 2.5" fill="none" stroke="${c}" stroke-width="1.3"/>`}
+// Nom placé au bout du vecteur, gardé dans le cadre
+function tip(x,y,dx,dy,l,ind,c,W,H){const L=Math.hypot(dx,dy)||1;
+ return vname(Math.max(12,Math.min(W-22,x+dx+dx/L*15)),Math.max(14,Math.min(H-10,y+dy+dy/L*15)),l,ind,c)}
+const setH=(id,h)=>{if($(id).innerHTML!==h)$(id).innerHTML=h};
+function view(svg,H){const W=Math.max(260,svg.clientWidth);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';return W}
+function onWidth(el,f){let w=0;new ResizeObserver(()=>{const n=el.clientWidth;if(n&&n!==w){w=n;f()}}).observe(el)}
+
+const SA=10e-4,RHO=1000,G9=9.81,P0=1.013e5,HA=.26,LX=1,XP=[.17,.5,.83],SLOW=4;let t=0,run=0,last=0,tab=[];
+const Q=()=>+$('Q').value*1e-4,SB=()=>+$('B').value*1e-4;
+// Section en x (0 à 1 m) : raccords lisses autour du passage étroit
+const sm=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
+const rad=x=>{const a=Math.sqrt(SA/Math.PI),b=Math.sqrt(SB()/Math.PI),k=sm((x-.27)/.15)*(1-sm((x-.58)/.15));return a+(b-a)*k};
+const Sx=x=>Math.PI*rad(x)**2,vx=x=>Q()/Sx(x),PA=P0+RHO*G9*HA,Px=x=>PA+.5*RHO*(vx(XP[0])**2-vx(x)**2),hx=x=>(Px(x)-P0)/RHO/G9;
+function build(){tab=[[0,0]];let T=0;for(let i=1;i<=400;i++){T+=LX/400/vx((i-.5)/400*LX);tab.push([i/400*LX,T])}}
+const at=T=>{let a=0,b=tab.length-1;while(b-a>1){const m=a+b>>1;tab[m][1]<=T?a=m:b=m}return tab[a][0]+(T-tab[a][1])/(tab[b][1]-tab[a][1])*(tab[b][0]-tab[a][0])};
+function draw(){const H=328,W=view($('s'),H),y=232,kr=2300,kh=640,X=x=>x*W,w=Math.min(11,W*.03),wa='var(--blue)';let h='';const up=[],dn=[];for(let i=0;i<=120;i++){const x=i/120;up.push([X(x),y-rad(x)*kr]);dn.push([X(x),y+rad(x)*kr])}
+ h+=`<path d="M${up.concat([...dn].reverse()).map(p=>n1(p[0])+' '+n1(p[1])).join('L')}Z" fill="${wa}" opacity=".25"/>`;
+ h+=line(0,y-HA*kh,W,y-HA*kh,COL.mut,1,'4 4');
+ XP.forEach((x,k)=>{const top=22,yt=y-rad(x)*kr,yh=y-hx(x)*kh;h+=`<rect x="${n1(X(x)-w)}" y="${n1(yh)}" width="${n1(2*w)}" height="${n1(yt-yh+2)}" fill="${wa}" opacity=".45"/>`+line(X(x)-w,yh,X(x)+w,yh,COL.pink,3)+line(X(x)-w,top,X(x)-w,yt,COL.ink,1.8)+line(X(x)+w,top,X(x)+w,yt,COL.ink,1.8)});
+ const cut=(p)=>{let s=[],o=[];for(const q of p){if(XP.some(x=>Math.abs(q[0]-X(x))<w)){if(s.length)o.push(s);s=[]}else s.push(q)}if(s.length)o.push(s);return o.map(s=>path(s,COL.ink,2.2)).join('')};const fin=[];for(let i=0;i<=1500;i++)fin.push([X(i/1500),y-rad(i/1500)*kr]);h+=cut(fin)+path(dn,COL.ink,2.2);
+ const L=tab[400][1],d=.09;for(const f of [-.78,-.4,0,.4,.78])for(let T=(t/SLOW)%d;T<L;T+=d){const x=at(T);h+=dot(X(x),y+f*rad(x)*kr,2.4,COL.green)}
+ XP.forEach((x,k)=>{const l='ABC'[k],v=vx(x)*34;h+=dot(X(x),y,3.4,COL.ink)+arrow(X(x),y,v,0,COL.blue,3.2)+text(X(x),y+rad(x)*kr+19,l,{a:'middle'})+vname(Math.min(W-16,X(x)+v/2),y+rad(x)*kr+36,'v',l,'var(--bluet)')});
+ $('s').innerHTML=h;$('Qo').textContent=fr(Q()*1e4,1);$('Bo').textContent=fr(SB()*1e4,1);
+ const C=(l,i,q,u,c)=>`<div class="${c}"><span class="m">${l}</span><sub>${i}</sub> = <b>${q}</b> ${u}</div>`,p=x=>fr(Px(x)/1e5,3);
+ setH('res',C('v','A',fr(vx(XP[0])),'m·s<sup>−1</sup>','cblue')+C('v','B',fr(vx(XP[1])),'m·s<sup>−1</sup>','cblue')+C('P','A',p(XP[0]),'× 10<sup>5</sup> Pa','cpink')+C('P','B',p(XP[1]),'× 10<sup>5</sup> Pa','cpink'));
+ $('play').textContent=run?'❚❚ Pause':t?'▶ Reprendre':'▶ Lancer'}
+const all=()=>{build();draw()};function loop(n){if(!run)return;t+=Math.max(0,Math.min(.1,(n-last)/1000));last=n;draw();if(run)requestAnimationFrame(loop)}
+$('play').onclick=()=>{run=run?0:1;if(run){last=performance.now();requestAnimationFrame(loop)}draw()};
+['Q','B'].forEach(k=>$(k).oninput=all);onWidth($('s'),all);all();
+</script>
+</body></html>

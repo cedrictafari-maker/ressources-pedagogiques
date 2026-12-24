@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>C16 Lunette astronomique afocale</title>
+<meta name="description" content="Marche des rayons dans une lunette afocale : angles, distances focales et grossissement.">
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#1c2733;--mut:#5b6b7b;--acc:#1f5fa8;--onacc:#fff;--line:#d5dce4;--grid:#e6ebf0;
+--blue:#0072B2;--bluet:#0072B2;--verm:#D55E00;--vermt:#B34E00;--green:#009E73;--greent:#007A59;--pink:#CC79A7;--pinkt:#A34C7C;--orange:#E69F00;--oranget:#8A5E00}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--card:#1d252e;--ink:#e8eef4;--mut:#9fb0c1;--acc:#6fb0f2;--onacc:#10202f;--line:#33414f;--grid:#2a3541;
+--blue:#56B4E9;--bluet:#56B4E9;--vermt:#F58B4B;--greent:#3CC79C;--pinkt:#DB93B9;--oranget:#E69F00}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);padding:12px;line-height:1.4}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}
+.sub{font-size:15px;margin:0 0 10px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 18px}
+.ctl label{display:block;font-size:14px;font-weight:bold;margin-bottom:4px}
+.ctl label span{font-weight:normal}
+.ctl input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--acc)}
+.ctl select{font:inherit;font-size:15px;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.chk{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px;font-size:14px}
+.chk label{display:flex;align-items:center;gap:8px;min-height:28px;cursor:pointer}
+.chk input{width:18px;height:18px;margin:0;accent-color:var(--acc);flex:none}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+button{font:inherit;font-size:15px;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);font-weight:bold}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7fb0ea;outline-offset:2px}
+svg{display:block;width:100%}
+svg text{font-family:Arial,Helvetica,sans-serif;font-size:13px;fill:var(--ink)}
+svg text.halo{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+svg text.mu{fill:var(--mut)}
+svg text.m,.m{font-family:"Times New Roman",Times,serif;font-style:italic}
+svg text.m{font-size:18px}.m{font-size:1.12em}
+.m sub,.m .r{font-style:normal}
+sub,sup{line-height:0;font-size:.72em}
+.vec{margin-right:4px;position:relative;display:inline-block;line-height:1}
+.vec::before{content:"";position:absolute;left:0;right:-2px;top:-.02em;border-top:1.4px solid currentColor}
+.vec::after{content:"";position:absolute;right:-3px;top:-.02em;width:4px;height:4px;border-top:1.4px solid currentColor;border-right:1.4px solid currentColor;transform:translateY(-1.2px) rotate(45deg)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px 14px;font-size:15px}
+.res div{white-space:nowrap}
+.res b{font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:8px;align-items:center}
+.leg i{display:inline-block;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.cblue{color:var(--bluet)}.cverm{color:var(--vermt)}.cgreen{color:var(--greent)}.cpink{color:var(--pinkt)}.corange{color:var(--oranget)}
+.note{font-size:13px;color:var(--mut);margin:0}
+[hidden]{display:none!important}
+.fml{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;font-size:17px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 3px}
+.fr>span:first-child{border-bottom:1.4px solid currentColor;padding:0 4px 1px}
+.sw{display:inline-block;width:26px;height:14px;border-radius:4px;border:1px solid var(--line);vertical-align:-2px;margin-left:4px}
+</style></head><body><div class="wrap">
+<h1>Lunette astronomique afocale</h1>
+<p class="sub">Fais varier les distances focales et observe l'angle <span class="m cverm">α'</span> à la sortie. Prévois comment obtenir le plus grand grossissement, puis vérifie.</p>
+<div class="card ctl">
+ <div><label for="f1">Focale de l'objectif L<sub>1</sub> <span>:&nbsp; <span class="m cblue">f</span><sub class="cblue">1</sub>' = <span id="f1o"></span> cm</span></label><input type="range" id="f1" min="40" max="90" step="5" value="60"></div>
+ <div><label for="f2">Focale de l'oculaire L<sub>2</sub> <span>:&nbsp; <span class="m corange">f</span><sub class="corange">2</sub>' = <span id="f2o"></span> cm</span></label><input type="range" id="f2" min="10" max="30" step="1" value="20"></div>
+ <div><label for="al">Angle à l'œil nu <span class="m cgreen">α</span> <span>= <span id="alo"></span>°</span></label><input type="range" id="al" min="0.2" max="1" step="0.1" value="0.5"></div>
+</div>
+<div class="card"><svg id="s" role="img" aria-label="Marche des rayons dans une lunette astronomique : objectif L1, oculaire L2, image intermédiaire dans le plan focal commun, angles alpha et alpha prime"></svg>
+ <div class="chk"><label><input type="checkbox" id="co" checked><span>Afficher le trait de construction par O<sub>2</sub></span></label></div>
+ <p class="note" style="margin-top:6px">Hauteurs et angles très agrandis ; les distances le long de l'axe respectent les proportions.</p></div>
+<div class="card"><svg id="v" role="img" aria-label="Taille apparente de l'astre à l'œil nu et dans la lunette"></svg></div>
+<div class="card fml" id="res"></div>
+<div class="btns"><button id="val" type="button" aria-pressed="false">Afficher la valeur du grossissement</button></div>
+<p class="note">Objet B à l'infini : tous les rayons qu'il envoie arrivent parallèles. Angles petits, comme dans le cours.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const fr=(x,d=2)=>{const s=x.toFixed(d);return (+s===0?s.replace('-',''):s).replace('-','−').replace('.',',')};
+const COL={blue:'var(--blue)',verm:'var(--verm)',green:'var(--green)',pink:'var(--pink)',orange:'var(--orange)',ink:'var(--ink)',mut:'var(--mut)'};
+const n1=x=>Math.round(x*100)/100;
+const line=(x1,y1,x2,y2,c,w=1,dash='')=>`<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const dot=(x,y,r,c,o=1)=>`<circle cx="${n1(x)}" cy="${n1(y)}" r="${r}" fill="${c}" opacity="${o}"/>`;
+const path=(pts,c,w=2,dash='',o=1)=>pts.length<2?'':`<path d="M${pts.map(p=>n1(p[0])+' '+n1(p[1])).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''} opacity="${o}"/>`;
+// Flèche de (x,y) vers (x+dx, y+dy) en pixels
+function arrow(x,y,dx,dy,c,w=3,dash='',o=1){const L=Math.hypot(dx,dy);if(L<1.5)return '';
+ const h=Math.min(w*3.2+2,L*.6),ux=dx/L,uy=dy/L,b=h*.42,ex=x+dx,ey=y+dy,bx=ex-ux*h,by=ey-uy*h;
+ return `<g opacity="${o}">${line(x,y,bx+ux,by+uy,c,w,dash)}<polygon points="${n1(ex)},${n1(ey)} ${n1(bx-uy*b)},${n1(by+ux*b)} ${n1(bx+uy*b)},${n1(by-ux*b)}" fill="${c}"/></g>`}
+const text=(x,y,s,o={})=>`<text x="${n1(x)}" y="${n1(y)}" class="${o.m?'m ':''}${o.halo===false?'':'halo'}${o.mu?' mu':''}" text-anchor="${o.a||'start'}"${o.c?` style="fill:${o.c}"`:''}>${s}</text>`;
+const sub=s=>`<tspan dy="4" style="font-size:12px;font-style:normal">${s}</tspan>`;
+// Nom d'un vecteur : lettre surmontée d'une flèche, centrée en (x,y)
+function vname(x,y,l,ind,c){const w=l==='a'||l==='v'||l==='g'?8:10;
+ return text(x-w/2,y+5,l+(ind?sub(ind):''),{m:1,c})+line(x-w/2,y-7,x+w/2+3,y-7,c,1.3)+`<path d="M${n1(x+w/2)} ${n1(y-9.5)}l3.5 2.5l-3.5 2.5" fill="none" stroke="${c}" stroke-width="1.3"/>`}
+// Nom placé au bout du vecteur, gardé dans le cadre
+function tip(x,y,dx,dy,l,ind,c,W,H){const L=Math.hypot(dx,dy)||1;
+ return vname(Math.max(12,Math.min(W-22,x+dx+dx/L*15)),Math.max(14,Math.min(H-10,y+dy+dy/L*15)),l,ind,c)}
+const setH=(id,h)=>{if($(id).innerHTML!==h)$(id).innerHTML=h};
+function view(svg,H){const W=Math.max(260,svg.clientWidth);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';return W}
+function onWidth(el,f){let w=0;new ResizeObserver(()=>{const n=el.clientWidth;if(n&&n!==w){w=n;f()}}).observe(el)}
+
+let show=0;const P=()=>({f1:+$('f1').value,f2:+$('f2').value,al:+$('al').value*Math.PI/180});
+const AB=()=>P().f1*P().al,AP=()=>AB()/P().f2;
+const lens=(x,y,h,c)=>arrow(x,y,0,-h,c,2.6)+arrow(x,y,0,h,c,2.6);
+function mid(a,b,c){const x=a[0]+(b[0]-a[0])*.55,y=a[1]+(b[1]-a[1])*.55,L=Math.hypot(b[0]-a[0],b[1]-a[1]);return arrow(x-(b[0]-a[0])/L*16,y-(b[1]-a[1])/L*16,(b[0]-a[0])/L*16,(b[1]-a[1])/L*16,c,2.4)}
+function arc(x,y,r,a0,a1,c){return `<path d="M${n1(x+r*Math.cos(a0))} ${n1(y-r*Math.sin(a0))}A${r} ${r} 0 0 ${a1>a0?0:1} ${n1(x+r*Math.cos(a1))} ${n1(y-r*Math.sin(a1))}" fill="none" stroke="${c}" stroke-width="2.4"/>`}
+function scene(){const H=310,W=view($('s'),H),KY=W<500?28:44,{f1,f2,al}=P(),y=146,x1=Math.max(62,W*.17),sx=(W-x1-Math.max(66,W*.17))/120,XF=x1+f1*sx,x2=XF+f2*sx,b=AB()*KY,h1=26,c1='var(--green)',c2='var(--ink)',m0=b/(f1*sx),m1=(h1+b)/(f1*sx),m2=b/(f2*sx);let h='';
+ h+=arrow(2,y,W-6,0,COL.mut,1.4);
+ const ray=(y1,mi,c)=>{const a=[0,y1-m0*x1],o=[x1,y1],d=[x2,y1+mi*(x2-x1)],L=W-x2,z=[W,d[1]-m2*L];return path([a,o,d,z],c,2)+mid(a,o,c)+mid(o,d,c)+mid(d,z,c)};
+ h+=ray(y-h1,m1,c2)+ray(y,m0,c1);
+ if($('co').checked)h+=path([[XF,y+b],[W,y+b-m2*(W-XF)]],COL.verm,1.8,'6 4');
+ h+=line(XF,y,XF,y+b,COL.pink,3)+text(XF-6,y+b+17,"B'",{a:'end',c:'var(--pinkt)'})+dot(XF,y+b,3,COL.pink);
+ h+=lens(x1,y,100,COL.blue)+lens(x2,y,100,COL.orange)+text(x1,y-108,'L'+sub('1'),{a:'middle',c:'var(--bluet)'})+text(x2,y-108,'L'+sub('2'),{a:'middle',c:'var(--oranget)'});
+ h+=dot(x1,y,2.8,COL.ink)+dot(x2,y,2.8,COL.ink)+text(x1-6,y+18,'O'+sub('1'),{a:'end'})+text(x2+7,y+18,'O'+sub('2'))+dot(XF,y,3.2,COL.ink)+text(XF,y-12,"F'"+sub('1')+'<tspan dy="-4"> = F</tspan>'+sub('2'),{a:'middle'});
+ const x3=x2+f2*sx;if(x3<W-24&&f2*sx>46)h+=line(x3,y-4,x3,y+4,COL.ink,1.6)+text(x3,f2*sx>70&&b-m2*14>26?y-9:y+20+(h1+b)*f2/f1+12*m2,"F'"+sub('2'),{a:'middle'});
+ const A0=Math.atan(m0),A2=Math.atan(m2);h+=arc(x1,y,44,Math.PI,Math.PI-A0,COL.green)+text(x1-50,y-44*Math.tan(A0)/2+(m0*50<14?-m0*50-6:5),'α',{m:1,a:'end',c:'var(--greent)'});
+ h+=arc(x2,y,28,0,A2,COL.verm)+text(x2+36*Math.cos(A2/2),y-36*Math.sin(A2/2)+(A2<.5?-9:4),"α'",{m:1,c:'var(--vermt)'});
+ const yb=y+128,q=(a,b,c,ct,l)=>arrow((a+b)/2,yb,(a-b)/2,0,c,1.8)+arrow((a+b)/2,yb,(b-a)/2,0,c,1.8)+text((a+b)/2,yb+19,l,{m:1,a:'middle',c:ct});
+ h+=q(x1,XF,COL.blue,'var(--bluet)','f'+sub('1')+'<tspan dy="-4">\'</tspan>')+q(XF,x2,COL.orange,'var(--oranget)','f'+sub('2')+'<tspan dy="-4">\'</tspan>');
+ $('s').innerHTML=h}
+function sky(){const H=158,W=view($('v'),H),d=180/Math.PI,k=6.2,{al}=P(),r=[al*d*k,AP()*d*k],xs=[W*.25,W*.7];let h='';
+ [['À l’œil nu',1],['Dans la lunette',-1]].forEach(([l,s],i)=>{h+=`<circle cx="${n1(xs[i])}" cy="70" r="62" fill="#10161d" stroke="var(--line)"/><circle cx="${n1(xs[i])}" cy="70" r="${n1(r[i])}" fill="#e9e3cf"/><circle cx="${n1(xs[i]+s*r[i]*.3)}" cy="${n1(70-s*r[i]*.45)}" r="${n1(r[i]*.22)}" fill="#a39b83"/>`+text(xs[i],152,l,{a:'middle',mu:1})});
+ $('v').innerHTML=h}
+function draw(){const {f1,f2,al}=P(),d=180/Math.PI;$('f1o').textContent=f1;$('f2o').textContent=f2;$('alo').textContent=fr(al*d,1);scene();sky();
+ setH('res',`<div class="cgreen"><span class="m">α</span> = <b>${fr(al*d,1)}</b>°</div><div class="cverm"><span class="m">α'</span> = <b>${fr(AP()*d,1)}</b>°</div><div><span class="m">G</span> = <span class="fr"><span class="m cverm">α'</span><span class="m cgreen">α</span></span> = <span class="fr"><span class="cblue"><span class="m">f</span><sub>1</sub>'</span><span class="corange"><span class="m">f</span><sub>2</sub>'</span></span></div><div><span class="m">G</span> = <b>${show?fr(f1/f2,1):'?'}</b></div>`);
+ $('val').textContent=show?'Masquer la valeur du grossissement':'Afficher la valeur du grossissement';$('val').setAttribute('aria-pressed',!!show)}
+['f1','f2','al'].forEach(k=>$(k).oninput=()=>{show=0;draw()});$('co').oninput=draw;$('val').onclick=()=>{show=!show;draw()};
+onWidth($('s'),draw);draw();
+</script>
+</body></html>

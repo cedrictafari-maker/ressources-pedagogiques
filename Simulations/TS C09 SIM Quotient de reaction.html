@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>C09 Quotient de réaction et sens d'évolution</title>
+<meta name="description" content="Évolution d’un système chimique : comparaison du quotient de réaction et de la constante d’équilibre.">
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#1c2733;--mut:#5b6b7b;--acc:#1f5fa8;--onacc:#fff;--line:#d5dce4;--grid:#e6ebf0;
+--blue:#0072B2;--bluet:#0072B2;--verm:#D55E00;--vermt:#B34E00;--green:#009E73;--greent:#007A59;--pink:#CC79A7;--pinkt:#A34C7C;--orange:#E69F00;--oranget:#8A5E00}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--card:#1d252e;--ink:#e8eef4;--mut:#9fb0c1;--acc:#6fb0f2;--onacc:#10202f;--line:#33414f;--grid:#2a3541;
+--blue:#56B4E9;--bluet:#56B4E9;--vermt:#F58B4B;--greent:#3CC79C;--pinkt:#DB93B9;--oranget:#E69F00}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);padding:12px;line-height:1.4}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}
+.sub{font-size:15px;margin:0 0 10px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 18px}
+.ctl label{display:block;font-size:14px;font-weight:bold;margin-bottom:4px}
+.ctl label span{font-weight:normal}
+.ctl input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--acc)}
+.ctl select{font:inherit;font-size:15px;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.chk{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px;font-size:14px}
+.chk label{display:flex;align-items:center;gap:8px;min-height:28px;cursor:pointer}
+.chk input{width:18px;height:18px;margin:0;accent-color:var(--acc);flex:none}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+button{font:inherit;font-size:15px;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);font-weight:bold}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7fb0ea;outline-offset:2px}
+svg{display:block;width:100%}
+svg text{font-family:Arial,Helvetica,sans-serif;font-size:13px;fill:var(--ink)}
+svg text.halo{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+svg text.mu{fill:var(--mut)}
+svg text.m,.m{font-family:"Times New Roman",Times,serif;font-style:italic}
+svg text.m{font-size:18px}.m{font-size:1.12em}
+.m sub,.m .r{font-style:normal}
+sub,sup{line-height:0;font-size:.72em}
+.vec{margin-right:4px;position:relative;display:inline-block;line-height:1}
+.vec::before{content:"";position:absolute;left:0;right:-2px;top:-.02em;border-top:1.4px solid currentColor}
+.vec::after{content:"";position:absolute;right:-3px;top:-.02em;width:4px;height:4px;border-top:1.4px solid currentColor;border-right:1.4px solid currentColor;transform:translateY(-1.2px) rotate(45deg)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px 14px;font-size:15px}
+.res div{white-space:nowrap}
+.res b{font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:8px;align-items:center}
+.leg i{display:inline-block;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.cblue{color:var(--bluet)}.cverm{color:var(--vermt)}.cgreen{color:var(--greent)}.cpink{color:var(--pinkt)}.corange{color:var(--oranget)}
+.note{font-size:13px;color:var(--mut);margin:0}
+[hidden]{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+th,td{border:1px solid var(--line);padding:6px 3px;text-align:center;font-weight:normal}
+th:first-child,td:first-child{width:23%;text-align:left;padding-left:6px;color:var(--mut)}
+thead th{font-weight:bold}thead th:first-child{font-weight:normal}
+td b{font-variant-numeric:tabular-nums}
+.bar{height:7px;border-radius:3px;background:var(--grid);margin:4px 5px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--mut)}
+.fml{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;font-size:17px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.3;margin:0 3px}
+.fr>span:first-child{border-bottom:1.4px solid currentColor;padding:0 4px 1px}
+</style></head><body><div class="wrap">
+<h1>Quotient de réaction et sens d'évolution</h1>
+<p class="sub">Choisis les quantités initiales et compare <span class="m cblue">Q<sub>r</sub></span> à <span class="m cpink">K</span>. Prévois le sens d'évolution du système, puis lance la réaction pour vérifier.</p>
+<div class="card ctl">
+ <div><label for="A">Au départ, A <span>= <span id="Ao"></span> mol</span></label><input type="range" id="A" min="0.2" max="1" step="0.1" value="0.8"></div>
+ <div><label for="B">Au départ, B <span>= <span id="Bo"></span> mol</span></label><input type="range" id="B" min="0.2" max="1" step="0.1" value="0.6"></div>
+ <div><label for="C">Au départ, C <span>= <span id="Co"></span> mol</span></label><input type="range" id="C" min="0" max="1" step="0.1" value="0.2"></div>
+ <div><label for="D">Au départ, D <span>= <span id="Do"></span> mol</span></label><input type="range" id="D" min="0" max="1" step="0.1" value="0.1"></div>
+ <div><label for="K">Constante d'équilibre <span class="m cpink">K</span></label><select id="K"><option value="0.1">0,10</option><option value="1">1,0</option><option value="4" selected>4,0</option><option value="10">10</option></select></div>
+</div>
+<div class="btns">
+ <button id="play" class="pri" type="button">▶ Lancer la réaction</button>
+ <button id="rst" type="button">↺ Revenir à l'état initial</button>
+</div>
+<div class="card"><table><thead><tr><th scope="col">Équation</th><th scope="col">A(aq)&nbsp;+</th><th scope="col">B(aq)</th><th scope="col">⇄ C(aq)&nbsp;+</th><th scope="col">D(aq)</th></tr></thead><tbody id="tab"></tbody></table></div>
+<div class="card"><svg id="s" role="img" aria-label="Axe gradué comparant le quotient de réaction Qr à la constante d'équilibre K"></svg></div>
+<div class="card"><svg id="g" role="img" aria-label="Courbe du quotient de réaction en fonction du temps et valeur de la constante d'équilibre"></svg></div>
+<div class="card fml" id="res"></div>
+<p class="note">Quantités en mol, dans un volume constant <span class="m">V</span> = 1,0 L. La durée est fictive : elle sert seulement à montrer l'évolution. L'axe de comparaison est gradué en puissances de 10.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const fr=(x,d=2)=>{const s=x.toFixed(d);return (+s===0?s.replace('-',''):s).replace('-','−').replace('.',',')};
+const COL={blue:'var(--blue)',verm:'var(--verm)',green:'var(--green)',pink:'var(--pink)',orange:'var(--orange)',ink:'var(--ink)',mut:'var(--mut)'};
+const n1=x=>Math.round(x*100)/100;
+const line=(x1,y1,x2,y2,c,w=1,dash='')=>`<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const dot=(x,y,r,c,o=1)=>`<circle cx="${n1(x)}" cy="${n1(y)}" r="${r}" fill="${c}" opacity="${o}"/>`;
+const path=(pts,c,w=2,dash='',o=1)=>pts.length<2?'':`<path d="M${pts.map(p=>n1(p[0])+' '+n1(p[1])).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''} opacity="${o}"/>`;
+// Flèche de (x,y) vers (x+dx, y+dy) en pixels
+function arrow(x,y,dx,dy,c,w=3,dash='',o=1){const L=Math.hypot(dx,dy);if(L<1.5)return '';
+ const h=Math.min(w*3.2+2,L*.6),ux=dx/L,uy=dy/L,b=h*.42,ex=x+dx,ey=y+dy,bx=ex-ux*h,by=ey-uy*h;
+ return `<g opacity="${o}">${line(x,y,bx+ux,by+uy,c,w,dash)}<polygon points="${n1(ex)},${n1(ey)} ${n1(bx-uy*b)},${n1(by+ux*b)} ${n1(bx+uy*b)},${n1(by-ux*b)}" fill="${c}"/></g>`}
+const text=(x,y,s,o={})=>`<text x="${n1(x)}" y="${n1(y)}" class="${o.m?'m ':''}${o.halo===false?'':'halo'}${o.mu?' mu':''}" text-anchor="${o.a||'start'}"${o.c?` style="fill:${o.c}"`:''}>${s}</text>`;
+const sub=s=>`<tspan dy="4" style="font-size:12px;font-style:normal">${s}</tspan>`;
+// Nom d'un vecteur : lettre surmontée d'une flèche, centrée en (x,y)
+function vname(x,y,l,ind,c){const w=l==='a'||l==='v'||l==='g'?8:10;
+ return text(x-w/2,y+5,l+(ind?sub(ind):''),{m:1,c})+line(x-w/2,y-7,x+w/2+3,y-7,c,1.3)+`<path d="M${n1(x+w/2)} ${n1(y-9.5)}l3.5 2.5l-3.5 2.5" fill="none" stroke="${c}" stroke-width="1.3"/>`}
+// Nom placé au bout du vecteur, gardé dans le cadre
+function tip(x,y,dx,dy,l,ind,c,W,H){const L=Math.hypot(dx,dy)||1;
+ return vname(Math.max(12,Math.min(W-22,x+dx+dx/L*15)),Math.max(14,Math.min(H-10,y+dy+dy/L*15)),l,ind,c)}
+const setH=(id,h)=>{if($(id).innerHTML!==h)$(id).innerHTML=h};
+function view(svg,H){const W=Math.max(260,svg.clientWidth);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';return W}
+function onWidth(el,f){let w=0;new ResizeObserver(()=>{const n=el.clientWidth;if(n&&n!==w){w=n;f()}}).observe(el)}
+
+const TM=30,DT=.01;let t=0,run=0,last=0,xs=[];const I=()=>['A','B','C','D'].map(k=>+$(k).value),K=()=>+$('K').value;
+const Q=x=>{const [a,b,c,d]=I();return (c+x)*(d+x)/((a-x)*(b-x))};
+function solve(){const [a,b,c,d]=I(),k1=.5*Math.sqrt(K()),k2=.5/Math.sqrt(K()),f=x=>k1*(a-x)*(b-x)-k2*(c+x)*(d+x);let x=0;xs=[0];
+ for(let n=0;n<TM/DT;n++){const p=f(x),q=f(x+DT*p/2),r=f(x+DT*q/2),s=f(x+DT*r);x+=DT*(p+2*q+2*r+s)/6;xs.push(x)}}
+const xt=t=>{const i=Math.min(xs.length-2,Math.floor(t/DT)),u=t/DT-i;return xs[i]+(xs[i+1]-xs[i])*u};
+const sup=n=>`10<tspan dy="-5" style="font-size:10px">${String(n).replace('-','−')}</tspan>`;
+function table(x){const v=I(),mx=Math.max(1,...v.map((q,k)=>q+(k<2?-x:x))),row=(l,q)=>`<tr><th scope="row">${l}</th>${q.map(z=>`<td><b>${fr(z)}</b><div class="bar"><i style="width:${n1(Math.min(1,z/2)*100)}%"></i></div></td>`).join('')}</tr>`;
+ setH('tab',row('État initial',v)+row(`À l'instant <span class="m">t</span>`,v.map((q,k)=>q+(k<2?-x:x))))}
+function axis(q){const H=128,W=view($('s'),H),p=20,y=74,X=z=>p+(Math.log10(Math.max(1e-3,Math.min(1e3,z)))+3)/6*(W-2*p),k=K();let h=arrow(p-6,y,W-2*p+18,0,COL.ink,1.6);
+ for(let n=-3;n<=3;n++)h+=line(X(10**n),y-4,X(10**n),y+4,COL.ink,1.3)+text(X(10**n),y+22,n===-3?'≤ '+sup(n):sup(n),{a:'middle',mu:1});
+ h+=line(X(k),y-20,X(k),y+30,COL.pink,3)+text(X(k),y+48,'K',{m:1,a:'middle',c:'var(--pinkt)'});
+ h+=`<polygon points="${n1(X(q))},${y-3} ${n1(X(q)-7)},${y-17} ${n1(X(q)+7)},${y-17}" fill="${COL.blue}"/>`+text(X(q),y-24,'Q'+sub('r'),{m:1,a:'middle',c:'var(--bluet)'});
+ if(t>0&&Math.abs(Math.log(q/k))>.01){const s=q<k?1:-1,x0=Math.max(p,Math.min(W-p,X(q)))+s*20,L=Math.max(20,Math.min(52,Math.abs(X(k)-X(q))-24));h+=arrow(x0,y-30,s*L,0,COL.verm,3)+text(Math.max(4,Math.min(W-4,x0+s*L/2)),16,s>0?'sens direct':'sens indirect',{a:X(q)<W*.25?'start':X(q)>W*.75?'end':'middle',c:'var(--vermt)'})}
+ $('s').innerHTML=h}
+function graph(){const H=270,W=view($('g'),H),L=46,rr=14,y0=226,y1=34,k=K(),mx=Math.max(k,Q(0))*1.15,st=[1,2,5].flatMap(a=>[-3,-2,-1,0,1,2].map(b=>a*10**b)).sort((a,b)=>a-b).find(s=>mx/s<=5.2),X=q=>L+q/TM*(W-L-rr),Y=q=>y0-q/mx*(y0-y1);let h='';
+ for(let q=0;q<=TM;q+=5)h+=line(X(q),y1,X(q),y0,'var(--grid)')+text(X(q),y0+17,q,{a:'middle',mu:1});
+ for(let q=0;q<=mx;q+=st)h+=line(L,Y(q),W-rr,Y(q),'var(--grid)')+text(L-6,Y(q)+4,fr(q,Math.max(0,-Math.floor(Math.log10(st)+1e-9))),{a:'end',mu:1});
+ h+=arrow(L,y0,0,-(y0-10),COL.ink,1.3)+arrow(L,y0,W-L-3,0,COL.ink,1.3)+text(L+9,20,'Q'+sub('r'),{m:1,c:'var(--bluet)'})+text(W-rr,y0+36,'<tspan class="m" style="font-size:16px">t</tspan> (s)',{a:'end'});
+ h+=line(L,Y(k),W-rr,Y(k),COL.pink,2,'7 5')+text(W-rr-3,Y(k)+(Y(k)>y0-26||Y(k)<60?(Y(k)<60?18:-7):-7),'K',{m:1,a:'end',c:'var(--pinkt)'});
+ const p=[];for(let i=0;i<=300;i++)p.push([X(t*i/300),Y(Q(xt(t*i/300)))]);h+=path(p,COL.blue,2.8)+dot(X(t),Y(Q(xt(t))),4.5,COL.blue);$('g').innerHTML=h}
+function draw(){const x=xt(t),q=Q(x);['A','B','C','D'].forEach(k=>$(k+'o').textContent=fr(+$(k).value,1));table(x);axis(q);graph();
+ setH('res',`<div><span class="m cblue">Q<sub>r</sub></span> = <span class="fr"><span>[C] · [D]</span><span>[A] · [B]</span></span></div><div class="cblue"><span class="m">Q<sub>r</sub></span> = <b>${fr(q,q<10?2:1)}</b></div><div class="cpink"><span class="m">K</span> = <b>${$('K').selectedOptions[0].text}</b></div><div class="corange">avancement <span class="m">x</span> = <b>${fr(x)}</b> mol</div>`);
+ $('play').textContent=run?'❚❚ Pause':t>0&&t<TM?'▶ Reprendre':'▶ Lancer la réaction';$('play').disabled=t>=TM;$('rst').disabled=!t}
+function loop(n){if(!run)return;t=Math.min(TM,t+Math.max(0,Math.min(.1,(n-last)/1000))*2);last=n;if(t>=TM)run=0;draw();if(run)requestAnimationFrame(loop)}
+$('play').onclick=()=>{run=run?0:1;if(run){last=performance.now();requestAnimationFrame(loop)}draw()};
+const reset=()=>{run=0;t=0;solve();draw()};$('rst').onclick=reset;['A','B','C','D','K'].forEach(k=>$(k).oninput=reset);
+onWidth($('s'),draw);reset();
+</script>
+</body></html>
