@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>C05 Vecteurs vitesse et accélération sur une trajectoire</title>
+<meta name="description" content="Point animé sur une parabole ou un cercle, avec ses vecteurs vitesse et accélération à l’échelle, pas à pas.">
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#1c2733;--mut:#5b6b7b;--acc:#1f5fa8;--onacc:#fff;--line:#d5dce4;--grid:#e6ebf0;
+--blue:#0072B2;--bluet:#0072B2;--verm:#D55E00;--vermt:#B34E00;--green:#009E73;--greent:#007A59;--pink:#CC79A7;--pinkt:#A34C7C;--orange:#E69F00;--oranget:#8A5E00}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--card:#1d252e;--ink:#e8eef4;--mut:#9fb0c1;--acc:#6fb0f2;--onacc:#10202f;--line:#33414f;--grid:#2a3541;
+--blue:#56B4E9;--bluet:#56B4E9;--vermt:#F58B4B;--greent:#3CC79C;--pinkt:#DB93B9;--oranget:#E69F00}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);padding:12px;line-height:1.4}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}
+.sub{font-size:15px;margin:0 0 10px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 18px}
+.ctl label{display:block;font-size:14px;font-weight:bold;margin-bottom:4px}
+.ctl label span{font-weight:normal}
+.ctl input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--acc)}
+.ctl select{font:inherit;font-size:15px;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.chk{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px;font-size:14px}
+.chk label{display:flex;align-items:center;gap:8px;min-height:28px;cursor:pointer}
+.chk input{width:18px;height:18px;margin:0;accent-color:var(--acc);flex:none}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+button{font:inherit;font-size:15px;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);font-weight:bold}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7fb0ea;outline-offset:2px}
+svg{display:block;width:100%}
+svg text{font-family:Arial,Helvetica,sans-serif;font-size:13px;fill:var(--ink)}
+svg text.halo{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+svg text.mu{fill:var(--mut)}
+svg text.m,.m{font-family:"Times New Roman",Times,serif;font-style:italic}
+svg text.m{font-size:18px}.m{font-size:1.12em}
+.m sub,.m .r{font-style:normal}
+sub,sup{line-height:0;font-size:.72em}
+.vec{margin-right:4px;position:relative;display:inline-block;line-height:1}
+.vec::before{content:"";position:absolute;left:0;right:-2px;top:-.02em;border-top:1.4px solid currentColor}
+.vec::after{content:"";position:absolute;right:-3px;top:-.02em;width:4px;height:4px;border-top:1.4px solid currentColor;border-right:1.4px solid currentColor;transform:translateY(-1.2px) rotate(45deg)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px 14px;font-size:15px}
+.res div{white-space:nowrap}
+.res b{font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:8px;align-items:center}
+.leg i{display:inline-block;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.cblue{color:var(--bluet)}.cverm{color:var(--vermt)}.cgreen{color:var(--greent)}.cpink{color:var(--pinkt)}.corange{color:var(--oranget)}
+.note{font-size:13px;color:var(--mut);margin:0}
+[hidden]{display:none!important}
+</style></head><body><div class="wrap">
+<h1>Vecteurs vitesse et accélération sur une trajectoire</h1>
+<p class="sub">Fais varier le mouvement et ses réglages, avance pas à pas et observe la direction et la longueur des vecteurs <span class="m cblue vec">v</span> et <span class="m cverm vec">a</span>. Avant chaque pas, prévois-les.</p>
+<div class="card">
+ <div class="ctl">
+  <div><label for="mv">Mouvement du point M</label><select id="mv">
+   <option value="par">Parabole (chute libre)</option>
+   <option value="mcu">Cercle, vitesse constante</option>
+   <option value="acc">Cercle, vitesse qui augmente</option>
+   <option value="ral">Cercle, vitesse qui diminue</option></select></div>
+  <div><label for="v0">Vitesse initiale <span class="m cblue">v<sub>0</sub></span> <span>= <span id="v0o"></span> m·s<sup>−1</sup></span></label><input type="range" id="v0"></div>
+  <div id="rBox"><label for="R">Rayon <span class="m">R</span> <span>= <span id="Ro"></span> m</span></label><input type="range" id="R" min="2" max="4" step="0.5" value="3"></div>
+  <div><label for="dt">Pas de temps <span>Δ<span class="m">t</span> = <span id="dto"></span> s</span></label><input type="range" id="dt" min="0.1" max="0.5" step="0.05" value="0.2"></div>
+ </div>
+ <div class="chk">
+  <label><input type="checkbox" id="keep"> Garder les vecteurs des positions précédentes</label>
+  <label id="fBox"><input type="checkbox" id="fre"> Décomposer l'accélération dans le repère de Frenet</label>
+ </div>
+</div>
+<div class="btns">
+ <button class="pri" id="next" type="button">Pas suivant</button>
+ <button id="prev" type="button">Pas précédent</button>
+ <button id="play" type="button">▶ Lecture</button>
+ <button id="rst" type="button">↺ Revenir au départ</button>
+</div>
+<div class="card"><svg id="g" role="img" aria-label="Trajectoire du point M avec ses vecteurs vitesse et accélération"></svg>
+ <div class="leg" id="leg"></div></div>
+<div class="card res" id="res"></div>
+<p class="note">La lecture est ralentie trois fois. L'échelle des vecteurs est indiquée sous la figure ; elle peut changer d'un mouvement à l'autre. « Vitesse constante » : la valeur de la vitesse est constante.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const fr=(x,d=2)=>{const s=x.toFixed(d);return (+s===0?s.replace('-',''):s).replace('-','−').replace('.',',')};
+const COL={blue:'var(--blue)',verm:'var(--verm)',green:'var(--green)',pink:'var(--pink)',orange:'var(--orange)',ink:'var(--ink)',mut:'var(--mut)'};
+const n1=x=>Math.round(x*100)/100;
+const line=(x1,y1,x2,y2,c,w=1,dash='')=>`<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const dot=(x,y,r,c,o=1)=>`<circle cx="${n1(x)}" cy="${n1(y)}" r="${r}" fill="${c}" opacity="${o}"/>`;
+const path=(pts,c,w=2,dash='',o=1)=>pts.length<2?'':`<path d="M${pts.map(p=>n1(p[0])+' '+n1(p[1])).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''} opacity="${o}"/>`;
+// Flèche de (x,y) vers (x+dx, y+dy) en pixels
+function arrow(x,y,dx,dy,c,w=3,dash='',o=1){const L=Math.hypot(dx,dy);if(L<1.5)return '';
+ const h=Math.min(w*3.2+2,L*.6),ux=dx/L,uy=dy/L,b=h*.42,ex=x+dx,ey=y+dy,bx=ex-ux*h,by=ey-uy*h;
+ return `<g opacity="${o}">${line(x,y,bx+ux,by+uy,c,w,dash)}<polygon points="${n1(ex)},${n1(ey)} ${n1(bx-uy*b)},${n1(by+ux*b)} ${n1(bx+uy*b)},${n1(by-ux*b)}" fill="${c}"/></g>`}
+const text=(x,y,s,o={})=>`<text x="${n1(x)}" y="${n1(y)}" class="${o.m?'m ':''}${o.halo===false?'':'halo'}${o.mu?' mu':''}" text-anchor="${o.a||'start'}"${o.c?` style="fill:${o.c}"`:''}>${s}</text>`;
+const sub=s=>`<tspan dy="4" style="font-size:12px;font-style:normal">${s}</tspan>`;
+// Nom d'un vecteur : lettre surmontée d'une flèche, centrée en (x,y)
+function vname(x,y,l,ind,c){const w=l==='a'||l==='v'||l==='g'?8:10;
+ return text(x-w/2,y+5,l+(ind?sub(ind):''),{m:1,c})+line(x-w/2,y-7,x+w/2+3,y-7,c,1.3)+`<path d="M${n1(x+w/2)} ${n1(y-9.5)}l3.5 2.5l-3.5 2.5" fill="none" stroke="${c}" stroke-width="1.3"/>`}
+// Nom placé au bout du vecteur, gardé dans le cadre
+function tip(x,y,dx,dy,l,ind,c,W,H){const L=Math.hypot(dx,dy)||1;
+ return vname(Math.max(12,Math.min(W-22,x+dx+dx/L*15)),Math.max(14,Math.min(H-10,y+dy+dy/L*15)),l,ind,c)}
+const setH=(id,h)=>{if($(id).innerHTML!==h)$(id).innerHTML=h};
+function view(svg,H){const W=Math.max(260,svg.clientWidth);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';return W}
+function onWidth(el,f){let w=0;new ResizeObserver(()=>{const n=el.clientWidth;if(n&&n!==w){w=n;f()}}).observe(el)}
+
+const G=9.81,AL=Math.PI/3;let t=0,run=0,last=0;
+const S={par:{min:6,max:10,step:.5,val:8},cer:{min:2,max:4,step:.5,val:3}};let fam='';
+function motion(){const k=$('mv').value,v0=+$('v0').value,R=+$('R').value;
+ if(k==='par'){const vx=v0*Math.cos(AL),vy=v0*Math.sin(AL);
+  return {k,T:2*vy/G,pos:t=>[vx*t,vy*t-G*t*t/2],vel:t=>[vx,vy-G*t],acc:()=>[0,-G]}}
+ const at={mcu:0,acc:2,ral:-2}[k],T=k==='mcu'?2*Math.PI*R/v0:k==='acc'?1.25:(v0-.5)/2;
+ const th=t=>(v0*t+at*t*t/2)/R,v=t=>v0+at*t;
+ return {k,R,T,at,v,pos:t=>[R*Math.cos(th(t)),R*Math.sin(th(t))],vel:t=>[-v(t)*Math.sin(th(t)),v(t)*Math.cos(th(t))],
+  aT:t=>[-at*Math.sin(th(t)),at*Math.cos(th(t))],aN:t=>{const n=v(t)**2/R;return [-n*Math.cos(th(t)),-n*Math.sin(th(t))]},
+  acc(t){const a=this.aT(t),b=this.aN(t);return [a[0]+b[0],a[1]+b[1]]}}}
+function family(){const f=$('mv').value==='par'?'par':'cer';if(f!==fam){fam=f;const s=S[f],e=$('v0');e.min=s.min;e.max=s.max;e.step=s.step;e.value=s.val}
+ $('rBox').hidden=f==='par';$('fBox').hidden=f==='par'}
+function draw(){const m=motion(),svg=$('g'),par=m.k==='par',dt=+$('dt').value;t=Math.min(t,m.T);
+ $('v0o').textContent=fr(+$('v0').value,1);$('Ro').textContent=fr(+$('R').value,1);$('dto').textContent=fr(dt,2);
+ const w0=Math.max(260,svg.clientWidth),H=par?Math.min(w0*.76,400):Math.min(w0,460),W=view(svg,H);
+ const U=par?Math.min(W/11,H/7.9):Math.min(W,H)/12,vs=U*(par?.3:m.k==='acc'?.65:1),as=U*(par?.25:m.k==='acc'?.34:.55);
+ const ox=par?(W-10.4*U)/2:W/2,oy=par?H-3.1*U:H/2,X=p=>ox+p[0]*U,Y=p=>oy-p[1]*U;let h='';
+ if(par){h+=line(0,oy,W,oy,'var(--line)',1.5)}
+ else{h+=line(ox-5,oy,ox+5,oy,COL.mut,1.5)+line(ox,oy-5,ox,oy+5,COL.mut,1.5)+text(ox-16,oy+18,'O',{mu:1})}
+ const pts=[];for(let k=0;k<=160;k++){const p=m.pos((par?m.T:2*Math.PI*m.R/(+$('v0').value))*k/160);pts.push(par?[X(p),Y(p)]:[ox+m.R*U*Math.cos(k*Math.PI/80),oy-m.R*U*Math.sin(k*Math.PI/80)])}
+ h+=path(pts,COL.mut,1.5,'5 5',.7);
+ const vecs=(t,o,w)=>{const p=m.pos(t),v=m.vel(t),a=m.acc(t);return arrow(X(p),Y(p),v[0]*vs,-v[1]*vs,COL.blue,w,'',o)+arrow(X(p),Y(p),a[0]*as,-a[1]*as,COL.verm,w,'',o)};
+ for(let k=0;k*dt<=t+1e-6;k++){const p=m.pos(k*dt);if($('keep').checked&&t-k*dt>1e-6)h+=vecs(k*dt,.38,2);h+=dot(X(p),Y(p),3.5,COL.mut)}
+ const p=m.pos(t),v=m.vel(t),a=m.acc(t),x=X(p),y=Y(p);
+ const fre=!par&&$('fre').checked;
+ h+=vecs(t,1,3.2);
+ if(fre){const T=m.aT(t),N=m.aN(t),e=[p[0]/m.R,-p[1]/m.R],q=[-e[1],e[0]],s=m.at>0?1:-1;
+  h+=arrow(x,y,N[0]*as,-N[1]*as,COL.pink,2.6,'5 3')+arrow(x,y,T[0]*as,-T[1]*as,COL.orange,3.4);
+  if(m.at)h+=vname(x+T[0]*as+e[0]*17,y-T[1]*as+e[1]*17,'a','T','var(--oranget)');
+  // nom de a_N du côté opposé à a
+  h+=vname(x+N[0]*as*.55+q[0]*20*s,y-N[1]*as*.55+q[1]*20*s,'a','N','var(--pinkt)')}
+ h+=dot(x,y,6,COL.ink);
+ const L=Math.hypot(v[0],v[1]),bk=fre&&m.at>0;h+=text(x+(par?-v[1]/L*18:p[0]/m.R*(bk?-2:18)-(bk?v[0]/L*16:0))-6,y-(par?v[0]/L*18:p[1]/m.R*(bk?-2:18)-(bk?v[1]/L*16:0))+5,'M');
+ h+=tip(x,y,v[0]*vs,-v[1]*vs,'v','','var(--bluet)',W,H)+tip(x,y,a[0]*as,-a[1]*as,'a','','var(--vermt)',W,H);
+ svg.innerHTML=h;
+ const kv=par?5:2,ka=par?5:m.k==='acc'?4:2;
+ setH('leg',`<span><i style="width:${n1(kv*vs)}px;border-color:var(--blue)"></i>${kv} m·s<sup>−1</sup></span><span><i style="width:${n1(ka*as)}px;border-color:var(--verm)"></i>${ka} m·s<sup>−2</sup></span><span>Un point gris tous les Δ<span class="m">t</span></span>`);
+ let r=`<div><span class="m">t</span> = <b>${fr(t)}</b> s</div><div class="cblue"><span class="m">v</span> = <b>${fr(L)}</b> m·s<sup>−1</sup></div><div class="cverm"><span class="m">a</span> = <b>${fr(Math.hypot(a[0],a[1]))}</b> m·s<sup>−2</sup></div>`;
+ if(fre)r+=`<div class="corange"><span class="m">a<sub>T</sub></span> = d<span class="m">v</span>/d<span class="m">t</span> = <b>${fr(m.at)}</b> m·s<sup>−2</sup></div><div class="cpink"><span class="m">a<sub>N</sub></span> = <span class="m">v</span>²/<span class="m">R</span> = <b>${fr(m.v(t)**2/m.R)}</b> m·s<sup>−2</sup></div>`;
+ setH('res',r);
+ $('next').disabled=t>=m.T-1e-6;$('prev').disabled=t<=1e-6;$('rst').disabled=t<=1e-6}
+const stop=()=>{run=0;$('play').textContent='▶ Lecture'};
+function loop(n){if(!run)return;t+=Math.min(.1,(n-last)/1000)/3;last=n;const T=motion().T;if(t>=T){t=T;stop()}draw();if(run)requestAnimationFrame(loop)}
+function step(d){stop();const s=+$('dt').value,T=motion().T;t=d>0?Math.min(T,(Math.floor(t/s+1e-6)+1)*s):Math.max(0,(Math.ceil(t/s-1e-6)-1)*s);draw()}
+$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
+$('play').onclick=()=>{if(run){stop();return}if(t>=motion().T-1e-6)t=0;run=1;$('play').textContent='❚❚ Pause';last=performance.now();requestAnimationFrame(loop)};
+$('rst').onclick=()=>{stop();t=0;draw()};
+$('mv').onchange=()=>{stop();t=0;family();draw()};
+['v0','R'].forEach(i=>$(i).oninput=()=>{stop();t=0;draw()});['dt','keep','fre'].forEach(i=>$(i).oninput=draw);
+family();onWidth($('g'),draw);draw();
+</script>
+</body></html>

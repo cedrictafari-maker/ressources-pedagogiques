@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>C17 Charge et décharge d'un condensateur (circuit RC)</title>
+<meta name="description" content="Circuit RC : charge et décharge du condensateur, courbes de la tension et de l’intensité en fonction du temps.">
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#1c2733;--mut:#5b6b7b;--acc:#1f5fa8;--onacc:#fff;--line:#d5dce4;--grid:#e6ebf0;
+--blue:#0072B2;--bluet:#0072B2;--verm:#D55E00;--vermt:#B34E00;--green:#009E73;--greent:#007A59;--pink:#CC79A7;--pinkt:#A34C7C;--orange:#E69F00;--oranget:#8A5E00}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--card:#1d252e;--ink:#e8eef4;--mut:#9fb0c1;--acc:#6fb0f2;--onacc:#10202f;--line:#33414f;--grid:#2a3541;
+--blue:#56B4E9;--bluet:#56B4E9;--vermt:#F58B4B;--greent:#3CC79C;--pinkt:#DB93B9;--oranget:#E69F00}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);padding:12px;line-height:1.4}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}
+.sub{font-size:15px;margin:0 0 10px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 18px}
+.ctl label{display:block;font-size:14px;font-weight:bold;margin-bottom:4px}
+.ctl label span{font-weight:normal}
+.ctl input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--acc)}
+.ctl select{font:inherit;font-size:15px;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.chk{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px;font-size:14px}
+.chk label{display:flex;align-items:center;gap:8px;min-height:28px;cursor:pointer}
+.chk input{width:18px;height:18px;margin:0;accent-color:var(--acc);flex:none}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+button{font:inherit;font-size:15px;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);font-weight:bold}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7fb0ea;outline-offset:2px}
+svg{display:block;width:100%}
+svg text{font-family:Arial,Helvetica,sans-serif;font-size:13px;fill:var(--ink)}
+svg text.halo{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+svg text.mu{fill:var(--mut)}
+svg text.m,.m{font-family:"Times New Roman",Times,serif;font-style:italic}
+svg text.m{font-size:18px}.m{font-size:1.12em}
+.m sub,.m .r{font-style:normal}
+sub,sup{line-height:0;font-size:.72em}
+.vec{margin-right:4px;position:relative;display:inline-block;line-height:1}
+.vec::before{content:"";position:absolute;left:0;right:-2px;top:-.02em;border-top:1.4px solid currentColor}
+.vec::after{content:"";position:absolute;right:-3px;top:-.02em;width:4px;height:4px;border-top:1.4px solid currentColor;border-right:1.4px solid currentColor;transform:translateY(-1.2px) rotate(45deg)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px 14px;font-size:15px}
+.res div{white-space:nowrap}
+.res b{font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:8px;align-items:center}
+.leg i{display:inline-block;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.cblue{color:var(--bluet)}.cverm{color:var(--vermt)}.cgreen{color:var(--greent)}.cpink{color:var(--pinkt)}.corange{color:var(--oranget)}
+.note{font-size:13px;color:var(--mut);margin:0}
+[hidden]{display:none!important}
+.duo{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px;align-items:start}
+.duo .card{min-width:0}#s{max-width:420px;margin:0 auto}
+@media (max-width:719px){.duo{grid-template-columns:minmax(0,1fr);gap:0}}
+</style></head><body><div class="wrap">
+<h1>Charge et décharge d'un condensateur (circuit RC)</h1>
+<p class="sub">Fais varier <span class="m">R</span>, <span class="m">C</span> et <span class="m cpink">E</span>, bascule l'interrupteur K et observe l'évolution de <span class="m cblue">u<sub>C</sub></span> et de <span class="m cverm">i</span>. Avant chaque bascule, prévois l'allure des deux courbes.</p>
+<div class="card ctl">
+ <div><label for="R">Résistance <span class="m">R</span> <span>= <span id="Ro"></span> kΩ</span></label><input type="range" id="R" min="2" max="10" step="1" value="5"></div>
+ <div><label for="C">Capacité <span class="m">C</span> <span>= <span id="Co"></span> µF</span></label><input type="range" id="C" min="100" max="300" step="20" value="200"></div>
+ <div><label for="E">Tension du générateur <span class="m cpink">E</span> <span>= <span id="Eo"></span> V</span></label><input type="range" id="E" min="2" max="10" step="1" value="6"></div>
+</div>
+<div class="btns">
+ <button id="k1" type="button" aria-pressed="false">K en 1 : charge</button>
+ <button id="k2" type="button" aria-pressed="false">K en 2 : décharge</button>
+ <button id="pau" type="button">❚❚ Pause</button>
+ <button id="rst" type="button">↺ Remettre à zéro</button>
+</div>
+<div class="duo">
+ <div class="card"><svg id="s" viewBox="0 0 340 236" role="img" aria-label="Circuit : générateur, interrupteur à deux positions, conducteur ohmique et condensateur en série"></svg>
+  <div class="chk"><label><input type="checkbox" id="dep" checked> Montrer le sens réel du courant (points mobiles)</label></div></div>
+ <div class="card"><svg id="g" role="img" aria-label="Courbes de la tension aux bornes du condensateur et de l'intensité en fonction du temps"></svg>
+  <div class="chk"><label><input type="checkbox" id="tau" checked> Repérer <span class="corange m">τ</span> sur les courbes</label></div></div>
+</div>
+<div class="card res" id="res"></div>
+<p class="note">La flèche <span class="m">i</span> du schéma fixe le sens positif : l'intensité affichée est comptée positivement dans ce sens. Le temps s'écoule en vraie grandeur. Changer un réglage remet le circuit à zéro.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const fr=(x,d=2)=>{const s=x.toFixed(d);return (+s===0?s.replace('-',''):s).replace('-','−').replace('.',',')};
+const COL={blue:'var(--blue)',verm:'var(--verm)',green:'var(--green)',pink:'var(--pink)',orange:'var(--orange)',ink:'var(--ink)',mut:'var(--mut)'};
+const n1=x=>Math.round(x*100)/100;
+const line=(x1,y1,x2,y2,c,w=1,dash='')=>`<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const dot=(x,y,r,c,o=1)=>`<circle cx="${n1(x)}" cy="${n1(y)}" r="${r}" fill="${c}" opacity="${o}"/>`;
+const path=(pts,c,w=2,dash='',o=1)=>pts.length<2?'':`<path d="M${pts.map(p=>n1(p[0])+' '+n1(p[1])).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''} opacity="${o}"/>`;
+// Flèche de (x,y) vers (x+dx, y+dy) en pixels
+function arrow(x,y,dx,dy,c,w=3,dash='',o=1){const L=Math.hypot(dx,dy);if(L<1.5)return '';
+ const h=Math.min(w*3.2+2,L*.6),ux=dx/L,uy=dy/L,b=h*.42,ex=x+dx,ey=y+dy,bx=ex-ux*h,by=ey-uy*h;
+ return `<g opacity="${o}">${line(x,y,bx+ux,by+uy,c,w,dash)}<polygon points="${n1(ex)},${n1(ey)} ${n1(bx-uy*b)},${n1(by+ux*b)} ${n1(bx+uy*b)},${n1(by-ux*b)}" fill="${c}"/></g>`}
+const text=(x,y,s,o={})=>`<text x="${n1(x)}" y="${n1(y)}" class="${o.m?'m ':''}${o.halo===false?'':'halo'}${o.mu?' mu':''}" text-anchor="${o.a||'start'}"${o.c?` style="fill:${o.c}"`:''}>${s}</text>`;
+const sub=s=>`<tspan dy="4" style="font-size:12px;font-style:normal">${s}</tspan>`;
+// Nom d'un vecteur : lettre surmontée d'une flèche, centrée en (x,y)
+function vname(x,y,l,ind,c){const w=l==='a'||l==='v'||l==='g'?8:10;
+ return text(x-w/2,y+5,l+(ind?sub(ind):''),{m:1,c})+line(x-w/2,y-7,x+w/2+3,y-7,c,1.3)+`<path d="M${n1(x+w/2)} ${n1(y-9.5)}l3.5 2.5l-3.5 2.5" fill="none" stroke="${c}" stroke-width="1.3"/>`}
+// Nom placé au bout du vecteur, gardé dans le cadre
+function tip(x,y,dx,dy,l,ind,c,W,H){const L=Math.hypot(dx,dy)||1;
+ return vname(Math.max(12,Math.min(W-22,x+dx+dx/L*15)),Math.max(14,Math.min(H-10,y+dy+dy/L*15)),l,ind,c)}
+const setH=(id,h)=>{if($(id).innerHTML!==h)$(id).innerHTML=h};
+function view(svg,H){const W=Math.max(260,svg.clientWidth);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';return W}
+function onWidth(el,f){let w=0;new ResizeObserver(()=>{const n=el.clientWidth;if(n&&n!==w){w=n;f()}}).observe(el)}
+
+const TW=15;let t=0,run=0,last=0,pos=0,seg=[],ph=0;
+const P=()=>({R:+$('R').value*1e3,C:+$('C').value*1e-6,E:+$('E').value});
+const tau=()=>P().R*P().C;
+const uSeg=(s,t)=>s.U+(s.u0-s.U)*Math.exp(-(t-s.t0)/tau());
+const uAt=t=>{const s=seg[seg.length-1];return s?uSeg(s,t):0};
+const iAt=t=>{const s=seg[seg.length-1];return s?(s.U-uSeg(s,t))/P().R:0};
+function pt(pl,d){for(let k=1;k<pl.length;k++){const L=Math.hypot(pl[k][0]-pl[k-1][0],pl[k][1]-pl[k-1][1]);if(d<=L){const f=d/L;return [pl[k-1][0]+f*(pl[k][0]-pl[k-1][0]),pl[k-1][1]+f*(pl[k][1]-pl[k-1][1])]}d-=L}return pl[pl.length-1]}
+const len=pl=>pl.slice(1).reduce((s,p,k)=>s+Math.hypot(p[0]-pl[k][0],p[1]-pl[k][1]),0);
+function circuit(u,i){const w=COL.ink,{E}=P();let h='';
+ const wire=a=>path(a,w,1.8);
+ h+=wire([[40,142],[40,210],[300,210],[300,150]])+wire([[40,106],[40,34],[95,34]])+wire([[95,90],[95,210]])+wire([[137,62],[172,62]])+wire([[234,62],[300,62],[300,134]]);
+ h+=dot(95,210,2.6,w);
+ h+=`<circle cx="40" cy="124" r="18" fill="var(--card)" stroke="${w}" stroke-width="1.8"/>`+line(40,106,40,142,w,1.8);
+ h+=`<rect x="172" y="53" width="62" height="18" fill="var(--card)" stroke="${w}" stroke-width="1.8"/>`;
+ h+=line(278,134,322,134,w,3)+line(278,150,322,150,w,3);
+ const e=pos===1?[95,34]:pos===2?[95,90]:[97,62];h+=line(137,62,e[0],e[1],w,3)+dot(137,62,3.6,w)+dot(95,34,3.6,w)+dot(95,90,3.6,w);
+ h+=text(100,25,'1',{halo:false})+text(80,87,'2')+text(122,84,'K',{halo:false});
+ h+=arrow(68,148,0,-48,COL.pink,2.2)+text(73,130,'E',{m:1,c:'var(--pinkt)'});
+ h+=arrow(236,38,-66,0,COL.green,2.2)+text(203,29,'u'+sub('R'),{m:1,a:'middle',c:'var(--greent)'})+text(203,91,'R',{m:1,a:'middle'});
+ h+=arrow(264,168,0,-54,COL.blue,2.2)+text(256,146,'u'+sub('C'),{m:1,a:'end',c:'var(--bluet)'})+text(327,148,'C',{m:1});
+ h+=`<polygon points="277,62 264,56 264,68" fill="var(--verm)"/>`+text(270,49,'i',{m:1,a:'middle',c:'var(--vermt)'});
+ const n=u>.05?2*Math.ceil(u/10*3-.05):0;for(let k=0;k<n;k++){const x=300+(k-(n-1)/2)*8;h+=line(x-2.6,127,x+2.6,127,w,1.4)+line(x,124.4,x,129.6,w,1.4)+line(x-2.6,157,x+2.6,157,w,1.4)}
+ if($('dep').checked&&pos&&Math.abs(i)>2e-6){const A=pos===1?[[40,210],[40,34],[95,34],[137,62],[300,62],[300,117]]:[[95,210],[95,90],[137,62],[300,62],[300,117]],B=pos===1?[[300,166],[300,210],[40,210]]:[[300,166],[300,210],[95,210]];
+  for(const pl of [A,B]){const L=len(pl);for(let d=((ph%22)+22)%22;d<L;d+=22){const q=pt(pl,d);h+=dot(q[0],q[1],3.2,COL.verm)}}}
+ $('s').innerHTML=h}
+function curves(){const svg=$('g'),H=326,W=view(svg,H),{R,E}=P(),T=tau(),a=Math.max(0,t-TW),L=40,rr=12,X=x=>L+(x-a)/TW*(W-L-rr);
+ const im=[1,2,5].find(m=>m>=E/R*1e3-1e-9)||5,y0=150,Yu=u=>y0-u/11*118,yi=250,Yi=i=>yi-i*1e3/im*56;let h='';
+ for(let q=Math.ceil(a/3)*3;q<=a+TW+1e-9;q+=3){h+=line(X(q),Yu(10.5),X(q),y0,'var(--grid)')+line(X(q),Yi(im/1e3),X(q),Yi(-im/1e3),'var(--grid)')+text(X(q),Yi(-im/1e3)+16,q,{a:'middle',mu:1})}
+ for(const q of [0,5,10])h+=line(L,Yu(q),W-rr,Yu(q),'var(--grid)')+text(L-6,Yu(q)+4,q,{a:'end',mu:1});
+ for(const q of [-im,0,im])h+=line(L,Yi(q/1e3),W-rr,Yi(q/1e3),'var(--grid)')+text(L-6,Yi(q/1e3)+4,String(q).replace('-','−'),{a:'end',mu:1});
+ h+=arrow(L,y0,0,-134,COL.ink,1.3)+arrow(L,y0,W-L-3,0,COL.ink,1.3)+arrow(L,Yi(-im/1e3),0,-128,COL.ink,1.3)+arrow(L,yi,W-L-3,0,COL.ink,1.3);
+ h+=text(L+8,18,'<tspan class="m" style="font-size:16px;fill:var(--bluet)">u'+'<tspan dy="4" style="font-size:11px;font-style:normal">C</tspan></tspan><tspan dy="-4"> (V)</tspan>')+text(L+8,188,'<tspan class="m" style="font-size:16px;fill:var(--vermt)">i</tspan> (mA)')+text(W-rr,yi-8,'<tspan class="m" style="font-size:16px">t</tspan> (s)',{a:'end'});
+ h+=line(L,Yu(E),W-rr,Yu(E),COL.pink,1.5,'6 4')+text(W-rr-2,Yu(E)-5,'E',{m:1,a:'end',c:'var(--pinkt)'});
+ const s=seg[seg.length-1];
+ if(s&&$('tau').checked){const x=s.t0+T;if(x>=a&&x<=a+TW){h+=line(X(x),Yu(10.5),X(x),Yi(-im/1e3),COL.orange,1.6,'5 4');
+   if(s.t0>=a)h+=arrow(X(s.t0),168,X(x)-X(s.t0),0,COL.orange,1.8)+arrow(X(x),168,X(s.t0)-X(x),0,COL.orange,1.8);h+=text(X(x)+6,173,'τ',{m:1,c:'var(--oranget)'})}}
+ seg.forEach((s,k)=>{const e=k+1<seg.length?seg[k+1].t0:t,b=Math.max(a,s.t0);if(e<=b)return;const pu=[],pi=[],n=240;for(let j=0;j<=n;j++){const q=b+(e-b)*j/n,u=uSeg(s,q);pu.push([X(q),Yu(u)]);pi.push([X(q),Yi((s.U-u)/R)])}h+=path(pu,COL.blue,2.8)+path(pi,COL.verm,2.8)});
+ if(s&&$('tau').checked&&t>=s.t0+T&&s.t0+T>=a){const u=uSeg(s,s.t0+T),x=X(s.t0+T),full=s.U>0?s.u0<.01*E:s.u0>.99*E;h+=dot(x,Yu(u),4.5,COL.orange);
+  if(full)h+=line(L,Yu(u),x,Yu(u),COL.orange,1.6,'5 4')+text(x+8,Yu(u)+(s.U>0?16:-6),(s.U>0?'63 % de ':'37 % de ')+'<tspan class="m" style="font-size:16px">E</tspan>')}
+ if(s)h+=dot(X(t),Yu(uAt(t)),4,COL.blue)+dot(X(t),Yi(iAt(t)),4,COL.verm);
+ svg.innerHTML=h}
+function draw(){const {R,C,E}=P(),u=uAt(t),i=iAt(t);$('Ro').textContent=R/1e3;$('Co').textContent=Math.round(C*1e6);$('Eo').textContent=E;
+ circuit(u,i);curves();
+ const V=(l,v,un,c)=>`<div class="${c||''}"><span class="m">${l}</span> = <b>${v}</b> ${un}</div>`;
+ setH('res',V('t',fr(t,1),'s')+V('u<sub>C</sub>',fr(u),'V','cblue')+V('u<sub>R</sub>',fr(R*i),'V','cgreen')+V('i',fr(i*1e3),'mA','cverm')+V('Q',fr(C*u*1e3),'mC')+`<div class="corange"><span class="m">τ</span> = <span class="m">R</span>·<span class="m">C</span> = <b>${fr(R*C)}</b> s</div>`);
+ $('k1').setAttribute('aria-pressed',pos===1);$('k2').setAttribute('aria-pressed',pos===2);
+ $('k2').disabled=!seg.length;$('pau').disabled=!pos||(!run&&done());$('pau').textContent=run||!pos||done()?'❚❚ Pause':'▶ Reprendre';$('rst').disabled=!pos}
+const done=()=>{const s=seg[seg.length-1];return !s||t>=s.t0+7*tau()};
+function loop(n){if(!run)return;const d=Math.min(.1,(n-last)/1000);last=n;t+=d;const {E,R}=P();ph+=d*170*iAt(t)/(E/R);if(done())run=0;draw();if(run)requestAnimationFrame(loop)}
+const go=()=>{if(run)return;run=1;last=performance.now();requestAnimationFrame(loop)};
+function sw(k){if(pos===k)return;const u0=uAt(t);seg.push({t0:t,u0,U:k===1?P().E:0});pos=k;draw();go()}
+$('k1').onclick=()=>sw(1);$('k2').onclick=()=>sw(2);$('pau').onclick=()=>{if(run){run=0;draw()}else{go();draw()}};
+const reset=()=>{run=0;t=0;pos=0;seg=[];ph=0;draw()};$('rst').onclick=reset;
+['R','C','E'].forEach(i=>$(i).oninput=reset);['dep','tau'].forEach(i=>$(i).oninput=draw);
+onWidth($('g'),draw);draw();
+</script>
+</body></html>
