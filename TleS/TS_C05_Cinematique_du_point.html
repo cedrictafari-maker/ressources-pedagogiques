@@ -127,4 +127,24 @@ document.querySelectorAll('details.sim iframe').forEach(f=>{
  const go=()=>{try{new f.contentWindow.ResizeObserver(fit).observe(f.contentDocument.body)}catch(e){}fit()};
  f.addEventListener('load',go);go();f.closest('details').addEventListener('toggle',fit)});
 </script>
+<script id="suivre-ancre">
+/* Un lien vers un paragraphe (...html#s3-2) reste au bon endroit pendant que les formules, les figures et les animations s'affichent.
+   S'arrête après 2,5 s, ou dès que le lecteur touche la page. */
+(()=>{
+ const h=document.documentElement;let t=0,fin=0,avant=-1;
+ const stop=()=>{clearInterval(t);t=0};
+ const tour=()=>{
+  if(Date.now()>fin)return stop();
+  const y=scrollY,bouge=y!==avant;avant=y;if(bouge)return; // la page défile encore
+  const c=document.getElementById(location.hash.slice(1));if(!c)return stop();
+  const e=c.getBoundingClientRect().top-(parseFloat(getComputedStyle(h).scrollPaddingTop)||0);
+  if(Math.abs(e)<3)return;
+  h.style.scrollBehavior='auto';scrollTo(0,y+e);avant=scrollY;h.style.scrollBehavior=''};
+ const suivre=d=>{if(location.hash.length<2)return;fin=Date.now()+d;avant=-1;if(!t)t=setInterval(tour,120)};
+ const n=performance.getEntriesByType('navigation')[0];
+ if(!n||n.type==='navigate'){suivre(20000);addEventListener('load',()=>{if(t)suivre(2500)})} // retour en arrière ou page rechargée : le navigateur garde la place du lecteur
+ addEventListener('hashchange',()=>suivre(2500));
+ for(const x of['wheel','touchstart','pointerdown','keydown'])addEventListener(x,stop,{passive:true});
+})();
+</script>
 </body></html>
